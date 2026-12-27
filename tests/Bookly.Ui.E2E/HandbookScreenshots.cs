@@ -1,5 +1,7 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Playwright;
 
@@ -114,6 +116,13 @@ public class HandbookScreenshots : BooklyPageTest
         await SaveAsync(page.Locator("section.card").Filter(new() { HasText = "Sichern und übertragen" }), "sichern");
     }
 
+    [Test]
+    public async Task CommandLine()
+    {
+        await SaveTerminalAsync("kommandozeile", ["book", "list", "--search", "zweig"], ["library", "stats"]);
+        await SaveTerminalAsync("kommandozeile-hilfe", ["book", "list", "--help"]);
+    }
+
     /// <summary>Needs the internet for the book catalogs.</summary>
     [Test]
     public async Task Scan()
@@ -170,6 +179,24 @@ public class HandbookScreenshots : BooklyPageTest
     {
         await page.GotoAsync(UiBaseUrl + path, new() { WaitUntil = WaitUntilState.NetworkIdle });
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading })).ToBeVisibleAsync();
+    }
+
+    /// <summary>Runs the CLI and shows the real output in a drawn terminal window.</summary>
+    private async Task SaveTerminalAsync(string name, params string[][] commands)
+    {
+        var text = new StringBuilder();
+        foreach (var command in commands)
+        {
+            var (exitCode, output, error) = await BooklyCli.RunAsync(UiBaseUrl, command);
+            Assert.That(exitCode, Is.Zero, error);
+            text.Append("> bookly ").AppendJoin(' ', command).Append('\n').Append(output.TrimEnd()).Append("\n\n");
+        }
+
+        var page = await OpenAsync(Desktop);
+        await page.SetContentAsync($"""
+            <pre style="display:inline-block;margin:0;padding:20px 24px;border-radius:10px;background:#1e1e2e;color:#e6e6f0;font:14px/1.5 'DejaVu Sans Mono',Menlo,Consolas,monospace">{WebUtility.HtmlEncode(text.ToString().TrimEnd())}</pre>
+            """);
+        await SaveAsync(page.Locator("pre"), name);
     }
 
     private static Task SaveAsync(IPage page, string name, bool fullPage = false) =>
