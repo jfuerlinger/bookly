@@ -1,0 +1,5 @@
+// Nach Local.xcconfig kopieren und das eigene Team eintragen
+// (Xcode > Settings > Accounts, oder developer.apple.com > Membership).
+DEVELOPMENT_TEAM = ABCDE12345
+// Nur nötig, wenn die Kennung schon einem anderen Apple-Konto gehört:
+// BOOKLY_BUNDLE_ID = com.example.bookly

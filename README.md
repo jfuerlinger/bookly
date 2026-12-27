@@ -13,6 +13,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
+- Native [App für iPhone und iPad](ios/README.md)
 - Kommandozeile für dieselben Funktionen
 
 ## Aufbau
@@ -24,6 +25,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 | `Bookly.Cli` | Kommandozeile |
 | `Bookly.Core` | Fachlogik (Use Cases), Datenbank, Kataloge |
 | `Bookly.Contracts` | Gemeinsame Datentypen von API und UI |
+| `ios/` | App für iPhone und iPad (SwiftUI) |
 | `Bookly.AppHost` | Startet lokal alles zusammen (Aspire) |
 
 Technik: .NET 11, Aspire 17, EF Core 11, PostgreSQL. Entscheidungen stehen im [Design](docs/superpowers/specs/2026-12-27-bookly-neuaufbau-design.md).

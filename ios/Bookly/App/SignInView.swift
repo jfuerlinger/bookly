@@ -1,0 +1,84 @@
+import AuthenticationServices
+import SwiftUI
+
+struct SignInView: View {
+    let session: Session
+
+    @AppStorage("server") private var address = ""
+    @State private var error: String?
+    @State private var busy = false
+    @Environment(\.webAuthenticationSession) private var browser
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                Image(systemName: "books.vertical.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+                VStack(spacing: 8) {
+                    Text("Willkommen bei Bookly")
+                        .font(.largeTitle.bold())
+                    Text("Gib die Adresse deiner Bibliothek ein. Danach meldest du dich wie im Browser an.")
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+
+                if let notice = session.notice, error == nil {
+                    Label(notice, systemImage: "info.circle")
+                        .font(.callout)
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("books.example.com", text: $address)
+                        .textFieldStyle(.roundedBorder)
+                        .textContentType(.URL)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .onSubmit(signIn)
+                        .accessibilityLabel("Adresse der Bibliothek")
+                        .accessibilityIdentifier("server")
+                    if let error {
+                        ErrorText(error)
+                    }
+                    Button(action: signIn) {
+                        HStack {
+                            if busy { ProgressView() }
+                            Text(busy ? "Wird verbunden …" : "Anmelden")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(busy || address.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(.center)
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func signIn() {
+        guard !busy else { return }
+        busy = true
+        error = nil
+        Task {
+            defer { busy = false }
+            do {
+                try await session.signIn(address: address) { url in
+                    try await browser.authenticate(
+                        using: url, callback: .customScheme(OAuth.callbackScheme), additionalHeaderFields: [:])
+                }
+            } catch let failure as ASWebAuthenticationSessionError where failure.code == .canceledLogin {
+                // Selbst abgebrochen
+            } catch let failure {
+                error = failure.userMessage
+            }
+        }
+    }
+}
