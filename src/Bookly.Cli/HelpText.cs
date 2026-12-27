@@ -64,7 +64,7 @@ internal static class HelpText
     private static string ValueHint(VerbParameter parameter) => parameter.Kind switch
     {
         VerbValueKind.Flag => "",
-        VerbValueKind.Integer => " <zahl>",
+        VerbValueKind.Integer or VerbValueKind.Number => " <zahl>",
         VerbValueKind.Date => " <jjjj-mm-tt>",
         VerbValueKind.Choice => " <wert>",
         _ => " <text>",

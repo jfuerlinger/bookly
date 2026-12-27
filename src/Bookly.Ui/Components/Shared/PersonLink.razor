@@ -1,0 +1,17 @@
+<a href="person/@Person.Id" class="person">
+    <Avatar Id="Person.Id" Name="@Person.Name" />
+    <span class="person-text">
+        <strong>@Person.Name</strong>
+        <span class="muted">@Facts</span>
+    </span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public PersonDto Person { get; set; } = default!;
+
+    private string Facts => string.Join(" · ", new[]
+    {
+        Person.PublishedBooks == 1 ? "1 Buch" : $"{Person.PublishedBooks:N0} Bücher",
+        Person.DistanceKm is { } km ? Labels.Distance(km) : null,
+    }.OfType<string>());
+}

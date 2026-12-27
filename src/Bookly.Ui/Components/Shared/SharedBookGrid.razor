@@ -1,0 +1,53 @@
+<ul class="book-grid">
+    @foreach (var (index, book) in Books.Index())
+    {
+        <li @key="book.Id">
+            <a href="angebot/@book.Id" class="book-card">
+                <Cover Book="book" Decorative Eager="index < 8" />
+                <span class="book-title">@book.Title</span>
+                @if (book.Authors.Count > 0)
+                {
+                    <span class="book-author">@string.Join(", ", book.Authors)</span>
+                }
+                <span class="book-meta">
+                    @if (ShowOwner)
+                    {
+                        <span class="badge">@book.OwnerName</span>
+                    }
+                    @if (ShowOwner && book.DistanceKm is { } km)
+                    {
+                        <span class="badge badge-reading">@(km <= 1 ? "1 km" : $"{km:N0} km")</span>
+                    }
+                    @if (book.IsLent)
+                    {
+                        <span class="badge badge-lent">Verliehen</span>
+                    }
+                </span>
+            </a>
+        </li>
+    }
+</ul>
+@if (Books.Count < Total)
+{
+    <div class="more">
+        <button type="button" class="button button-ghost" disabled="@_loading" @onclick="LoadMoreAsync">
+            @(_loading ? "Wird geladen …" : $"Mehr anzeigen ({Total - Books.Count:N0})")
+        </button>
+    </div>
+}
+
+@code {
+    private bool _loading;
+
+    [Parameter, EditorRequired] public IReadOnlyList<SharedBookDto> Books { get; set; } = [];
+    [Parameter] public int Total { get; set; }
+    [Parameter] public bool ShowOwner { get; set; }
+    [Parameter] public EventCallback OnMore { get; set; }
+
+    private async Task LoadMoreAsync()
+    {
+        _loading = true;
+        await OnMore.InvokeAsync();
+        _loading = false;
+    }
+}

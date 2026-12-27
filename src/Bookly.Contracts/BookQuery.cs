@@ -18,6 +18,7 @@ public sealed record BookQuery
     public string? Search { get; init; }
     public ReadingStatus? Status { get; init; }
     public bool LentOnly { get; init; }
+    public bool PublishedOnly { get; init; }
     public BookSort Sort { get; init; }
     public int Skip { get; init; }
     public int Take { get; init; } = 24;

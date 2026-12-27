@@ -35,6 +35,18 @@ public class LibraryClientTests
     }
 
     [Fact]
+    public async Task Nearby_LeavesOutEmptySearch_AndMissingPeopleAreNoBooks()
+    {
+        var (client, handler) = Create(HttpStatusCode.OK, """{"items":[],"totalCount":0}""", "application/json");
+        var (missing, _) = Create(HttpStatusCode.NotFound);
+
+        await client.FindNearbyAsync(new NearbyQuery { Search = " ", RadiusKm = 10 }, Ct);
+
+        Assert.Equal("?radiusKm=10&skip=0&take=24", handler.LastUri!.Query);
+        Assert.Equal("Dieser Benutzer ist nicht (mehr) zu finden.", (await missing.ReadChatAsync(7, 0, 24, Ct)).Error);
+    }
+
+    [Fact]
     public async Task ValidationProblem_ExposesFieldErrors()
     {
         var (client, _) = Create(HttpStatusCode.BadRequest, """{"errors":{"title":["Bitte einen Titel eingeben."]}}""");

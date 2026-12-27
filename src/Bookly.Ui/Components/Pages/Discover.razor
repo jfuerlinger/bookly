@@ -1,0 +1,163 @@
+@page "/entdecken"
+@implements IDisposable
+@inject LibraryClient Library
+@inject NavigationManager Navigation
+
+<PageTitle>Entdecken – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Bücher in der <span class="accent">Nähe</span></h1>
+    @if (_books is not null)
+    {
+        <p class="muted" role="status">@(_total == 1 ? "1 Buch" : $"{_total:N0} Bücher") rund um @(_place ?? "deinen Standort")</p>
+    }
+</header>
+
+@if (_noLocation)
+{
+    <div class="state">
+        <Icon Name="map-pin" Class="icon-large" />
+        <h2>Wo suchst du?</h2>
+        <p>Leg im Profil deinen Standort fest, dann zeigt dir Bookly Bücher anderer Benutzer in der Umgebung. Andere sehen nur, wie weit du ungefähr entfernt bist.</p>
+        <a href="profil" class="button button-primary"><Icon Name="map-pin" /> Standort festlegen</a>
+    </div>
+}
+else
+{
+    <div class="toolbar">
+        <div class="search">
+            <Icon Name="search" />
+            <input type="search" class="input" placeholder="Titel, Autor oder ISBN" aria-label="Bücher in der Nähe durchsuchen"
+                   value="@_searchText" @oninput="OnSearchInputAsync" />
+        </div>
+        <select class="input sort" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
+            @foreach (var km in Radii)
+            {
+                <option value="@km">im Umkreis von @km km</option>
+            }
+        </select>
+    </div>
+
+    <Alert Text="@_error" />
+
+    @if (_books is null)
+    {
+        @if (_error is null)
+        {
+            <Loading Text="Bücher werden gesucht …" />
+        }
+    }
+    else if (_books.Count == 0)
+    {
+        <div class="state">
+            <Icon Name="compass" Class="icon-large" />
+            <h2>Hier gibt es noch nichts</h2>
+            <p>Versuch es mit einem größeren Umkreis oder einem anderen Suchwort.</p>
+        </div>
+    }
+    else
+    {
+        <SharedBookGrid Books="_books" Total="_total" ShowOwner OnMore="LoadMoreAsync" />
+    }
+}
+
+@code {
+    private static readonly int[] Radii = [5, 10, 25, 50, 100, 250];
+
+    private List<SharedBookDto>? _books;
+    private int _total;
+    private string? _place;
+    private string? _error;
+    private string? _searchText;
+    private bool _noLocation;
+    private CancellationTokenSource _load = new();
+    private CancellationTokenSource _typing = new();
+
+    // The state lives in the URL, so "back" from a book returns to the same list.
+    [SupplyParameterFromQuery] private string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "km")] private int? RadiusKm { get; set; }
+
+    private int Radius => Radii.Contains(RadiusKm ?? 0) ? RadiusKm!.Value : NearbyQuery.DefaultRadiusKm;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _searchText = Q;
+        await _load.CancelAsync();
+        _load = new CancellationTokenSource();
+        var token = _load.Token;
+        try
+        {
+            if (_place is null)
+            {
+                var profile = await Library.GetProfileAsync(token);
+                _noLocation = profile is { IsSuccess: true, Value.Location: null };
+                _place = profile.Value?.Location?.Place;
+                if (_noLocation)
+                    return;
+            }
+
+            var result = await Library.FindNearbyAsync(Query(skip: 0), token);
+            if (token.IsCancellationRequested)
+                return;
+
+            _error = result.Error;
+            _books = result.Value?.Items.ToList();
+            _total = result.Value?.TotalCount ?? 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a newer query
+        }
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        try
+        {
+            var result = await Library.FindNearbyAsync(Query(skip: _books!.Count), _load.Token);
+            _error = result.Error;
+            if (result.Value is { } page)
+            {
+                _books.AddRange(page.Items.ExceptBy(_books.Select(b => b.Id), b => b.Id));
+                _total = page.TotalCount;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a new query
+        }
+    }
+
+    private NearbyQuery Query(int skip) => new() { Search = Q, RadiusKm = Radius, Skip = skip };
+
+    private async Task OnSearchInputAsync(ChangeEventArgs e)
+    {
+        _searchText = e.Value as string;
+        await _typing.CancelAsync();
+        _typing = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(300, _typing.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        GoTo(_searchText, Radius);
+    }
+
+    private void GoTo(string? search, int radius) =>
+        Navigation.NavigateTo(
+            Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+            {
+                ["q"] = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+                ["km"] = radius == NearbyQuery.DefaultRadiusKm ? null : radius,
+            }),
+            replace: true);
+
+    public void Dispose()
+    {
+        _load.Cancel();
+        _typing.Cancel();
+    }
+}

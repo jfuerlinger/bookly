@@ -1,0 +1,6 @@
+<span class="avatar cover-@(Math.Abs(Id) % 5)" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Name).ToUpper()</span>
+
+@code {
+    [Parameter, EditorRequired] public int Id { get; set; }
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+}

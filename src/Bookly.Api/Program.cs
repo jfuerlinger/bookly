@@ -46,5 +46,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapLibraryEndpoints();
+app.MapCommunityEndpoints();
 
 app.Run();

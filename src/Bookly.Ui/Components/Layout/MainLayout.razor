@@ -1,4 +1,7 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject Inbox Inbox
+@inject NavigationManager Navigation
 
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 
@@ -11,8 +14,17 @@
         <NavLink href="" Match="NavLinkMatch.All"><Icon Name="library" /><span>Bibliothek</span></NavLink>
         <NavLink href="scan"><Icon Name="scan-barcode" /><span>Scannen</span></NavLink>
         <NavLink href="add"><Icon Name="circle-plus" /><span>Neu</span></NavLink>
-        <NavLink href="stats"><Icon Name="chart-column" /><span>Statistik</span></NavLink>
-        <NavLink href="hilfe"><Icon Name="circle-help" /><span>Hilfe</span></NavLink>
+        <NavLink href="entdecken"><Icon Name="compass" /><span>Entdecken</span></NavLink>
+        <NavLink href="nachrichten">
+            <Icon Name="message-circle" /><span>Nachrichten</span>
+            <Counter Value="Inbox.UnreadMessages" Label="ungelesen" />
+        </NavLink>
+    </nav>
+    <nav class="app-tools" aria-label="Weitere Seiten">
+        <NavLink href="freunde" aria-label="Freunde" title="Freunde"><Icon Name="users" /><Counter Value="Inbox.FriendRequests" Label="offene Anfragen" /></NavLink>
+        <NavLink href="stats" aria-label="Statistik" title="Statistik"><Icon Name="chart-column" /></NavLink>
+        <NavLink href="hilfe" aria-label="Hilfe" title="Hilfe"><Icon Name="circle-help" /></NavLink>
+        <NavLink href="profil" aria-label="Profil" title="Profil"><Icon Name="user-round" /></NavLink>
     </nav>
 </header>
 
@@ -25,3 +37,53 @@
     <a href="." class="reload">Neu laden</a>
     <button type="button" class="dismiss" aria-label="Schließen">✕</button>
 </div>
+
+@code {
+    private readonly CancellationTokenSource _closed = new();
+
+    protected override void OnInitialized()
+    {
+        Inbox.Changed += OnInboxChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        try
+        {
+            do
+            {
+                await Inbox.RefreshAsync(_closed.Token);
+            } while (await timer.WaitForNextTickAsync(_closed.Token));
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was closed
+        }
+    }
+
+    private void OnInboxChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(async () =>
+    {
+        try
+        {
+            await Inbox.RefreshAsync(_closed.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was closed
+        }
+    });
+
+    public void Dispose()
+    {
+        Inbox.Changed -= OnInboxChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+        _closed.Cancel();
+    }
+}

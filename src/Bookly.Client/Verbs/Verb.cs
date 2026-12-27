@@ -14,6 +14,7 @@ public enum VerbValueKind
 {
     Text,
     Integer,
+    Number,
     Date,
     Flag,
     Choice,

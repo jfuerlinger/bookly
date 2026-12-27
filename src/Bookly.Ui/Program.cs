@@ -32,6 +32,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Visitor>();
 builder.Services.AddScoped<CircuitHandler, Visitor.CircuitWatcher>();
 
+builder.Services.AddScoped<Inbox>();
 builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
 builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddTypedClient((client, services) =>
 {

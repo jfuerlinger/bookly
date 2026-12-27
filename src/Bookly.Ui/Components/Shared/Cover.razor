@@ -12,7 +12,7 @@
 @code {
     private bool _failed;
 
-    [Parameter, EditorRequired] public BookDto Book { get; set; } = default!;
+    [Parameter, EditorRequired] public IHasCover Book { get; set; } = default!;
     /// <summary>True, wenn der Titel direkt daneben steht.</summary>
     [Parameter] public bool Decorative { get; set; }
 

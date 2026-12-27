@@ -1,7 +1,6 @@
 using Bookly.Contracts;
 using Bookly.Core.Data;
 using Bookly.Core.Entities;
-using Bookly.Core.Isbn;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.Services;
@@ -42,19 +41,10 @@ public sealed class BookRepository : IBookRepository
         if (query.LentOnly)
             books = books.Where(b => b.LentTo != null);
 
-        // Every word has to match somewhere, so "tolkien ringe" finds "Der Herr der Ringe".
-        foreach (var word in (query.Search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var term = word.ToLowerInvariant();
-            var isbn = IsbnValidator.Sanitize(term);
-            books = books.Where(b =>
-                b.Title.ToLower().Contains(term)
-                || (b.Subtitle != null && b.Subtitle.ToLower().Contains(term))
-                || (b.Publisher != null && b.Publisher.ToLower().Contains(term))
-                || (isbn != "" && b.NormalizedIsbn != null && b.NormalizedIsbn.Contains(isbn))
-                || (isbn != "" && b.Isbn10 != null && b.Isbn10.ToLower().Contains(isbn))
-                || b.BookAuthors.Any(ba => ba.Author.Name.ToLower().Contains(term)));
-        }
+        if (query.PublishedOnly)
+            books = books.Where(b => b.IsPublished);
+
+        books = books.Matching(query.Search);
 
         var totalCount = await books.CountAsync(cancellationToken);
 

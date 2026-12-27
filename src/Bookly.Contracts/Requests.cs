@@ -28,6 +28,8 @@ public record BookInput
     public DateOnly? FinishedOn { get; init; }
     public string? LentTo { get; init; }
     public DateOnly? LentOn { get; init; }
+    /// <summary>Null lässt die Sichtbarkeit, wie sie ist; neue Bücher sind dann privat.</summary>
+    public bool? IsPublished { get; init; }
 
     public static BookInput From(BookDto book) => new()
     {
@@ -46,6 +48,7 @@ public record BookInput
         FinishedOn = book.FinishedOn,
         LentTo = book.LentTo,
         LentOn = book.LentOn,
+        IsPublished = book.IsPublished,
     };
 }
 
