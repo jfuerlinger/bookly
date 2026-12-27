@@ -48,7 +48,7 @@
                 <li class="card scan-item" @key="scan">
                     @if (scan.Book is { } book)
                     {
-                        <Cover Book="book" Decorative />
+                        <Cover Book="book" Decorative Eager />
                         <div>
                             <a href="book/@book.Id" class="book-title">@book.Title</a>
                             <p class="muted">@string.Join(", ", book.Authors)</p>

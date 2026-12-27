@@ -66,11 +66,11 @@ else if (_books.Count == 0)
 else
 {
     <ul class="book-grid">
-        @foreach (var book in _books)
+        @foreach (var (index, book) in _books.Index())
         {
             <li @key="book.Id">
                 <a href="book/@book.Id" class="book-card">
-                    <Cover Book="book" Decorative />
+                    <Cover Book="book" Decorative Eager="index < 8" />
                     <span class="book-title">@book.Title</span>
                     @if (book.Authors.Count > 0)
                     {

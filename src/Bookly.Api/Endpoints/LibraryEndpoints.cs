@@ -28,6 +28,10 @@ public static class LibraryEndpoints
             .WithName("GetBook")
             .WithSummary("Ein Buch abrufen");
 
+        group.MapGet("/books/{id:int}/cover", GetCoverAsync)
+            .WithName("GetCover")
+            .WithSummary("Coverbild eines Buchs");
+
         group.MapPut("/books/{id:int}", UpdateAsync)
             .WithName("UpdateBook")
             .WithSummary("Alle bearbeitbaren Felder eines Buchs ersetzen");
@@ -72,6 +76,12 @@ public static class LibraryEndpoints
             _ => throw new InvalidOperationException($"Unhandled outcome {result.Outcome}."),
         };
     }
+
+    internal static async Task<Results<FileContentHttpResult, NotFound>> GetCoverAsync(
+        int id, ILoadCoverUseCase useCase, CancellationToken cancellationToken) =>
+        await useCase.ExecuteAsync(id, cancellationToken) is { } cover
+            ? TypedResults.File(cover.Content, cover.ContentType)
+            : TypedResults.NotFound();
 
     internal static async Task<Ok<PagedResult<BookDto>>> ListAsync(
         IListBooksUseCase useCase,
