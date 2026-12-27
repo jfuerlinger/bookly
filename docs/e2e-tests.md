@@ -77,7 +77,7 @@ Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bild
 
 ### Bilder der iOS-App
 
-Die Bilder `ios-*.png` stammen aus den Tests der App mit der eingebauten Beispielbibliothek. Der Workflow `iOS` legt sie als Artefakt `ios-screenshots` ab, siehe [ios/README.md](../ios/README.md#entwickeln).
+Die Bilder `ios-*.png` stammen aus den Tests der App mit der eingebauten Beispielbibliothek. Der Workflow `iOS` legt sie als Artefakt `ios-screenshots` ab, siehe [ios/README.md](../ios/README.md#entwickeln). Die Cover unter `ios/Bookly/DemoCovers` sind dieselben wie in `SampleCovers`, als JPEG mit 400x600 Pixeln.
 
 ## Troubleshooting
 

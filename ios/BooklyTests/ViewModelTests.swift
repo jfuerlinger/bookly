@@ -7,12 +7,22 @@ struct ViewModelTests {
 
     @Test func loadsAndFilters() async {
         await library.loadIfNeeded()
-        #expect(library.total == 7)
+        #expect(library.total == 9)
         #expect(!library.hasMore)
 
         library.query.filter = .lent
         await library.loadIfNeeded()
-        #expect(library.books?.map(\.title) == ["Der Räuber Hotzenplotz"])
+        #expect(library.books?.map(\.title) == ["Krambambuli"])
+    }
+
+    @Test func everyDemoBookHasACover() async throws {
+        let demo = DemoLibrary()
+        _ = try await demo.scan(isbn: "9783596215225", status: .unread)
+        for book in try await demo.books(BookQuery(), skip: 0, take: 100).items {
+            let path = try #require(book.coverPath)
+            let cover = try await demo.cover(path: path)
+            #expect(!cover.isEmpty)
+        }
     }
 
     @Test func loadsFurtherPages() async throws {
@@ -27,7 +37,7 @@ struct ViewModelTests {
         await library.reload()
         #expect(library.books?.count == LibraryModel.pageSize)
         await library.loadMore()
-        #expect(library.books?.count == 37)
+        #expect(library.books?.count == 39)
         #expect(!library.hasMore)
     }
 
@@ -39,12 +49,12 @@ struct ViewModelTests {
         #expect(library.books?.first?.title == "Neu")
 
         library.remove(id: book.id)
-        #expect(library.total == 6)
+        #expect(library.total == 8)
     }
 
     @Test func scanAddsBookOnce() async {
         let scans = ScanModel()
-        let isbn = "9783551557414"
+        let isbn = "9783596215225"
 
         #expect(scans.recognize(isbn) == isbn)
         await scans.add(isbn, to: library)

@@ -130,15 +130,9 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 
 ## Benutzerdokumentation (Nicht verhandelbar)
 1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.
-2. Neue Bereiche bekommen ein eigenes Kapitel, verlinkt in der Kapitel-Tabelle der README des Handbuchs.
-3. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder: Jedes Beispielbuch hat ein selbst gestaltetes Cover in `tests/Bookly.Ui.E2E/SampleCovers`.
-4. Pull Requests mit sichtbaren Aenderungen ohne angepasstes Handbuch gelten als unvollstaendig.
-
-## Benutzerdokumentation (Nicht verhandelbar)
-1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.
 2. Die Web-App zeigt alle Dateien aus `docs/benutzerhandbuch` unter `/hilfe` an, eine zweite Fassung gibt es nicht. Links auf andere Kapitel als `datei.md#abschnitt`, Bilder unter `bilder/`; `HandbookTests` prueft beides.
 3. Neue Bereiche bekommen ein eigenes Kapitel, verlinkt in der Kapitel-Tabelle der README des Handbuchs.
-4. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` (iOS-App: ueber `BooklyUITests`) ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder.
+4. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` (iOS-App: ueber die Tests in `ios/`) ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder: Jedes Beispielbuch hat ein selbst gestaltetes Cover in `tests/Bookly.Ui.E2E/SampleCovers`.
 5. Pull Requests mit sichtbaren Aenderungen ohne angepasstes Handbuch gelten als unvollstaendig.
 
 ## Observability und Betrieb

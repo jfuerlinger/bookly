@@ -15,7 +15,7 @@ nonisolated final class BooklyUITests: XCTestCase {
 
     @MainActor func testBrowseSearchAndRead() {
         launch("-demo")
-        XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
         capture("1-bibliothek")
 
         // Der Filter liegt auf dem iPhone rechts außerhalb des Bildschirms
@@ -23,7 +23,7 @@ nonisolated final class BooklyUITests: XCTestCase {
         start.withOffset(CGVector(dx: 300, dy: 0)).press(forDuration: 0.1, thenDragTo: start)
         app.buttons["Verliehen"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["1 Buch"].waitForExistence(timeout: 5))
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Hotzenplotz'")).firstMatch.tap()
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Krambambuli'")).firstMatch.tap()
 
         XCTAssertTrue(app.staticTexts["Verleih"].waitForExistence(timeout: 5))
         capture("2-buch")
@@ -37,29 +37,29 @@ nonisolated final class BooklyUITests: XCTestCase {
 
         let field = app.textFields["isbn"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        for isbn in ["9791034731367", "9783551557414"] {
+        for isbn in ["9791034731367", "9783596215225"] {
             field.tap()
             field.typeText("\(isbn)\n")
         }
 
-        XCTAssertTrue(app.staticTexts["Harry Potter und der Stein der Weisen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Schachnovelle"].waitForExistence(timeout: 5))
         XCTAssertTrue(reveal(app.buttons["Von Hand eintragen"]).exists)
         capture("3-scannen")
 
         app.tabBars.buttons["Bibliothek"].tap()
-        XCTAssertTrue(app.staticTexts["8 Bücher"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["10 Bücher"].waitForExistence(timeout: 5))
     }
 
     @MainActor func testWidgetLinkOpensTheScanner() {
         launch("-demo")
-        XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
         app.open(URL(string: "bookly://scan")!)
         XCTAssertTrue(app.textFields["isbn"].waitForExistence(timeout: 10))
     }
 
     @MainActor func testStatsInDarkMode() {
         launch("-demo", "-dark")
-        XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
         capture("4-bibliothek-dunkel")
 
         app.tabBars.buttons["Statistik"].tap()
