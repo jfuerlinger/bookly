@@ -3,6 +3,8 @@
     <span class="cover-title" aria-hidden="true">@Book.Title</span>
     @if (Book.CoverPath is not null && !_failed)
     {
+        @* Füllt den Rand, wenn das Cover nicht im Format 2:3 ist *@
+        <img class="cover-backdrop" src="@Book.CoverPath" alt="" loading="@(Eager ? "eager" : "lazy")" decoding="async" />
         <img src="@Book.CoverPath" alt="@(Decorative ? "" : $"Cover von {Book.Title}")" loading="@(Eager ? "eager" : "lazy")" decoding="async" @onerror="() => _failed = true" />
     }
 </div>

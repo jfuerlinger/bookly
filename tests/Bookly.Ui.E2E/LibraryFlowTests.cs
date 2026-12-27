@@ -47,6 +47,29 @@ public class LibraryFlowTests : BooklyPageTest
     }
 
     [Test]
+    public async Task Cover_IsShownCompletely()
+    {
+        var title = UniqueTitle("Quadratisch");
+        const string square = """<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="teal"/></svg>""";
+        await Page.RouteAsync("**/covers/*", route => route.FulfillAsync(new() { ContentType = "image/svg+xml", Body = square }));
+        var import = await Page.APIRequest.PostAsync($"{ApiBaseUrl}/api/library/import", new()
+        {
+            DataObject = new
+            {
+                version = 1,
+                books = new[] { new { title, metadataSource = "e2e", coverLargeUrl = "https://books.google.com/e2e" } },
+            },
+        });
+        Assert.That(import.Ok, Is.True);
+
+        await Page.GotoAsync($"{UiBaseUrl}/?q={Uri.EscapeDataString(title)}");
+
+        var cover = Page.Locator(".book-card .cover img:not(.cover-backdrop)");
+        await Expect(cover).ToHaveJSPropertyAsync("naturalWidth", 300);
+        await Expect(cover).ToHaveCSSAsync("object-fit", "contain");
+    }
+
+    [Test]
     public async Task Stats_ShowKeyFigures()
     {
         await Page.GotoAsync($"{UiBaseUrl}/stats");
