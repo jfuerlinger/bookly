@@ -102,7 +102,7 @@ Hat kein Katalog ein Cover, lädt die API es über die ISBN von Amazons Bildserv
 
 - Eine Produktseite je ISBN, höchstens einer alle 3 Sekunden. Treffer bleiben 7 Tage im Speicher, Fehlschläge einen Tag.
 - Bei einer Sperre oder Captcha-Seite pausiert die Quelle 12 Stunden, sie wird nicht umgangen. Die anderen Kataloge arbeiten normal weiter.
-- `Amazon__Enabled=false` schaltet sie ganz ab. In der Entwicklungsumgebung und in der Kommandozeile ist sie aus.
+- `Amazon__Enabled=false` schaltet sie ganz ab. In der Entwicklungsumgebung ist sie aus.
 
 ### Bestehende Bücher übernehmen
 
