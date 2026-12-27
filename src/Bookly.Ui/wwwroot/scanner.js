@@ -2,6 +2,47 @@
 let zxing;
 let session = null;
 
+// Safari and the home screen app on the iPhone ask for permission again on every request, unless
+// a capture is still running. There the camera stays reserved for a while after scanning.
+// Only Safari's engine, which all iPhone browsers use, knows navigator.standalone.
+const keepsCamera = 'standalone' in navigator;
+const reserveMs = 5 * 60 * 1000;
+let reserved = null;
+
+function reserve(stream) {
+  dropReserved();
+  stream.getTracks().forEach((track) => (track.enabled = false));
+  reserved = { stream, timer: setTimeout(dropReserved, reserveMs) };
+}
+
+function dropReserved() {
+  if (!reserved) return;
+  clearTimeout(reserved.timer);
+  stopTracks(reserved.stream);
+  reserved = null;
+}
+
+/** Returns the reserved camera, or null if there is none or the system ended it meanwhile. */
+function takeReserved() {
+  if (!reserved?.stream.active) return null;
+  const { stream, timer } = reserved;
+  clearTimeout(timer);
+  reserved = null;
+  stream.getTracks().forEach((track) => (track.enabled = true));
+  return stream;
+}
+
+function stopTracks(stream) {
+  stream.getTracks().forEach((track) => track.stop());
+}
+
+async function openCamera() {
+  return takeReserved() ?? navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+  });
+}
+
 function loadZxing() {
   zxing ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -41,10 +82,7 @@ export async function start(video, dotnet) {
   try {
     const [lib, stream] = await Promise.all([
       loadZxing(),
-      navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-      }).then((s) => (current.stream = s)),
+      openCamera().then((s) => (current.stream = s)),
     ]);
     if (!current.running) {
       release(current);
@@ -65,15 +103,21 @@ export async function start(video, dotnet) {
   }
 }
 
+/** Stops scanning; returns whether the camera stays reserved for the next scan. */
 export function stop() {
-  if (!session) return;
+  if (!session) return reserved !== null;
   session.running = false;
   release(session);
   session = null;
+  return reserved !== null;
 }
 
 function release(current) {
-  current.stream?.getTracks().forEach((track) => track.stop());
+  if (current.stream) {
+    if (keepsCamera && current.stream.active) reserve(current.stream);
+    else stopTracks(current.stream);
+    current.stream = null;
+  }
   current.audio?.close();
   current.audio = null;
 }

@@ -16,6 +16,8 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Native [App für iPhone und iPad](ios/README.md)
 - Kommandozeile für dieselben Funktionen
 
+Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
+
 ## Aufbau
 
 | Projekt | Aufgabe |

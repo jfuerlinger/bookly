@@ -1,0 +1,45 @@
+# Bookly Benutzerhandbuch
+
+Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bookly holt Titel, Autor und Cover aus den Katalogen, und ihr seht jederzeit, was im Regal steht, was gelesen ist und wer sich was ausgeborgt hat.
+
+![Die Bibliothek mit Suche, Filtern und den Büchern als Kacheln](bilder/bibliothek.png)
+
+## In drei Schritten zum ersten Buch
+
+1. Öffne Bookly am Handy und tippe unten auf **Scannen**.
+2. Tippe auf **Kamera starten** und erlaube den Zugriff auf die Kamera.
+3. Halte den Strichcode auf der Buchrückseite vor die Kamera. Sobald „Aufgenommen“ erscheint, steht das Buch in der Bibliothek.
+
+## Kapitel
+
+| Kapitel | Inhalt |
+|---|---|
+| [Bücher scannen](scannen.md) | Kamera, ISBN eintippen, Merkliste, Kamera dauerhaft erlauben |
+| [Bücher anlegen und bearbeiten](buecher.md) | Bücher ohne Strichcode, Daten ändern, löschen |
+| [Bücher finden](finden.md) | Suche, Filter, Sortierung |
+| [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
+| [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
+
+## Die vier Bereiche
+
+Am PC liegt die Navigation oben, am Handy unten.
+
+| Bereich | Wofür |
+|---|---|
+| **Bibliothek** | Alle Bücher ansehen, suchen und filtern |
+| **Scannen** | Bücher per Kamera oder ISBN aufnehmen |
+| **Neu** | Bücher von Hand anlegen |
+| **Statistik** | Zahlen zur Bibliothek, Export und Import |
+
+Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
+
+| Hell | Dunkel |
+|---|---|
+| <img src="bilder/bibliothek-handy.png" alt="Bibliothek am Handy, hell" width="300"> | <img src="bilder/bibliothek-dunkel.png" alt="Bibliothek am Handy, dunkel" width="300"> |
+
+## Bookly als App am Startbildschirm
+
+- **iPhone (Safari):** Öffne das Teilen-Menü und wähle **Zum Home-Bildschirm**.
+- **Android (Chrome):** Öffne das Menü mit den drei Punkten und wähle **Zum Startbildschirm hinzufügen**.
+
+Am iPhone fragt das Symbol am Home-Bildschirm nach jedem Start neu nach der Kamera, siehe [Kamera dauerhaft erlauben](scannen.md#kamera-dauerhaft-erlauben).
