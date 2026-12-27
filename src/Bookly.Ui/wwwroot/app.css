@@ -365,7 +365,9 @@ textarea.input { resize: vertical; }
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Scaled up, so that the blur has no transparent edge */
+.cover .cover-backdrop { object-fit: cover; filter: blur(1rem) brightness(0.85); scale: 1.25; }
 
 /* --- Book --- */
 .detail { display: grid; gap: 2rem; }
