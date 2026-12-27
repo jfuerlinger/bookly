@@ -1,39 +1,45 @@
 ---
 name: bookly-cli-execution
-description: Fuehrt die Bookly CLI aus und prueft sie. USE FOR - "bookly cli ausfuehren", "cli command testen", "bookly command run", "cli smoke test", Buecher oder Autoren ueber die Kommandozeile anlegen, suchen, aendern, loeschen. NOT FOR - API- oder UI-Aenderungen.
+description: 'Fuehrt die Bookly CLI und ihren MCP-Server aus und prueft sie. USE FOR - "bookly cli ausfuehren", "cli command testen", "bookly command run", "cli smoke test", "bookly mcp", Buecher oder Autoren ueber die Kommandozeile anlegen, suchen, aendern, loeschen, Bibliothek exportieren oder importieren. NOT FOR - API- oder UI-Aenderungen.'
 ---
 
 # Bookly CLI ausfuehren
 
-Projekt: `src/Bookly.Cli`. Commands sind duenne Adapter ueber den Use Cases in `src/Bookly.Core/UseCases`.
+Projekt: `src/Bookly.Cli`, Programmname `bookly`. Die CLI spricht nur mit der HTTP-API. Verben, Parameter und Hilfe entstehen aus `src/Bookly.Client/Verbs/VerbCatalog.cs`, dieselbe Quelle nutzt der MCP-Server (`src/Bookly.Mcp`).
 
 ## Voraussetzungen
 
 - .NET SDK laut `global.json`
-- Erreichbare PostgreSQL-Datenbank mit aktuellem Schema. Die API migriert beim Start, die CLI nicht.
-- Verbindung ueber `BOOKLY_ConnectionStrings__DefaultConnection` oder `BOOKLY_Bookly__Database__ConnectionString`. Ohne Angabe gilt `localhost`, Datenbank `bookly_dev`. Zugangsdaten nie in Dateien im Repo schreiben.
+- Eine laufende API, z. B. lokal ueber `aspire start` auf `http://localhost:5199`
+- Adresse ueber `BOOKLY_SERVER` oder `bookly login <adresse>`; `BOOKLY_API_KEY` nur fuer direkten Zugriff auf eine geschuetzte API. Schluessel nie in Dateien im Repo schreiben.
+- `BOOKLY_CONFIG_DIR` verlegt die gespeicherte Anmeldung, praktisch fuer Tests.
 
 ## Ausfuehren
 
 ```bash
 dotnet build src/Bookly.Cli
+export BOOKLY_SERVER=http://localhost:5199
 dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --status Finished --output json
 ```
 
-| Command | Optionen |
+| Command | Zweck |
 |---|---|
-| `book add-by-isbn <isbn>` | `--title`, `--author` (mehrfach), `--status`, `--output` |
-| `book add-manual <titel>` | `--author` (Pflicht, mehrfach), `--subtitle`, `--isbn`, `--status`, `--output` |
-| `book list` | `--search`, `--status`, `--lent`, `--skip`, `--take` (max. 100), `--output` |
-| `book get <id>` | `--output` |
-| `book update <id>` | `--title`, `--subtitle`, `--status`, `--rating` (1 bis 5), `--output` |
-| `book delete <id>` | `--force` (ohne Rueckfrage) |
-| `author add <name>`, `author list`, `author get <id>`, `author update <id> --name <name>`, `author delete <id>` | `--output json` oder `table`, `--force` beim Loeschen |
+| `book add-by-isbn <isbn>` | Anlegen mit Daten aus den Katalogen; `--status`, `--title`, `--author` |
+| `book add-manual <title>` | Von Hand anlegen, alle Felder als Optionen |
+| `book list` | `--search`, `--status`, `--lent`, `--sort`, `--skip`, `--take` |
+| `book get <id>`, `book delete <id>` | Anzeigen, loeschen |
+| `book cover <id> --file <datei>` | Coverbild speichern |
+| `book update <id>` | Nur genannte Felder aendern, `--lent-to ""` leert ein Feld |
+| `author add <name>`, `author list`, `author get <id>`, `author update <id> --name <name>`, `author delete <id>` | Autoren |
+| `library stats`, `library export`, `library import <datei>` | Kennzahlen, Sicherung (`-` liest von der Standardeingabe) |
+| `login <adresse>`, `logout`, `mcp` | Anmeldung per Browser, MCP-Server ueber stdio |
 
-- Status: `Unread`, `Reading`, `Finished`, `Wishlist` (Gross-/Kleinschreibung egal)
-- Ausgabe fuer Buecher: `table` (Standard), `json`, `csv`
-- Exit-Codes: `0` Erfolg, `1` Eingabefehler oder nicht gefunden, `2` Systemfehler (z. B. Datenbank)
-- Fehler stehen auf stderr, Ergebnisse auf stdout
+Die vollstaendigen Optionen zeigt `bookly <bereich> <befehl> --help`; sie hier nicht doppelt pflegen.
+
+- Fuer alle Verben: `--output table|json|csv`, `--file <datei>`; beim Loeschen `--force` ohne Rueckfrage
+- `--output json` liefert die Antwort der API: Listen als `items` mit `totalCount`, `add-by-isbn` als `alreadyExisted` und `book`
+- Exit-Codes: `0` Erfolg, `1` Eingabefehler, nicht gefunden oder abgebrochen, `2` Server nicht erreichbar oder fehlerhaft, `3` nicht angemeldet
+- Fehler und Rueckfragen stehen auf stderr, Ergebnisse auf stdout
 
 ## Verifizieren
 
@@ -41,10 +47,10 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --stat
 dotnet test --project tests/Bookly.Cli.Tests
 ```
 
-Die Postgres-Tests brauchen eine Container-Runtime (lokal Podman).
+Die Tests starten die echte API mit PostgreSQL und brauchen eine Container-Runtime (lokal Podman). `ParityTests` schlaegt fehl, wenn die API etwas kann, das im Verb-Katalog fehlt.
 
 ## Fehlerbehebung
 
-- Exit-Code 2 mit Verbindungsfehler: laeuft PostgreSQL, stimmt die Umgebungsvariable?
-- `column "Status" does not exist`: Schema veraltet, die API einmal gegen diese Datenbank starten.
-- `book add-by-isbn` findet nichts: Kataloge (DNB, Open Library, Google Books) kennen die ISBN nicht oder sind nicht erreichbar, dann `book add-manual --isbn`.
+- Exit-Code 3 trotz lokaler API: Die API laeuft mit `InternalApi:Key`, dann `BOOKLY_API_KEY` setzen.
+- `Der Anmeldedienst hat die CLI nicht zugelassen`: In Cloudflare Access fehlt „Allow loopback clients“ bei Managed OAuth.
+- `book add-by-isbn` findet nichts: Die Kataloge kennen die ISBN nicht oder sind nicht erreichbar, dann `book add-manual --isbn`.

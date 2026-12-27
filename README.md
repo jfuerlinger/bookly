@@ -13,7 +13,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
-- Kommandozeile für dieselben Funktionen
+- Kommandozeile (`bookly`) und MCP-Server für KI-Assistenten mit allen Funktionen der API
 
 ## Aufbau
 
@@ -21,9 +21,11 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 |---|---|
 | `Bookly.Ui` | Oberfläche (Blazor Server), prüft den Login |
 | `Bookly.Api` | HTTP-API, nur im internen Netz |
-| `Bookly.Cli` | Kommandozeile |
+| `Bookly.Cli` | Kommandozeile `bookly`, spricht mit der HTTP-API |
+| `Bookly.Mcp` | MCP-Server, eingebaut in CLI (`bookly mcp`) und UI (`/mcp`) |
+| `Bookly.Client` | API-Client und Verb-Katalog, aus dem CLI und MCP-Server entstehen |
 | `Bookly.Core` | Fachlogik (Use Cases), Datenbank, Kataloge |
-| `Bookly.Contracts` | Gemeinsame Datentypen von API und UI |
+| `Bookly.Contracts` | Gemeinsame Datentypen von API, UI und CLI |
 | `Bookly.AppHost` | Startet lokal alles zusammen (Aspire) |
 
 Technik: .NET 11, Aspire 17, EF Core 11, PostgreSQL. Entscheidungen stehen im [Design](docs/superpowers/specs/2026-12-27-bookly-neuaufbau-design.md).
@@ -39,6 +41,28 @@ aspire start
 
 Die Oberfläche läuft auf http://localhost:5044, die API-Dokumentation auf http://localhost:5199/docs.
 
+## Kommandozeile
+
+Fertige Programme für Windows (x64), macOS (Apple Silicon) und Linux (x64) liegen im [Release „cli“](https://github.com/jfuerlinger/bookly/releases/tag/cli). Es ist eine einzelne Datei, .NET muss nicht installiert sein.
+
+```powershell
+bookly login https://bookly.example.com
+bookly book add-by-isbn 978-3-15-009900-1 --status Reading
+bookly book list --search kafka --output json
+bookly library export --file backup.json
+```
+
+`bookly help` zeigt alle Befehle, `--help` hinter einem Befehl seine Optionen. Gegen eine lokal gestartete API läuft die CLI mit `BOOKLY_SERVER=http://localhost:5199`. Für den direkten Zugriff auf eine geschützte API im internen Netz gibt es `BOOKLY_API_KEY` (Wert von `InternalApi__Key`).
+
+`bookly login` öffnet den Browser und meldet sich per OAuth an. Dafür braucht die Access-Anwendung in Cloudflare „Managed OAuth“ mit „Allow loopback clients“. Die Anmeldung liegt danach im Benutzerprofil, lesbar nur für den eigenen Benutzer.
+
+## MCP-Server
+
+Jedes Verb der CLI ist auch ein Werkzeug für KI-Assistenten, z. B. `book_list` oder `book_add_by_isbn`.
+
+- **Lokal:** `bookly mcp` als stdio-Server eintragen, die Anmeldung der CLI gilt mit. Für Claude Code: `claude mcp add bookly -- bookly mcp`
+- **Über das Netz:** `https://<adresse>/mcp`, hinter derselben Anmeldung wie die Oberfläche. Für Connectors in claude.ai muss `https://claude.ai/api/mcp/auth_callback` in Cloudflare unter „Allowed redirect URIs“ stehen.
+
 ## Tests
 
 ```bash
@@ -53,7 +77,7 @@ Die Browser-Tests laufen in der CI mit und brauchen lokal eine laufende Anwendun
 
 ## Betrieb
 
-Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlinger/bookly-api` und `ghcr.io/jfuerlinger/bookly-ui`. Beide hören auf Port 8080 und melden ihren Zustand unter `/health`. Die API bringt das Datenbankschema beim Start selbst auf den aktuellen Stand.
+Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlinger/bookly-api` und `ghcr.io/jfuerlinger/bookly-ui` und erneuert die Programme im Release „cli“. Beide hören auf Port 8080 und melden ihren Zustand unter `/health`. Die API bringt das Datenbankschema beim Start selbst auf den aktuellen Stand.
 
 | Variable | Container | Bedeutung |
 |---|---|---|

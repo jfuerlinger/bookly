@@ -77,3 +77,35 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  cli:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build single files that need no .NET
+        run: |
+          mkdir dist
+          for rid in win-x64 osx-arm64 linux-x64; do
+            dotnet publish src/Bookly.Cli -c Release -r "$rid" --self-contained -o "publish/$rid" \
+              -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded
+          done
+          mv publish/win-x64/bookly.exe dist/bookly-win-x64.exe
+          mv publish/osx-arm64/bookly dist/bookly-osx-arm64
+          mv publish/linux-x64/bookly dist/bookly-linux-x64
+          dist/bookly-linux-x64 --version
+      # One release that always holds the CLI matching the deployed server
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cli > /dev/null 2>&1 || gh release create cli --title "Bookly CLI" \
+            --notes "Kommandozeile und MCP-Server, wird mit jedem Stand von main erneuert."
+          gh release upload cli dist/* --clobber
