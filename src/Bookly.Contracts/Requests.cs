@@ -4,6 +4,10 @@ public sealed record IsbnScanRequest
 {
     public string? Isbn { get; init; }
     public ReadingStatus Status { get; init; }
+    /// <summary>Optional: ersetzt den Titel aus dem Katalog.</summary>
+    public string? Title { get; init; }
+    /// <summary>Optional: ersetzt die Autoren aus dem Katalog.</summary>
+    public List<string>? Authors { get; init; }
 }
 
 /// <summary>Alle vom Benutzer bearbeitbaren Felder eines Buchs.</summary>

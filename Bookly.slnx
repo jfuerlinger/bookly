@@ -3,8 +3,10 @@
     <Project Path="src/Bookly.Api/Bookly.Api.csproj" />
     <Project Path="src/Bookly.AppHost/Bookly.AppHost.csproj" />
     <Project Path="src/Bookly.Cli/Bookly.Cli.csproj" />
+    <Project Path="src/Bookly.Client/Bookly.Client.csproj" />
     <Project Path="src/Bookly.Contracts/Bookly.Contracts.csproj" />
     <Project Path="src/Bookly.Core/Bookly.Core.csproj" />
+    <Project Path="src/Bookly.Mcp/Bookly.Mcp.csproj" />
     <Project Path="src/Bookly.ServiceDefaults/Bookly.ServiceDefaults.csproj" />
     <Project Path="src/Bookly.Ui/Bookly.Ui.csproj" />
   </Folder>

@@ -53,3 +53,29 @@ public interface IImportLibraryUseCase
 {
     Task<UseCaseResult<ImportResult>> ExecuteAsync(LibraryExport export, CancellationToken cancellationToken = default);
 }
+
+public interface IListAuthorsUseCase
+{
+    Task<PagedResult<AuthorDto>> ExecuteAsync(string? search, int skip, int take, CancellationToken cancellationToken = default);
+}
+
+public interface IGetAuthorUseCase
+{
+    Task<AuthorDto?> ExecuteAsync(int id, CancellationToken cancellationToken = default);
+}
+
+public interface IAddAuthorUseCase
+{
+    Task<UseCaseResult<AuthorDto>> ExecuteAsync(AuthorInput input, CancellationToken cancellationToken = default);
+}
+
+public interface IUpdateAuthorUseCase
+{
+    Task<UseCaseResult<AuthorDto>> ExecuteAsync(int id, AuthorInput input, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Löscht den Autor und entfernt ihn von seinen Büchern; die Bücher bleiben.</summary>
+public interface IDeleteAuthorUseCase
+{
+    Task<bool> ExecuteAsync(int id, CancellationToken cancellationToken = default);
+}

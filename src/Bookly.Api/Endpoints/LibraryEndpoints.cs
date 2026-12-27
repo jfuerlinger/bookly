@@ -49,6 +49,26 @@ public static class LibraryEndpoints
             .WithSummary("Exportierte Bibliothek einspielen, vorhandene Bücher bleiben unverändert")
             .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(MaxImportBytes));
 
+        group.MapGet("/authors", ListAuthorsAsync)
+            .WithName("ListAuthors")
+            .WithSummary("Autoren suchen und seitenweise abrufen");
+
+        group.MapPost("/authors", AddAuthorAsync)
+            .WithName("AddAuthor")
+            .WithSummary("Autor anlegen");
+
+        group.MapGet("/authors/{id:int}", GetAuthorAsync)
+            .WithName("GetAuthor")
+            .WithSummary("Einen Autor abrufen");
+
+        group.MapPut("/authors/{id:int}", UpdateAuthorAsync)
+            .WithName("UpdateAuthor")
+            .WithSummary("Autor umbenennen, gilt für alle seine Bücher");
+
+        group.MapDelete("/authors/{id:int}", DeleteAuthorAsync)
+            .WithName("DeleteAuthor")
+            .WithSummary("Autor löschen, seine Bücher bleiben ohne ihn erhalten");
+
         return group;
     }
 
@@ -59,7 +79,7 @@ public static class LibraryEndpoints
             return TypedResults.ValidationProblem(Error("status", "Unbekannter Lesestatus."));
 
         var result = await useCase.ExecuteAsync(
-            request.Isbn ?? "", status: request.Status, cancellationToken: cancellationToken);
+            request.Isbn ?? "", request.Title, request.Authors, request.Status, cancellationToken);
 
         return result.Outcome switch
         {
@@ -107,8 +127,7 @@ public static class LibraryEndpoints
         return result.Outcome switch
         {
             UseCaseOutcome.Success => TypedResults.Created($"/api/library/books/{result.Value!.Id}", result.Value),
-            UseCaseOutcome.Conflict => TypedResults.Conflict(
-                new HttpValidationProblemDetails(ToDictionary(result.Errors)) { Status = StatusCodes.Status409Conflict }),
+            UseCaseOutcome.Conflict => ConflictProblem(result.Errors),
             _ => TypedResults.ValidationProblem(ToDictionary(result.Errors)),
         };
     }
@@ -137,6 +156,53 @@ public static class LibraryEndpoints
             ? TypedResults.Ok(result.Value)
             : TypedResults.ValidationProblem(ToDictionary(result.Errors));
     }
+
+    private static async Task<Ok<PagedResult<AuthorDto>>> ListAuthorsAsync(
+        IListAuthorsUseCase useCase,
+        string? search = null,
+        int skip = 0,
+        int take = 24,
+        CancellationToken cancellationToken = default) =>
+        TypedResults.Ok(await useCase.ExecuteAsync(search, skip, take, cancellationToken));
+
+    private static async Task<Results<Ok<AuthorDto>, NotFound>> GetAuthorAsync(
+        int id, IGetAuthorUseCase useCase, CancellationToken cancellationToken) =>
+        await useCase.ExecuteAsync(id, cancellationToken) is { } author
+            ? TypedResults.Ok(author)
+            : TypedResults.NotFound();
+
+    private static async Task<Results<Created<AuthorDto>, ValidationProblem, Conflict<HttpValidationProblemDetails>>> AddAuthorAsync(
+        AuthorInput input, IAddAuthorUseCase useCase, CancellationToken cancellationToken)
+    {
+        var result = await useCase.ExecuteAsync(input, cancellationToken);
+        return result.Outcome switch
+        {
+            UseCaseOutcome.Success => TypedResults.Created($"/api/library/authors/{result.Value!.Id}", result.Value),
+            UseCaseOutcome.Conflict => ConflictProblem(result.Errors),
+            _ => TypedResults.ValidationProblem(ToDictionary(result.Errors)),
+        };
+    }
+
+    private static async Task<Results<Ok<AuthorDto>, ValidationProblem, NotFound, Conflict<HttpValidationProblemDetails>>> UpdateAuthorAsync(
+        int id, AuthorInput input, IUpdateAuthorUseCase useCase, CancellationToken cancellationToken)
+    {
+        var result = await useCase.ExecuteAsync(id, input, cancellationToken);
+        return result.Outcome switch
+        {
+            UseCaseOutcome.Success => TypedResults.Ok(result.Value),
+            UseCaseOutcome.NotFound => TypedResults.NotFound(),
+            UseCaseOutcome.Conflict => ConflictProblem(result.Errors),
+            _ => TypedResults.ValidationProblem(ToDictionary(result.Errors)),
+        };
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeleteAuthorAsync(
+        int id, IDeleteAuthorUseCase useCase, CancellationToken cancellationToken) =>
+        await useCase.ExecuteAsync(id, cancellationToken) ? TypedResults.NoContent() : TypedResults.NotFound();
+
+    private static Conflict<HttpValidationProblemDetails> ConflictProblem(IReadOnlyDictionary<string, string[]> errors) =>
+        TypedResults.Conflict(
+            new HttpValidationProblemDetails(ToDictionary(errors)) { Status = StatusCodes.Status409Conflict });
 
     private static Dictionary<string, string[]> Error(string field, string message) => new() { [field] = [message] };
 

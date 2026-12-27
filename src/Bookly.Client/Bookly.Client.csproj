@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bookly.Contracts\Bookly.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
