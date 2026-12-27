@@ -46,6 +46,17 @@ public class LibraryClientTests
     }
 
     [Fact]
+    public async Task Cover_ReturnsImageOrNull()
+    {
+        var (client, handler) = Create(HttpStatusCode.OK, "image", "image/jpeg");
+        var (missing, _) = Create(HttpStatusCode.NotFound);
+
+        Assert.Equal("image/jpeg", (await client.GetCoverAsync(7, Ct))?.ContentType);
+        Assert.Equal("/api/library/books/7/cover", handler.LastUri!.AbsolutePath);
+        Assert.Null(await missing.GetCoverAsync(7, Ct));
+    }
+
+    [Fact]
     public async Task NotFound_ShowsDetailOfTheApi()
     {
         var (client, _) = Create(HttpStatusCode.NotFound, """{"detail":"Nichts gefunden."}""");

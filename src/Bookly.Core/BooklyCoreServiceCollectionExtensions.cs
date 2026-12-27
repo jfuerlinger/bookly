@@ -38,6 +38,25 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<AmazonProvider>());
         services.AddScoped<BookLookupOrchestrator>();
+
+        // Cover sources for books whose catalog entry has none, order = priority.
+        // Amazon first: Google's images are often only 128 pixels wide.
+        services.AddHttpClient<AmazonCoverFinder>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        })
+            .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
+        services.AddHttpClient<GoogleBooksCoverFinder>(client => client.Timeout = ProviderTimeout);
+        services.AddTransient<ICoverFinder>(sp => sp.GetRequiredService<AmazonCoverFinder>());
+        services.AddTransient<ICoverFinder>(sp => sp.GetRequiredService<GoogleBooksCoverFinder>());
+        services.AddScoped<CoverLookup>();
+        services.AddHttpClient<ICoverDownloader, CoverDownloader>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.MaxResponseContentBufferSize = CoverDownloader.MaxBytes;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        });
         services.AddScoped<IIsbnMetadataService, IsbnMetadataService>();
 
         services.AddScoped<IBookRepository, BookRepository>();
@@ -52,6 +71,8 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IGetLibraryStatsUseCase, GetLibraryStatsUseCase>();
         services.AddScoped<IExportLibraryUseCase, ExportLibraryUseCase>();
         services.AddScoped<IImportLibraryUseCase, ImportLibraryUseCase>();
+        services.AddScoped<ILoadCoverUseCase, LoadCoverUseCase>();
+        services.AddScoped<IFillMissingCoversUseCase, FillMissingCoversUseCase>();
 
         return services;
     }

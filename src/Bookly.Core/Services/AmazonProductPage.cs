@@ -152,6 +152,6 @@ internal sealed partial class AmazonProductPage
     [GeneratedRegex(@"^([0-9.]{1,6}) Seiten$")]
     private static partial Regex PagesPattern();
 
-    [GeneratedRegex(@"(https://(?:m\.media-amazon\.com|images-[a-z]+\.ssl-images-amazon\.com)/images/I/[A-Za-z0-9+%-]+)\.(?:_[A-Za-z0-9,_-]+_\.)?jpg")]
+    [GeneratedRegex(@"(https://m\.media-amazon\.com/images/I/[A-Za-z0-9+%-]+)\.(?:_[A-Za-z0-9,_-]+_\.)?jpg")]
     private static partial Regex ImagePattern();
 }

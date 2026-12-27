@@ -21,6 +21,8 @@ public class Book
     public string? CoverSmallUrl { get; set; }
     public string? CoverMediumUrl { get; set; }
     public string? CoverLargeUrl { get; set; }
+    /// <summary>After an unsuccessful attempt: not before this time again.</summary>
+    public DateTime? CoverRetryAtUtc { get; set; }
 
     public required string MetadataSource { get; set; }
 

@@ -8,6 +8,7 @@ public class BooklyDbContext(DbContextOptions<BooklyDbContext> options) : DbCont
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<BookAuthor> BookAuthors => Set<BookAuthor>();
+    public DbSet<BookCoverImage> CoverImages => Set<BookCoverImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

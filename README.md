@@ -4,8 +4,9 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 
 ## Funktionen
 
-- Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander, oder die ISBN eintippen
-- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books, Lücken wie fehlende Cover ergänzt amazon.de
+- Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander (Vibration, Signalton oder Einblendung bei jeder erkannten ISBN), oder die ISBN eintippen
+- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books, Amazon ergänzt Lücken
+- Cover werden gesucht, gespeichert und aus dem eigenen Bestand angezeigt
 - Bücher ohne ISBN von Hand anlegen
 - Lesestatus, Bewertung, Notizen und Merkliste
 - Verleih: wer hat welches Buch seit wann
@@ -69,9 +70,9 @@ Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. 
 
 ### Amazon als Zusatzquelle
 
-Fehlen nach den anderen Katalogen noch Cover, Beschreibung, Autor oder Seitenzahl, liest die API die Produktseite auf amazon.de. Amazons Nutzungsbedingungen erlauben automatische Abrufe nicht, und Amazon blockiert sie oft. Daher gilt:
+Hat kein Katalog ein Cover, lädt die API es über die ISBN von Amazons Bildserver. Fehlen Cover, Beschreibung, Autor oder Seitenzahl, versucht sie außerdem die Produktseite auf amazon.de zu lesen. Amazons Nutzungsbedingungen erlauben automatische Abrufe nicht, und Amazon blockiert die Produktseiten oft. Daher gilt:
 
-- Ein Abruf je ISBN, höchstens einer alle 3 Sekunden. Treffer bleiben 7 Tage im Speicher, Fehlschläge einen Tag.
+- Eine Produktseite je ISBN, höchstens einer alle 3 Sekunden. Treffer bleiben 7 Tage im Speicher, Fehlschläge einen Tag.
 - Bei einer Sperre oder Captcha-Seite pausiert die Quelle 12 Stunden, sie wird nicht umgangen. Die anderen Kataloge arbeiten normal weiter.
 - `Amazon__Enabled=false` schaltet sie ganz ab. In der Entwicklungsumgebung und in der Kommandozeile ist sie aus.
 

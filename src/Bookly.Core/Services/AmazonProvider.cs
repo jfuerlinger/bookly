@@ -22,14 +22,16 @@ public sealed class AmazonProvider(
 
     public string SourceName => "Amazon";
 
+    internal static bool IsEnabled(IConfiguration configuration) =>
+        bool.TryParse(configuration["Amazon:Enabled"], out var enabled) && enabled;
+
+    /// <summary>Amazon lists printed books under their ISBN-10.</summary>
+    internal static string? ToIsbn10(string? isbn) =>
+        isbn?.Length == 10 ? isbn : IsbnValidator.ConvertIsbn13ToIsbn10(isbn ?? "");
+
     public async Task<BookMetadata?> LookupAsync(string isbn, CancellationToken cancellationToken = default)
     {
-        if (!bool.TryParse(configuration["Amazon:Enabled"], out var enabled) || !enabled)
-            return null;
-
-        // Printed books are listed under their ISBN-10.
-        var isbn10 = isbn.Length == 10 ? isbn : IsbnValidator.ConvertIsbn13ToIsbn10(isbn);
-        if (isbn10 is null)
+        if (!IsEnabled(configuration) || ToIsbn10(isbn) is not { } isbn10)
             return null;
 
         if (access.TryGetCached(isbn, out var cached))

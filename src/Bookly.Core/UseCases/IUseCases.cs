@@ -1,4 +1,5 @@
 using Bookly.Contracts;
+using Bookly.Core.Services;
 
 namespace Bookly.Core.UseCases;
 
@@ -52,4 +53,19 @@ public interface IExportLibraryUseCase
 public interface IImportLibraryUseCase
 {
     Task<UseCaseResult<ImportResult>> ExecuteAsync(LibraryExport export, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Liefert das Cover aus dem eigenen Bestand. Fehlt es dort, wird es gesucht, geladen und gespeichert.
+/// </summary>
+public interface ILoadCoverUseCase
+{
+    Task<CoverFile?> ExecuteAsync(int bookId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Holt Cover für alle Bücher, die noch keines gespeichert haben.</summary>
+public interface IFillMissingCoversUseCase
+{
+    /// <returns>Anzahl der neu gespeicherten Cover.</returns>
+    Task<int> ExecuteAsync(CancellationToken cancellationToken = default);
 }
