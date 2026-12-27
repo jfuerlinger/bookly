@@ -20,6 +20,8 @@
     <div class="camera" hidden="@(!_cameraOn)">
         <video @ref="_video" playsinline muted aria-label="Kamerabild"></video>
         <div class="camera-frame" aria-hidden="true"></div>
+        @* Shown by scanner.js; screen readers get the list of scanned books instead *@
+        <p class="camera-hint" aria-hidden="true"><Icon Name="circle-check" /> ISBN erkannt</p>
     </div>
 
     <button type="button" class="button @(_cameraOn ? "button-ghost" : "button-primary")" disabled="@_cameraStarting" @onclick="ToggleCameraAsync">
