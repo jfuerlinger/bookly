@@ -32,4 +32,26 @@ public sealed class MigrationTests(PostgresContainer postgres)
         var isbns = await db.Books.OrderBy(b => b.Title).Select(b => b.NormalizedIsbn).ToListAsync(ct);
         Assert.Equal(["9780306406157", null], isbns);
     }
+
+    [Fact]
+    public async Task BooksWithoutCover_AreDueAgainAfterTheUpgrade()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var connectionString = new NpgsqlConnectionStringBuilder(postgres.ConnectionString) { Database = "bookly_covers" }.ToString();
+        await using var db = new BooklyDbContext(
+            new DbContextOptionsBuilder<BooklyDbContext>().UseNpgsql(connectionString).Options);
+        await db.Database.EnsureDeletedAsync(ct);
+
+        var beforeUpgrade = db.Database.GetMigrations().TakeWhile(m => !m.EndsWith("_RetryMissingCovers")).Last();
+        await db.GetService<IMigrator>().MigrateAsync(beforeUpgrade, ct);
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO "Books" ("NormalizedIsbn", "Title", "MetadataSource", "CreatedAtUtc", "UpdatedAtUtc", "CoverRetryAtUtc")
+            VALUES ('9780306406157', 'Ohne Cover', 'openlibrary', now(), now(), now() + interval '7 days')
+            """, ct);
+
+        await db.Database.MigrateAsync(ct);
+
+        Assert.Null((await db.Books.SingleAsync(ct)).CoverRetryAtUtc);
+    }
 }
