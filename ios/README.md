@@ -8,6 +8,7 @@ Native App in SwiftUI, ab iOS 18. Sie spricht mit demselben Server wie die Web-O
 - Lesestatus, Bewertung, Notizen und Verleih
 - Bücher von Hand anlegen, bearbeiten und löschen
 - Statistik
+- Benutzerhandbuch direkt in der App
 
 Import und Export gibt es nur im Web. Die Gründe für den Aufbau stehen im [Design](../docs/superpowers/specs/2026-12-27-ios-app-design.md).
 

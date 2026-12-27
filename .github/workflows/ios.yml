@@ -33,7 +33,7 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project Bookly.xcodeproj -scheme Bookly \
             -destination "id=$SIMULATOR" -derivedDataPath build \
-            -continueBuildingAfterErrors SWIFT_TREAT_WARNINGS_AS_ERRORS=YES | grep -E "error:|warning:|BUILD|\*\*"
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES | grep -E "error:|warning:|BUILD|\*\*"
       - name: Test
         run: |
           set -o pipefail

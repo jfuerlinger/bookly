@@ -10,10 +10,12 @@ struct ScanView: View {
     @Environment(LibraryModel.self) private var library
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.helpURL) private var helpURL
 
     @State private var scans = ScanModel()
     @State private var camera = Camera.off
     @State private var isVisible = false
+    @State private var isShowingHelp = false
     @State private var typedISBN = ""
     @State private var flash: String?
     @State private var manualISBN: ManualEntry?
@@ -59,6 +61,12 @@ struct ScanView: View {
             .onAppear { isVisible = true }
             .onDisappear { isVisible = false }
             .navigationDestination(for: Book.self) { BookDetailView(book: $0) }
+            .toolbar {
+                if helpURL != nil {
+                    Button("Hilfe zum Scannen", systemImage: "questionmark.circle") { isShowingHelp = true }
+                }
+            }
+            .help(isPresented: $isShowingHelp, chapter: "scannen")
             .sheet(item: $manualISBN) { entry in
                 BookFormView(title: "Neues Buch", input: BookInput(isbn: entry.id), showsISBN: true) { input in
                     let book = try await library.service.add(input)

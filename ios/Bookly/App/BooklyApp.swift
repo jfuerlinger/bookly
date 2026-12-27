@@ -28,6 +28,7 @@ struct BooklyApp: App {
                 service: HTTPLibrary(server: server, session: session, transport: Network.transport),
                 signOut: { session.signOut() })
                 .id(server)
+                .environment(\.helpURL, server.appending(path: "hilfe"))
         } else {
             SignInView(session: session)
         }

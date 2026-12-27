@@ -5,7 +5,9 @@ struct LibraryView: View {
     let signOut: (() -> Void)?
 
     @Environment(LibraryModel.self) private var library
+    @Environment(\.helpURL) private var helpURL
     @State private var isAdding = false
+    @State private var isShowingHelp = false
     @State private var path: [Book] = []
 
     var body: some View {
@@ -38,6 +40,7 @@ struct LibraryView: View {
                 // Nach dem Scannen
                 Task { await library.loadIfNeeded() }
             }
+            .help(isPresented: $isShowingHelp)
             .sheet(isPresented: $isAdding) {
                 BookFormView(title: "Neues Buch", input: BookInput(), showsISBN: true) { input in
                     let book = try await library.service.add(input)
@@ -144,6 +147,11 @@ struct LibraryView: View {
                 ForEach(BookSort.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.menu)
+        }
+        if helpURL != nil {
+            ToolbarItem(placement: .secondaryAction) {
+                Button("Handbuch", systemImage: "questionmark.circle") { isShowingHelp = true }
+            }
         }
         if let signOut {
             ToolbarItem(placement: .secondaryAction) {
