@@ -1,17 +1,20 @@
 import XCTest
 
 /// Klickt durch die App mit der Beispielbibliothek. Die Bilder jeder Ansicht liegen im Testergebnis.
-@MainActor
-final class BooklyUITests: XCTestCase {
-    private let app = XCUIApplication()
+nonisolated final class BooklyUITests: XCTestCase {
+    @MainActor private lazy var app = XCUIApplication()
 
     override func setUp() async throws {
         continueAfterFailure = false
-        app.launchArguments = ["-demo"]
     }
 
-    func testBrowseSearchAndRead() {
+    @MainActor private func launch(demo: Bool = true) {
+        app.launchArguments = demo ? ["-demo"] : []
         app.launch()
+    }
+
+    @MainActor func testBrowseSearchAndRead() {
+        launch()
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         capture("1-bibliothek")
 
@@ -25,8 +28,8 @@ final class BooklyUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Verleihen an"].waitForExistence(timeout: 5))
     }
 
-    func testScanByTyping() {
-        app.launch()
+    @MainActor func testScanByTyping() {
+        launch()
         app.tabBars.buttons["Scannen"].tap()
 
         let field = app.textFields["isbn"]
@@ -44,17 +47,17 @@ final class BooklyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["8 Bücher"].waitForExistence(timeout: 5))
     }
 
-    func testWidgetLinkOpensTheScanner() {
-        app.launch()
+    @MainActor func testWidgetLinkOpensTheScanner() {
+        launch()
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         app.open(URL(string: "bookly://scan")!)
         XCTAssertTrue(app.textFields["isbn"].waitForExistence(timeout: 10))
     }
 
-    func testStatsInDarkMode() {
+    @MainActor func testStatsInDarkMode() {
         XCUIDevice.shared.appearance = .dark
         addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
-        app.launch()
+        launch()
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         capture("4-bibliothek-dunkel")
 
@@ -63,20 +66,19 @@ final class BooklyUITests: XCTestCase {
         capture("5-statistik-dunkel")
     }
 
-    func testSignInIsTheFirstScreen() {
-        app.launchArguments = []
-        app.launch()
+    @MainActor func testSignInIsTheFirstScreen() {
+        launch(demo: false)
         XCTAssertTrue(app.textFields["server"].waitForExistence(timeout: 20))
         capture("6-anmeldung")
     }
 
     @discardableResult
-    private func reveal(_ element: XCUIElement) -> XCUIElement {
+    @MainActor private func reveal(_ element: XCUIElement) -> XCUIElement {
         for _ in 0..<5 where !(element.exists && element.isHittable) { app.swipeUp() }
         return element
     }
 
-    private func capture(_ name: String) {
+    @MainActor private func capture(_ name: String) {
         // Einblendungen abwarten
         Thread.sleep(forTimeInterval: 1)
         let attachment = XCTAttachment(screenshot: app.screenshot())
