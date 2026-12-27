@@ -19,21 +19,27 @@ Bookly ist deine Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bo
 | [Bücher finden](finden.md) | Suche, Filter, Sortierung |
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
-| [Mehrere Benutzer](benutzer.md) | Eigene Bibliothek für jeden, Bücher übergeben |
+| [Mehrere Benutzer](benutzer.md) | Eigene Bibliothek für jeden, Name, Standort, wer was sieht |
+| [Bücher teilen und entdecken](entdecken.md) | Bücher veröffentlichen, Bücher in der Nähe finden |
+| [Freunde und Nachrichten](freunde-und-nachrichten.md) | Freunde hinzufügen, chatten, jemanden sperren |
 | [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
 | [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
-## Die fünf Bereiche
+## Die Bereiche
 
-Am PC liegt die Navigation oben, am Handy unten.
+Am PC liegt die Navigation oben, am Handy unten. Freunde, Statistik, Hilfe und Profil erreichst du immer über die Symbole rechts oben. Eine rote Zahl zeigt neue Nachrichten und offene Freundschaftsanfragen.
 
 | Bereich | Wofür |
 |---|---|
 | **Bibliothek** | Alle Bücher ansehen, suchen und filtern |
 | **Scannen** | Bücher per Kamera oder ISBN aufnehmen |
 | **Neu** | Bücher von Hand anlegen |
+| **Entdecken** | Bücher anderer Benutzer in der Nähe |
+| **Nachrichten** | Mit anderen Benutzern schreiben |
+| **Freunde** | Benutzer suchen, Anfragen beantworten |
 | **Statistik** | Zahlen zur Bibliothek, Export und Import |
 | **Hilfe** | Dieses Handbuch |
+| **Profil** | Name, Standort, Sichtbarkeit und Sperrliste |
 
 Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 

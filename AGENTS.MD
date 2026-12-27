@@ -104,7 +104,10 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 1. Buecher und Autoren gehoeren genau einem Benutzer. Jede Abfrage im Auftrag eines Benutzers filtert ueber `CurrentUser`; Ausnahmen sind nur Hintergrunddienste.
 2. Regeln, wer was sehen darf, stehen in Use Cases, nie nur in UI, App oder CLI. Fremdes antwortet mit „nicht gefunden“.
 3. Die Identitaet kommt ausschliesslich aus dem geprueften Token (`Visitor`), nie aus Angaben des Clients.
-4. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
+4. Was andere sehen, entscheidet nur `Community` (Core/Services). Jede Funktion ueber andere Benutzer beginnt bei `Community.People` oder `Community.Books`, damit Sperren und private Buecher nirgends umgangen werden. Fuer Fremde gibt es eigene DTOs (`SharedBookDto`, `PersonDto`), nie `BookDto`.
+5. Koordinaten verlassen die API nur im eigenen Profil; andere erhalten ganze Kilometer.
+6. Aendernde Endpoints ohne JSON-Body sind PUT oder DELETE, nie POST (Schutz vor Anfragen fremder Websites).
+7. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
 
 ## Daten und Persistenz
 1. Migrationen sind deterministisch und rollback-faehig.

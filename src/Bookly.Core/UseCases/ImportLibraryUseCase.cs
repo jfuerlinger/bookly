@@ -69,7 +69,8 @@ public sealed class ImportLibraryUseCase(
                 CreatedAtUtc = dto.CreatedAtUtc == default ? now : DateTime.SpecifyKind(dto.CreatedAtUtc, DateTimeKind.Utc),
                 UpdatedAtUtc = now,
             };
-            book.Apply(input);
+            // The file may come from someone else, whose decisions must not publish anything here
+            book.Apply(input with { IsPublished = false });
 
             foreach (var author in await authorRepository.ResolveAuthorsAsync(dto.Authors, cancellationToken))
                 book.BookAuthors.Add(new BookAuthor { Author = author });

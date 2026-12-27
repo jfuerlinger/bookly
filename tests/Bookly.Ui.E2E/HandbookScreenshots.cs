@@ -96,6 +96,80 @@ public class HandbookScreenshots : BooklyPageTest
     }
 
     [Test]
+    public async Task OtherPeople()
+    {
+        var people = new Dictionary<string, HttpClient>();
+        foreach (var (name, latitude, longitude, titles) in new[]
+                 {
+                     ("Anna", 48.21, 14.13, new[] { "Traumnovelle", "Bergkristall" }),
+                     ("Karl", 48.25, 14.03, ["Der Prozess", "Die Verwandlung", "Krambambuli"]),
+                     ("Lisbeth", 48.31, 14.29, ["Alice im Wunderland", "Heidis Lehr- und Wanderjahre"]),
+                 })
+        {
+            var person = people[name] = CreateClientFor($"handbook-{name}@example.com");
+            await SetProfileAsync(person, name, latitude, longitude);
+            var books = SampleBooks().Where(b => titles.Contains(JsonSerializer.SerializeToElement(b).GetProperty("title").GetString()));
+            await SendAsync(person, HttpMethod.Post, "import", new { version = 1, books });
+            await SendAsync(person, HttpMethod.Put, "books/visibility", new { isPublished = true });
+        }
+        await SetProfileAsync(Api, "Maria", 48.19, 14.11);
+        var me = await IdAsync(Api);
+
+        var phone = await OpenAsync(Phone);
+        await ShowAsync(phone, "/entdecken", "Bücher in der Nähe");
+        var page = await OpenAsync(Desktop);
+        await ShowAsync(page, "/entdecken", "Bücher in der Nähe");
+        await Expect(page.GetByText("7 Bücher rund um")).ToBeVisibleAsync();
+        await SaveAsync(page, "entdecken");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Bergkristall" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Nachfragen" })).ToBeVisibleAsync();
+        await SaveAsync(page, "angebot");
+
+        var anna = await IdAsync(people["Anna"]);
+        await SendAsync(Api, HttpMethod.Post, $"chats/{anna}", new { text = "Hallo Anna, würdest du mir „Bergkristall“ borgen?" });
+        await SendAsync(people["Anna"], HttpMethod.Put, $"chats/{me}/read");
+        await SendAsync(people["Anna"], HttpMethod.Post, $"chats/{me}", new { text = "Gern! Magst du es am Samstag abholen?" });
+        await SendAsync(Api, HttpMethod.Post, $"chats/{anna}", new { text = "Passt, ich komme am Vormittag vorbei." });
+        await ShowAsync(phone, $"/nachrichten/{anna}", "Anna");
+        await Expect(phone.GetByText("am Vormittag")).ToBeVisibleAsync();
+        await Expect(phone.Locator(".app-nav .counter")).ToHaveCountAsync(0);
+        await SaveAsync(phone, "chat");
+
+        await SendAsync(Api, HttpMethod.Put, $"friends/{anna}");
+        await SendAsync(people["Anna"], HttpMethod.Put, $"friends/{me}");
+        await SendAsync(people["Karl"], HttpMethod.Put, $"friends/{me}");
+        page = await OpenAsync(DesktopWithHeight(660));
+        await ShowAsync(page, "/freunde", "Freunde");
+        await Expect(page.GetByText("Deine Freunde")).ToBeVisibleAsync();
+        await SaveAsync(page, "freunde");
+
+        await SendAsync(Api, HttpMethod.Put, $"blocks/{await IdAsync(people["Lisbeth"])}");
+        page = await OpenAsync(DesktopWithHeight(1000));
+        await ShowAsync(page, "/profil", "Profil");
+        await SaveAsync(page, "profil");
+        await SaveAsync(page.Locator("#sperrliste"), "sperrliste");
+
+        await ShowAsync(page, "/?q=schachnovelle", "Meine Bibliothek");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Schachnovelle" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Veröffentlichen" }).ClickAsync();
+        var visibility = page.Locator("section.card").Filter(new() { HasText = "Sichtbarkeit" });
+        await Expect(visibility).ToContainTextAsync("Auf privat setzen");
+        await SaveAsync(visibility, "sichtbarkeit");
+        await visibility.GetByRole(AriaRole.Button).ClickAsync();
+        await Expect(visibility).ToContainTextAsync("Privat.");
+
+        await SendAsync(Api, HttpMethod.Put, "profile", new { name = (string?)null });
+        foreach (var person in people.Values)
+        {
+            foreach (var book in await GetBooksAsync(person))
+                await DeleteAsync(book, person);
+            await SendAsync(person, HttpMethod.Put, "profile", new { name = (string?)null });
+            person.Dispose();
+        }
+    }
+
+    [Test]
     public async Task ManualEntry()
     {
         var page = await OpenAsync(DesktopWithHeight(640));
@@ -174,7 +248,10 @@ public class HandbookScreenshots : BooklyPageTest
     private static async Task ShowSampleCoverAsync(IRoute route)
     {
         var id = new Uri(route.Request.Url).Segments[^1];
-        var book = await Api.GetFromJsonAsync<JsonElement>($"/api/library/books/{id}");
+        var own = await Api.GetAsync($"/api/library/books/{id}");
+        var book = own.IsSuccessStatusCode
+            ? await own.Content.ReadFromJsonAsync<JsonElement>()
+            : await Api.GetFromJsonAsync<JsonElement>($"/api/library/shared/{id}");
         var name = book.GetProperty("title").GetString()!.ToLowerInvariant().Replace("- ", "-").Replace(' ', '-');
         await route.FulfillAsync(new()
         {
@@ -186,7 +263,7 @@ public class HandbookScreenshots : BooklyPageTest
     private async Task ShowAsync(IPage page, string path, string heading)
     {
         await page.GotoAsync(UiBaseUrl + path, new() { WaitUntil = WaitUntilState.NetworkIdle });
-        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading, Level = 1 })).ToBeVisibleAsync();
     }
 
     /// <summary>Runs the CLI and shows the real output in a drawn terminal window.</summary>
@@ -228,14 +305,38 @@ public class HandbookScreenshots : BooklyPageTest
     private static string SourcePath(string path, [CallerFilePath] string source = "") =>
         Path.Combine(Path.GetDirectoryName(source)!, path);
 
-    private static async Task<List<JsonElement>> GetBooksAsync()
+    /// <summary>Works against the local API only, which trusts the stated user.</summary>
+    private static HttpClient CreateClientFor(string email)
     {
-        var page = await Api.GetFromJsonAsync<JsonElement>("/api/library/books?take=100");
+        var client = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        client.DefaultRequestHeaders.Add("X-Bookly-User", Uri.EscapeDataString(email));
+        return client;
+    }
+
+    private static async Task SetProfileAsync(HttpClient client, string name, double latitude, double longitude)
+    {
+        await SendAsync(client, HttpMethod.Put, "profile", new { name });
+        await SendAsync(client, HttpMethod.Put, "profile/location", new { place = "Marchtrenk", latitude, longitude });
+    }
+
+    private static async Task<int> IdAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>("/api/library/profile")).GetProperty("id").GetInt32();
+
+    private static async Task SendAsync(HttpClient client, HttpMethod method, string path, object? body = null)
+    {
+        using var request = new HttpRequestMessage(method, $"/api/library/{path}") { Content = body is null ? null : JsonContent.Create(body) };
+        using var response = await client.SendAsync(request);
+        Assert.That(response.IsSuccessStatusCode, Is.True, $"{path}: {await response.Content.ReadAsStringAsync()}");
+    }
+
+    private static async Task<List<JsonElement>> GetBooksAsync(HttpClient? client = null)
+    {
+        var page = await (client ?? Api).GetFromJsonAsync<JsonElement>("/api/library/books?take=100");
         return [.. page.GetProperty("items").EnumerateArray()];
     }
 
-    private static async Task DeleteAsync(JsonElement book) =>
-        (await Api.DeleteAsync($"/api/library/books/{book.GetProperty("id").GetInt32()}")).EnsureSuccessStatusCode();
+    private static async Task DeleteAsync(JsonElement book, HttpClient? client = null) =>
+        (await (client ?? Api).DeleteAsync($"/api/library/books/{book.GetProperty("id").GetInt32()}")).EnsureSuccessStatusCode();
 
     /// <summary>Classics and invented people only. Dates are relative, so the statistics always look alive.</summary>
     private static object[] SampleBooks()

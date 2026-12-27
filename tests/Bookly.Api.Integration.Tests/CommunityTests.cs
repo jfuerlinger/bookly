@@ -66,6 +66,14 @@ public sealed class CommunityTests(PostgresContainer postgres) : ApiTestBase(pos
     }
 
     [Fact]
+    public async Task ImportedBooks_ArePrivate()
+    {
+        using var anna = await JoinAsync("Anna");
+
+        Assert.False((await AddBookAsync(anna, new() { Title = "Momo", MetadataSource = "test", IsPublished = true })).IsPublished);
+    }
+
+    [Fact]
     public async Task NearestBooks_ComeFirst()
     {
         using var me = await JoinAsync("Ich", 48.23, 14.1);

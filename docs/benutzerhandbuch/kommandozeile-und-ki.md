@@ -45,6 +45,25 @@ Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly log
 | Sichern | `bookly library export --file sicherung.json` |
 | Einspielen | `bookly library import sicherung.json` |
 
+Auch andere Benutzer erreichst du im Terminal:
+
+| Aufgabe | Befehl |
+|---|---|
+| Buch veröffentlichen | `bookly book update 12 --published` |
+| Buch auf privat setzen | `bookly book update 12 --published=false` |
+| Alle Bücher veröffentlichen | `bookly library set-visibility --published` |
+| Eigenes Profil ansehen | `bookly profile get` |
+| Namen wählen | `bookly profile update --name Maria` |
+| Ort suchen | `bookly place find Marchtrenk` |
+| Standort festlegen | `bookly profile set-location --latitude 48.19 --longitude 14.11 --place Marchtrenk` |
+| Bücher in der Nähe suchen | `bookly shared nearby --search kafka --radius-km 25` |
+| Benutzer suchen | `bookly person find Anna` |
+| Bücher eines Benutzers | `bookly person books 5` |
+| Freundschaft anfragen oder annehmen | `bookly friend add 5` |
+| Nachricht schicken | `bookly chat send 5 "Hallo Anna!"` |
+| Nachrichten lesen | `bookly chat read 5` |
+| Sperren und wieder aufheben | `bookly block add 5` und `bookly block remove 5` |
+
 Die Nummer eines Buchs steht in `bookly book list` ganz links. `update` ändert nur, was du angibst. Mit einem leeren Wert wie bei `--lent-to=` löschst du eine Angabe.
 
 Löschst du einen Autor, bleiben seine Bücher erhalten, nur sein Name verschwindet daraus.
@@ -67,7 +86,7 @@ bookly book list `
 
 ## Claude mit Bookly verbinden
 
-Danach kannst du zum Beispiel fragen: „Welche Bücher habe ich Anna geborgt?“ oder „Trag die Schachnovelle als gelesen ein.“ Claude kann dabei dasselbe wie die Kommandozeile, also auch Bücher ändern und löschen.
+Danach kannst du zum Beispiel fragen: „Welche Bücher habe ich Anna geborgt?“ oder „Trag die Schachnovelle als gelesen ein.“ Claude kann dabei dasselbe wie die Kommandozeile, also auch Bücher ändern und löschen, Bücher veröffentlichen und Nachrichten schicken. Lass dir Nachrichten vor dem Senden zeigen.
 
 **In claude.ai, auch am Handy:** Füge in den Einstellungen unter den Connectors einen eigenen Connector mit der Adresse `https://bookly.example.com/mcp` hinzu und melde dich an.
 

@@ -123,6 +123,7 @@ button { cursor: pointer; }
 .icon { fill: none; width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
 .icon-large { width: 3.5rem; height: 3.5rem; color: var(--primary); }
 .icon-error { color: var(--error); }
+.card p > .icon { margin-right: 0.375rem; }
 .muted { color: var(--text-muted); }
 .accent { color: var(--primary); }
 
