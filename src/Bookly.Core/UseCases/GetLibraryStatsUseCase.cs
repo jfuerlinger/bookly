@@ -1,10 +1,12 @@
 using Bookly.Contracts;
 using Bookly.Core.Data;
+using Bookly.Core.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.UseCases;
 
-public sealed class GetLibraryStatsUseCase(BooklyDbContext dbContext, TimeProvider timeProvider) : IGetLibraryStatsUseCase
+public sealed class GetLibraryStatsUseCase(
+    BooklyDbContext dbContext, CurrentUser user, TimeProvider timeProvider) : IGetLibraryStatsUseCase
 {
     private const int TopAuthorCount = 5;
     private const int MonthsShown = 12;
@@ -15,7 +17,7 @@ public sealed class GetLibraryStatsUseCase(BooklyDbContext dbContext, TimeProvid
         var startOfYear = new DateOnly(today.Year, 1, 1);
         var firstMonth = new DateOnly(today.Year, today.Month, 1).AddMonths(1 - MonthsShown);
 
-        var books = dbContext.Books.AsNoTracking();
+        var books = dbContext.Books.AsNoTracking().Where(b => b.OwnerId == user.Id);
 
         var byStatus = await books
             .GroupBy(b => b.Status)
@@ -32,7 +34,7 @@ public sealed class GetLibraryStatsUseCase(BooklyDbContext dbContext, TimeProvid
         var perMonth = finished.ToLookup(b => (b.FinishedOn.Year, b.FinishedOn.Month));
 
         var topAuthors = await dbContext.BookAuthors
-            .Where(ba => ba.Book.Status != ReadingStatus.Wishlist)
+            .Where(ba => ba.Book.OwnerId == user.Id && ba.Book.Status != ReadingStatus.Wishlist)
             .GroupBy(ba => ba.Author.Name)
             .Select(g => new { Name = g.Key, Count = g.Count() })
             .OrderByDescending(a => a.Count).ThenBy(a => a.Name)

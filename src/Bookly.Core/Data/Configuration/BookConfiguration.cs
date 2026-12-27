@@ -14,7 +14,8 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
         // Null for books without an ISBN; PostgreSQL allows any number of nulls in a unique index.
         builder.Property(b => b.NormalizedIsbn).HasMaxLength(13);
 
-        builder.HasIndex(b => b.NormalizedIsbn)
+        builder.HasOne<User>().WithMany().HasForeignKey(b => b.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(b => new { b.OwnerId, b.NormalizedIsbn })
             .IsUnique();
 
         builder.Property(b => b.Isbn10).HasMaxLength(10);
@@ -24,7 +25,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsRequired()
             .HasMaxLength(BookLimits.Title);
 
-        builder.HasIndex(b => b.Title);
+        builder.HasIndex(b => new { b.OwnerId, b.Title });
 
         builder.Property(b => b.Subtitle).HasMaxLength(BookLimits.Subtitle);
         builder.Property(b => b.Publisher).HasMaxLength(BookLimits.Publisher);
@@ -44,7 +45,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .HasMaxLength(20)
             .HasDefaultValue(ReadingStatus.Unread)
             .HasSentinel(ReadingStatus.Unread);
-        builder.HasIndex(b => b.Status);
+        builder.HasIndex(b => new { b.OwnerId, b.Status });
 
         builder.Property(b => b.Notes).HasMaxLength(BookLimits.Notes);
         builder.Property(b => b.LentTo).HasMaxLength(BookLimits.LentTo);

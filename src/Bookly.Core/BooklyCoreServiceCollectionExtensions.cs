@@ -59,6 +59,7 @@ public static class BooklyCoreServiceCollectionExtensions
         });
         services.AddScoped<IIsbnMetadataService, IsbnMetadataService>();
 
+        services.AddScoped<CurrentUser>();
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IAuthorRepository, AuthorRepository>();
 
@@ -76,6 +77,9 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IAddAuthorUseCase, AddAuthorUseCase>();
         services.AddScoped<IUpdateAuthorUseCase, UpdateAuthorUseCase>();
         services.AddScoped<IDeleteAuthorUseCase, DeleteAuthorUseCase>();
+        services.AddScoped<ISignInUseCase, SignInUseCase>();
+        services.AddScoped<IAssignFirstOwnerUseCase, AssignFirstOwnerUseCase>();
+        services.AddScoped<IGetCoverUseCase, GetCoverUseCase>();
         services.AddScoped<ILoadCoverUseCase, LoadCoverUseCase>();
         services.AddScoped<IFillMissingCoversUseCase, FillMissingCoversUseCase>();
 

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using Bookly.Client;
 using Bookly.Client.Verbs;
+using Bookly.Contracts;
 using Bookly.Ui.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -65,6 +66,7 @@ public sealed class LibraryMcpTests : IDisposable
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Assert.Equal("internal-secret", request.Headers.GetValues("X-Bookly-Key").Single());
+            Assert.Equal(UserHeader.DevelopmentUser, UserHeader.Decode(request.Headers.GetValues(UserHeader.Name).Single()));
             Assert.Equal("http://api/api/library/stats", request.RequestUri!.AbsoluteUri);
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {

@@ -16,7 +16,7 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227194211_RetryMissingCovers";
+    public override string LastMigrationId => "20261227210200_AddUsers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40,9 +40,12 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(300)
                     .HasColumnType("character varying(300)");
 
+                b.Property<int>("OwnerId")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
-                b.HasIndex("Name");
+                b.HasIndex("OwnerId", "Name");
 
                 b.ToTable("Authors");
             });
@@ -112,6 +115,9 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(4000)
                     .HasColumnType("character varying(4000)");
 
+                b.Property<int>("OwnerId")
+                    .HasColumnType("integer");
+
                 b.Property<int?>("PageCount")
                     .HasColumnType("integer");
 
@@ -149,12 +155,12 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("NormalizedIsbn")
+                b.HasIndex("OwnerId", "NormalizedIsbn")
                     .IsUnique();
 
-                b.HasIndex("Status");
+                b.HasIndex("OwnerId", "Status");
 
-                b.HasIndex("Title");
+                b.HasIndex("OwnerId", "Title");
 
                 b.ToTable("Books", t =>
                     {
@@ -199,6 +205,47 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("BookId");
 
                 b.ToTable("CoverImages");
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.User", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .HasMaxLength(254)
+                    .HasColumnType("character varying(254)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Author", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Book", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Bookly.Core.Entities.BookAuthor", b =>

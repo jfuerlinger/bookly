@@ -10,6 +10,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Bücher ohne ISBN von Hand anlegen
 - Lesestatus, Bewertung, Notizen und Merkliste
 - Verleih: wer hat welches Buch seit wann
+- Eigene Bibliothek für jeden angemeldeten Benutzer
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
@@ -56,7 +57,7 @@ bookly book list --search kafka --output json
 bookly library export --file backup.json
 ```
 
-`bookly help` zeigt alle Befehle, `--help` hinter einem Befehl seine Optionen. Gegen eine lokal gestartete API läuft die CLI mit `BOOKLY_SERVER=http://localhost:5199`. Für den direkten Zugriff auf eine geschützte API im internen Netz gibt es `BOOKLY_API_KEY` (Wert von `InternalApi__Key`).
+`bookly help` zeigt alle Befehle, `--help` hinter einem Befehl seine Optionen. Gegen eine lokal gestartete API läuft die CLI mit `BOOKLY_SERVER=http://localhost:5199`. Für den direkten Zugriff auf eine geschützte API im internen Netz gibt es `BOOKLY_API_KEY` (Wert von `InternalApi__Key`) zusammen mit `BOOKLY_USER` (E-Mail-Adresse des Benutzers).
 
 `bookly login` öffnet den Browser und meldet sich per OAuth an. Dafür braucht die Access-Anwendung in Cloudflare „Managed OAuth“ mit „Allow loopback clients“. Die Anmeldung liegt danach im Benutzerprofil, lesbar nur für den eigenen Benutzer.
 
@@ -87,6 +88,7 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 |---|---|---|
 | `ConnectionStrings__booklydb` | api | PostgreSQL-Verbindung |
 | `InternalApi__Key` | api, ui | Gemeinsames Geheimnis, mindestens 32 Zeichen |
+| `Users__FirstOwner` | api | Nur beim Umstieg von einer Version ohne Benutzer: E-Mail-Adresse, der die vorhandenen Bücher gehören. Fehlt sie, startet die API nicht |
 | `ApiBaseUrl` | ui | Adresse der API, z. B. `http://bookly-api:8080` |
 | `CloudflareAccess__TeamDomain` | ui | z. B. `https://example.cloudflareaccess.com` |
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
@@ -94,7 +96,7 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
 | `Amazon__Enabled` | api | `false` schaltet Amazon als Zusatzquelle ab, siehe unten |
 
-Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
+Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Wer angemeldet ist, erfährt die UI von Cloudflare Access und gibt es an die API weiter; jede E-Mail-Adresse bekommt ihre eigene Bibliothek. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
 
 ### Amazon als Zusatzquelle
 

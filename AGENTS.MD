@@ -100,6 +100,12 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 4. Externe Service-Integrationen (Metadata-Provider, etc.) werden als Interfaces in `Bookly.Core/Services` definiert und dort implementiert.
 5. Neue Endpoints/Commands ohne zugehoeriges Use Case in Core sind unvollstaendig.
 
+## Benutzer und Sichtbarkeit (Nicht verhandelbar)
+1. Buecher und Autoren gehoeren genau einem Benutzer. Jede Abfrage im Auftrag eines Benutzers filtert ueber `CurrentUser`; Ausnahmen sind nur Hintergrunddienste.
+2. Regeln, wer was sehen darf, stehen in Use Cases, nie nur in UI, App oder CLI. Fremdes antwortet mit „nicht gefunden“.
+3. Die Identitaet kommt ausschliesslich aus dem geprueften Token (`Visitor`), nie aus Angaben des Clients.
+4. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
+
 ## Daten und Persistenz
 1. Migrationen sind deterministisch und rollback-faehig.
 2. Indizes entlang realer Query-Patterns pflegen.

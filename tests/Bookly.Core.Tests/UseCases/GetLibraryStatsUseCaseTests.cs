@@ -7,7 +7,7 @@ namespace Bookly.Core.Tests.UseCases;
 public class GetLibraryStatsUseCaseTests : LibraryTestBase
 {
     private Task<LibraryStatsDto> StatsAsync() =>
-        new GetLibraryStatsUseCase(Db, Time).ExecuteAsync(TestContext.Current.CancellationToken);
+        new GetLibraryStatsUseCase(Db, User, Time).ExecuteAsync(TestContext.Current.CancellationToken);
 
     [Fact]
     public async Task EmptyLibrary_HasZerosAndTwelveMonths()

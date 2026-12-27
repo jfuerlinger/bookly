@@ -2,7 +2,7 @@
 
 [Zurück zur Übersicht](README.md)
 
-Alles, was Bookly kann, geht auch im Terminal mit dem Programm `bookly` und über KI-Assistenten wie Claude. Statt `https://bookly.example.com` gehört überall die Adresse eures eigenen Bookly hin.
+Alles, was Bookly kann, geht auch im Terminal mit dem Programm `bookly` und über KI-Assistenten wie Claude. Statt `https://bookly.example.com` gehört überall die Adresse deines Bookly hin.
 
 ## Programm einrichten
 

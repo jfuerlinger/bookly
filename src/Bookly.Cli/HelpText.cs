@@ -27,7 +27,8 @@ internal static class HelpText
         return help.Append("""
 
             Hilfe zu einem Befehl: bookly <bereich> <befehl> --help
-            Umgebungsvariablen: BOOKLY_SERVER (Adresse), BOOKLY_API_KEY (Schlüssel für direkten API-Zugriff)
+            Umgebungsvariablen: BOOKLY_SERVER (Adresse), BOOKLY_API_KEY und BOOKLY_USER (Schlüssel und
+            E-Mail-Adresse des Benutzers für direkten API-Zugriff)
             """).ToString();
     }
 

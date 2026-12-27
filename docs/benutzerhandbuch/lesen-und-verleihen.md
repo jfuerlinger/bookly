@@ -11,7 +11,7 @@ Alles hier findest du auf der [Buchseite](buecher.md#die-buchseite).
 | **Ungelesen** | Steht im Regal, noch nicht gelesen |
 | **Lese ich** | Wird gerade gelesen |
 | **Gelesen** | Fertig |
-| **Merkliste** | Wollt ihr haben, gehört euch aber noch nicht |
+| **Merkliste** | Willst du haben, gehört dir aber noch nicht |
 
 Tippe auf den passenden Status. Bei **Lese ich** merkt sich Bookly den heutigen Tag als Beginn, bei **Gelesen** als Ende. Ein schon eingetragenes Datum bleibt stehen. Beide Daten kannst du unter **Bearbeiten** ändern.
 

@@ -14,6 +14,7 @@ public class AuthorConfiguration : IEntityTypeConfiguration<Author>
             .IsRequired()
             .HasMaxLength(BookLimits.AuthorName);
 
-        builder.HasIndex(a => a.Name);
+        builder.HasOne<User>().WithMany().HasForeignKey(a => a.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(a => new { a.OwnerId, a.Name });
     }
 }

@@ -98,7 +98,7 @@ public static class LibraryEndpoints
     }
 
     internal static async Task<Results<FileContentHttpResult, NotFound>> GetCoverAsync(
-        int id, ILoadCoverUseCase useCase, CancellationToken cancellationToken) =>
+        int id, IGetCoverUseCase useCase, CancellationToken cancellationToken) =>
         await useCase.ExecuteAsync(id, cancellationToken) is { } cover
             ? TypedResults.File(cover.Content, cover.ContentType)
             : TypedResults.NotFound();

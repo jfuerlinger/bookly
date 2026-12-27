@@ -12,7 +12,7 @@ public sealed class AuthorUseCaseTests : LibraryTestBase
         await AddAsync(new() { Title = "Momo", Authors = ["Michael Ende"] });
         await AddAsync(new() { Title = "Jim Knopf", Authors = ["Michael Ende"] });
         await AddAsync(new() { Title = "Schachnovelle", Authors = ["Stefan Zweig"] });
-        var list = new ListAuthorsUseCase(Db);
+        var list = new ListAuthorsUseCase(Db, User);
 
         var all = await list.ExecuteAsync(null, 0, 24);
         Assert.Equal([("Michael Ende", 2), ("Stefan Zweig", 1)], all.Items.Select(a => (a.Name, a.BookCount)));
@@ -45,7 +45,7 @@ public sealed class AuthorUseCaseTests : LibraryTestBase
         var renamed = await update.ExecuteAsync(id, new() { Name = "Michael Ende" });
 
         Assert.Equal(1, renamed.Value!.BookCount);
-        Assert.Equal("Michael Ende", (await new GetAuthorUseCase(Db).ExecuteAsync(id))!.Name);
+        Assert.Equal("Michael Ende", (await new GetAuthorUseCase(Db, User).ExecuteAsync(id))!.Name);
         Assert.Equal(UseCaseOutcome.Success, (await update.ExecuteAsync(id, new() { Name = "Michael Ende" })).Outcome);
         Assert.Equal(UseCaseOutcome.Conflict, (await update.ExecuteAsync(id, new() { Name = "Stefan Zweig" })).Outcome);
         Assert.Equal(UseCaseOutcome.NotFound, (await update.ExecuteAsync(999, new() { Name = "Wer" })).Outcome);

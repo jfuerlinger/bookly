@@ -2,6 +2,7 @@ using System.Reflection;
 using Bookly.Cli.SignIn;
 using Bookly.Client;
 using Bookly.Client.Verbs;
+using Bookly.Contracts;
 using Bookly.Mcp;
 using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Server;
@@ -129,7 +130,7 @@ internal sealed class CliApp(CliEnvironment environment)
 
         // Proves that the server really accepts the new session.
         using var client = CreateHttpClient();
-        var books = await new BooklyApi(client).GetAsync<Contracts.LibraryStatsDto>("stats", ct);
+        var books = await new BooklyApi(client).GetAsync<LibraryStatsDto>("stats", ct);
         environment.Out.WriteLine($"Angemeldet bei {server}. Bücher im Besitz: {books.OwnedBooks}");
         return ExitCode.Success;
     }
@@ -157,6 +158,8 @@ internal sealed class CliApp(CliEnvironment environment)
         {
             http = new HttpClient(transport);
             http.DefaultRequestHeaders.Add("X-Bookly-Key", key);
+            if (environment.Variable("BOOKLY_USER") is { Length: > 0 } user)
+                http.DefaultRequestHeaders.Add(UserHeader.Name, UserHeader.Encode(user));
         }
         else
         {

@@ -5,6 +5,7 @@ namespace Bookly.Core.Entities;
 public class Book
 {
     public int Id { get; set; }
+    public int OwnerId { get; set; }
 
     public string? Isbn10 { get; set; }
     public string? Isbn13 { get; set; }

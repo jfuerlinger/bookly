@@ -16,8 +16,10 @@ public abstract class LibraryTestBase : IAsyncLifetime
 
     protected TimeProvider Time { get; } = new FixedTime(new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.Zero));
 
-    protected BookRepository Books => new(Db);
-    protected AuthorRepository Authors => new(Db);
+    protected CurrentUser User { get; } = TestData.SignedIn(1);
+
+    protected BookRepository Books => new(Db, User);
+    protected AuthorRepository Authors => new(Db, User);
 
     protected AddBookManuallyUseCase AddManually => new(Books, Authors, Db, Time);
 

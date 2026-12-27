@@ -23,8 +23,8 @@ public class AddBookUseCaseTests : IAsyncLifetime
             .Options;
         _dbContext = new BooklyDbContext(options);
         await _dbContext.Database.EnsureCreatedAsync();
-        _bookRepository = new BookRepository(_dbContext);
-        _authorRepository = new AuthorRepository(_dbContext);
+        _bookRepository = new BookRepository(_dbContext, TestData.SignedIn(1));
+        _authorRepository = new AuthorRepository(_dbContext, TestData.SignedIn(1));
 
         var metadata = new BookMetadata
         {

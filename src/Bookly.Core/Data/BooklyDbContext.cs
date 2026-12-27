@@ -5,6 +5,7 @@ namespace Bookly.Core.Data;
 
 public class BooklyDbContext(DbContextOptions<BooklyDbContext> options) : DbContext(options)
 {
+    public DbSet<User> Users => Set<User>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<BookAuthor> BookAuthors => Set<BookAuthor>();

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Security.Cryptography;
+using Bookly.Contracts;
 using Bookly.Ui.Security;
+using Bookly.Ui.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -25,14 +27,15 @@ public sealed class CloudflareAccessTests : IDisposable
     public void Dispose() => _factory.Dispose();
 
     private static string Token(
-        string issuer = Issuer, string audience = Audience, RsaSecurityKey? key = null, int validMinutes = 10) =>
+        string issuer = Issuer, string audience = Audience, RsaSecurityKey? key = null, int validMinutes = 10,
+        string? email = "reader@example.com") =>
         new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = issuer,
             Audience = audience,
             NotBefore = DateTime.UtcNow.AddHours(-1),
             Expires = DateTime.UtcNow.AddMinutes(validMinutes),
-            Claims = new Dictionary<string, object> { ["email"] = "reader@example.com" },
+            Claims = email is null ? [] : new Dictionary<string, object> { ["email"] = email },
             SigningCredentials = new SigningCredentials(key ?? Key, SecurityAlgorithms.RsaSha256),
         });
 
@@ -73,6 +76,45 @@ public sealed class CloudflareAccessTests : IDisposable
     [MemberData(nameof(BadTokens), DisableDiscoveryEnumeration = true)]
     public async Task ForgedForeignOrExpiredToken_IsRejected(string token) =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await GetAsync("/", token)).StatusCode);
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/api/library/books")]
+    public async Task TokenOfAMachine_HasNoLibrary(string path) =>
+        Assert.Equal(HttpStatusCode.Forbidden, (await GetAsync(path, Token(email: null))).StatusCode);
+
+    /// <summary>Whoever is signed in decides whose books are shown, never something the browser sends.</summary>
+    [Theory]
+    [InlineData("/api/library/books", LibraryGateway.HttpClientName)]
+    [InlineData("/covers/1", nameof(LibraryClient))]
+    [InlineData("/export", nameof(LibraryClient))]
+    public async Task Api_IsAskedForTheSignedInUser(string path, string client)
+    {
+        var api = new RecordingApi();
+        using var factory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ApiBaseUrl", "http://api");
+            builder.ConfigureServices(s => s.AddHttpClient(client).ConfigurePrimaryHttpMessageHandler(() => api));
+        });
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add(CloudflareAccess.TokenHeader, Token(email: "jörg@example.com"));
+        request.Headers.Add(UserHeader.Name, "victim@example.com");
+
+        await factory.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["jörg@example.com"], api.Users.Select(UserHeader.Decode));
+    }
+
+    private sealed class RecordingApi : HttpMessageHandler
+    {
+        public List<string> Users { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Users.AddRange(request.Headers.GetValues(UserHeader.Name));
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
+    }
 
     [Fact]
     public async Task TokenInAuthorizationHeader_IsIgnored() =>

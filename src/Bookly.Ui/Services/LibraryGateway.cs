@@ -1,4 +1,5 @@
 using System.Net;
+using Bookly.Ui.Security;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace Bookly.Ui.Services;
@@ -21,7 +22,8 @@ internal static class LibraryGateway
     public static void MapLibraryGateway(this IEndpointRouteBuilder routes) =>
         routes.MapMethods("/api/library/{**path}", Methods, ForwardAsync);
 
-    private static async Task ForwardAsync(HttpContext context, IHttpClientFactory clients, ILoggerFactory loggers)
+    private static async Task ForwardAsync(
+        HttpContext context, IHttpClientFactory clients, Visitor visitor, ILoggerFactory loggers)
     {
         // Without this the app would get the HTML error page of the UI
         context.Features.Get<IStatusCodePagesFeature>()?.Enabled = false;
@@ -41,8 +43,10 @@ internal static class LibraryGateway
         response.Headers.CacheControl = "no-store";
         try
         {
-            using var answer = await clients.CreateClient(HttpClientName)
-                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, context.RequestAborted);
+            var client = clients.CreateClient(HttpClientName);
+            visitor.AddTo(client);
+            using var answer = await client.SendAsync(
+                request, HttpCompletionOption.ResponseHeadersRead, context.RequestAborted);
 
             // A rejected key is a configuration error of the server, not a missing login of the app
             if (answer.StatusCode == HttpStatusCode.Unauthorized)

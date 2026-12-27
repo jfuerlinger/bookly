@@ -24,6 +24,7 @@ public class BookBuilder
     {
         var book = new Book
         {
+            OwnerId = 1,
             Title = _title,
             NormalizedIsbn = _normalizedIsbn,
             MetadataSource = _metadataSource,
@@ -34,7 +35,7 @@ public class BookBuilder
         foreach (var name in _authorNames)
             book.BookAuthors.Add(new BookAuthor
             {
-                Author = new Author { Name = name },
+                Author = new Author { Name = name, OwnerId = 1 },
                 Book = book
             });
 

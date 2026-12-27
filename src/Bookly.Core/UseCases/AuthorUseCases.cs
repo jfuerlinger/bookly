@@ -7,12 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.UseCases;
 
-public sealed class ListAuthorsUseCase(BooklyDbContext dbContext) : IListAuthorsUseCase
+public sealed class ListAuthorsUseCase(BooklyDbContext dbContext, CurrentUser user) : IListAuthorsUseCase
 {
     public async Task<PagedResult<AuthorDto>> ExecuteAsync(
         string? search, int skip, int take, CancellationToken cancellationToken = default)
     {
-        var authors = dbContext.Authors.AsNoTracking();
+        var authors = dbContext.Authors.AsNoTracking().Where(a => a.OwnerId == user.Id);
         if (BookMapper.Clean(search)?.ToLower() is { } text)
             authors = authors.Where(a => a.Name.ToLower().Contains(text));
 
@@ -27,11 +27,11 @@ public sealed class ListAuthorsUseCase(BooklyDbContext dbContext) : IListAuthors
     }
 }
 
-public sealed class GetAuthorUseCase(BooklyDbContext dbContext) : IGetAuthorUseCase
+public sealed class GetAuthorUseCase(BooklyDbContext dbContext, CurrentUser user) : IGetAuthorUseCase
 {
     public Task<AuthorDto?> ExecuteAsync(int id, CancellationToken cancellationToken = default) =>
         dbContext.Authors.AsNoTracking()
-            .Where(a => a.Id == id)
+            .Where(a => a.Id == id && a.OwnerId == user.Id)
             .Select(AuthorMapping.ToDto)
             .FirstOrDefaultAsync(cancellationToken);
 }
