@@ -22,6 +22,15 @@ internal static class Labels
         _ => sort.ToString(),
     };
 
+    public static string Text(this ReportReason reason) => reason switch
+    {
+        ReportReason.Harassment => "Beleidigung, Drohung oder Belästigung",
+        ReportReason.Spam => "Werbung oder Betrug",
+        ReportReason.Content => "Unzulässiger Name oder Inhalt",
+        ReportReason.Other => "Etwas anderes",
+        _ => reason.ToString(),
+    };
+
     /// <summary>Catalogs often know only the year and then deliver 1 January.</summary>
     public static string Text(this DateOnly publishedOn) =>
         publishedOn is { Day: 1, Month: 1 } ? $"{publishedOn.Year}" : $"{publishedOn:d. MMMM yyyy}";

@@ -91,10 +91,12 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 |---|---|---|
 | `ConnectionStrings__booklydb` | api | PostgreSQL-Verbindung |
 | `InternalApi__Key` | api, ui | Gemeinsames Geheimnis, mindestens 32 Zeichen |
-| `Users__FirstOwner` | api | Nur beim Umstieg von einer Version ohne Benutzer: E-Mail-Adresse, der die vorhandenen Bücher gehören. Fehlt sie, startet die API nicht |
+| `Users__FirstOwner` | api | Betreiber, Pflicht beim Umstieg von einer Version ohne Benutzer: E-Mail-Adresse, der die vorhandenen Bücher gehören. Fehlt sie, startet die API nicht. Dieser Benutzer bearbeitet auch Meldungen und Kontosperren |
 | `ApiBaseUrl` | ui | Adresse der API, z. B. `http://bookly-api:8080` |
 | `CloudflareAccess__TeamDomain` | ui | z. B. `https://example.cloudflareaccess.com` |
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
+| `Legal__Name`, `Legal__Place`, `Legal__Email` | ui | Angaben für Impressum und Datenschutzerklärung. Fehlt eine, gibt es beide Seiten nicht |
+| `Legal__BackupWeeks` | ui | Nach wie vielen Wochen auch die letzte Sicherung gelöschte Daten nicht mehr enthält, sonst 4 |
 | `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
 | `Amazon__Enabled` | api | `false` schaltet Amazon als Zusatzquelle ab, siehe unten |

@@ -71,6 +71,17 @@ internal static class ResultWriter
         MarkedAsRead read => $"Als gelesen markiert: {read.Count}",
         VisibilityResult visibility => $"Geänderte Bücher: {visibility.Changed}",
         BlockedPersonDto blocked => $"{blocked.Name} ({blocked.Id}) ist gesperrt.",
+        ReportReceipt => "Danke, die Meldung ist beim Betreiber.",
+        List<ReportDto> { Count: 0 } => "Keine offenen Meldungen.",
+        List<ReportDto> reports => string.Join("\n\n", reports.Select(r => Fields(
+        [
+            ("Id", r.Id), ("Gemeldet", $"{r.PersonName} ({r.PersonId}){(r.IsSuspended ? ", Konto gesperrt" : "")}"),
+            ("Von", r.ReportedBy), ("Am", Time(r.CreatedAtUtc)), ("Grund", r.Reason), ("Text", r.Text), ("Nachrichten", r.Messages),
+        ]))),
+        List<SuspendedPersonDto> { Count: 0 } => "Keine gesperrten Konten.",
+        List<SuspendedPersonDto> suspended => Grid(
+            ["Id", "Name", "Gesperrt seit"], suspended.Select(s => new[] { Text(s.Id), s.Name, Time(s.SuspendedAtUtc) })),
+        SuspendedPersonDto suspended => $"Das Konto von {Printable(suspended.Name)} ({suspended.Id}) ist gesperrt.",
         PersonDto person => Fields(
         [
             ("Id", person.Id), ("Name", person.Name), ("Beziehung", Label(person.Relationship)),
@@ -83,6 +94,7 @@ internal static class ResultWriter
             ("Standort", profile.Location is { } l ? $"{l.Place} ({Text(l.Latitude)}, {Text(l.Longitude)})".Trim() : "(keiner)"),
             ("Ungelesen", profile.UnreadMessages),
             ("Anfragen", profile.FriendRequests),
+            ("Meldungen", profile.IsOperator ? profile.OpenReports : null),
         ]),
         SharedBookDto book => Fields(
         [

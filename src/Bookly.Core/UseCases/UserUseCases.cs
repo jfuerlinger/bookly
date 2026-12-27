@@ -1,13 +1,14 @@
 using System.Net.Mail;
 using Bookly.Core.Data;
 using Bookly.Core.Entities;
+using Bookly.Core.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.UseCases;
 
 public sealed class SignInUseCase(BooklyDbContext dbContext, TimeProvider timeProvider) : ISignInUseCase
 {
-    public async Task<int?> ExecuteAsync(string? email, CancellationToken cancellationToken = default)
+    public async Task<SignedInUser?> ExecuteAsync(string? email, CancellationToken cancellationToken = default)
     {
         if (UserEmail.Normalize(email) is not { } normalized)
             return null;
@@ -20,7 +21,7 @@ public sealed class SignInUseCase(BooklyDbContext dbContext, TimeProvider timePr
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken);
-            return user.Id;
+            return new SignedInUser(user.Id, IsSuspended: false);
         }
         catch (DbUpdateException)
         {
@@ -30,8 +31,9 @@ public sealed class SignInUseCase(BooklyDbContext dbContext, TimeProvider timePr
         }
     }
 
-    private Task<int?> FindAsync(string email, CancellationToken cancellationToken) =>
-        dbContext.Users.Where(u => u.Email == email).Select(u => (int?)u.Id).FirstOrDefaultAsync(cancellationToken);
+    private Task<SignedInUser?> FindAsync(string email, CancellationToken cancellationToken) =>
+        dbContext.Users.Where(u => u.Email == email)
+            .Select(u => (SignedInUser?)new SignedInUser(u.Id, u.SuspendedAtUtc != null)).FirstOrDefaultAsync(cancellationToken);
 }
 
 public sealed class AssignFirstOwnerUseCase(BooklyDbContext dbContext) : IAssignFirstOwnerUseCase
@@ -48,7 +50,19 @@ public sealed class AssignFirstOwnerUseCase(BooklyDbContext dbContext) : IAssign
     }
 }
 
-internal static class UserEmail
+public sealed class DeleteAccountUseCase(BooklyDbContext dbContext, CurrentUser user) : IDeleteAccountUseCase
+{
+    public async Task<string> ExecuteAsync(CancellationToken cancellationToken = default)
+    {
+        // Books, covers, chats and everything else go along by foreign key
+        var account = await dbContext.Users.SingleAsync(u => u.Id == user.Id, cancellationToken);
+        dbContext.Users.Remove(account);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return account.Email!;
+    }
+}
+
+public static class UserEmail
 {
     /// <summary>Null if this is no plain address.</summary>
     public static string? Normalize(string? email)

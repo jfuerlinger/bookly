@@ -1,6 +1,9 @@
 @page "/profil"
 @inject LibraryClient Library
 @inject IJSRuntime Js
+@inject NavigationManager Navigation
+@inject IHostEnvironment Environment
+@inject LegalOptions Legal
 
 <PageTitle>Profil – Bookly</PageTitle>
 
@@ -19,6 +22,11 @@
 }
 else
 {
+    @if (_profile.IsOperator)
+    {
+        <a href="meldungen" class="button button-ghost"><Icon Name="circle-alert" /> Meldungen <Counter Value="_profile.OpenReports" Label="offen" /></a>
+    }
+
     <form class="card form" @onsubmit="SaveNameAsync">
         <h2>Dein Name</h2>
         <p class="muted">
@@ -118,6 +126,31 @@ else
             }
         </ul>
     </section>
+
+    <section class="card form" id="konto">
+        <h2>Konto löschen</h2>
+        <p class="muted">Löscht deine Bücher, dein Profil, alle Freundschaften und Nachrichten. Rückgängig machen lässt sich das nicht. Deine Bücher kannst du vorher <a href="export" target="_blank">als Datei sichern</a>.</p>
+        @if (_confirmDelete)
+        {
+            <div class="actions" role="alert">
+                <strong>Wirklich alles löschen?</strong>
+                <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAccountAsync">Ja, endgültig löschen</button>
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => _confirmDelete = false">Nein</button>
+            </div>
+        }
+        else
+        {
+            <div class="actions">
+                <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="() => _confirmDelete = true"><Icon Name="trash-2" /> Konto löschen</button>
+            </div>
+        }
+        <Alert Text="@_deleteError" />
+    </section>
+
+    @if (Legal.IsConfigured)
+    {
+        <p class="hint"><a href="datenschutz" target="_blank">Datenschutz</a> · <a href="impressum" target="_blank">Impressum</a></p>
+    }
 }
 
 @code {
@@ -133,6 +166,8 @@ else
     private string? _published;
     private bool _busy;
     private bool _locating;
+    private bool _confirmDelete;
+    private string? _deleteError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -226,6 +261,15 @@ else
     {
         _error = (await Library.RemoveBlockAsync(id)).Error;
         await LoadBlocksAsync();
+    });
+
+    private Task DeleteAccountAsync() => DoAsync(async () =>
+    {
+        var result = await Library.DeleteAccountAsync();
+        _deleteError = result.Error;
+        // Without the login in front there is nothing to sign out of
+        if (result.IsSuccess)
+            Navigation.NavigateTo(Environment.IsDevelopment() ? "" : "cdn-cgi/access/logout", forceLoad: true);
     });
 
     private async Task DoAsync(Func<Task> action)

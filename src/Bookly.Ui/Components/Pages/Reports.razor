@@ -1,0 +1,110 @@
+@page "/meldungen"
+@inject LibraryClient Library
+@inject Inbox Inbox
+
+<PageTitle>Meldungen – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Meldungen</h1>
+</header>
+
+<Alert Text="@_error" />
+
+@if (_reports is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+}
+else
+{
+    @if (_reports.Count == 0)
+    {
+        <p class="muted">Keine offenen Meldungen.</p>
+    }
+    @foreach (var report in _reports)
+    {
+        <article class="card form" @key="report.Id" aria-label="Meldung über @report.PersonName">
+            <h2>@report.PersonName: @report.Reason.Text()</h2>
+            <p class="muted">
+                Gemeldet von @(report.ReportedBy ?? "einem gelöschten Konto") am @($"{report.CreatedAtUtc.ToViennaTime():d. MMMM yyyy, HH:mm}")
+            </p>
+            @if (report.Text is not null)
+            {
+                <p class="description">@report.Text</p>
+            }
+            @if (report.Messages is not null)
+            {
+                <h3>Letzte Nachrichten von @report.PersonName</h3>
+                <p class="description">@report.Messages</p>
+            }
+            <div class="actions">
+                @if (report.IsSuspended)
+                {
+                    <span class="badge">Konto gesperrt</span>
+                }
+                else
+                {
+                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="() => DoAsync(() => Library.SuspendAsync(report.PersonId))"><Icon Name="ban" /> Konto sperren</button>
+                }
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => DoAsync(() => Library.CloseReportAsync(report.Id))"><Icon Name="check" /> Erledigt</button>
+            </div>
+        </article>
+    }
+
+    <section class="card form">
+        <h2>Gesperrte Konten</h2>
+        <p class="muted">Ein gesperrtes Konto kann nichts mehr tun und ist für alle unsichtbar. Seine Daten bleiben erhalten.</p>
+        @if (_suspended.Count == 0)
+        {
+            <p>Kein Konto ist gesperrt.</p>
+        }
+        <ul class="people">
+            @foreach (var person in _suspended)
+            {
+                <li @key="person.Id">
+                    <span class="person">
+                        <Avatar Id="person.Id" Name="@person.Name" />
+                        <span class="person-text"><strong>@person.Name</strong><span class="muted">seit @($"{person.SuspendedAtUtc.ToViennaTime():d. MMMM yyyy}")</span></span>
+                    </span>
+                    <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Kontosperre von @person.Name aufheben" @onclick="() => DoAsync(() => Library.ReinstateAsync(person.Id))">Aufheben</button>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private List<ReportDto>? _reports;
+    private List<SuspendedPersonDto> _suspended = [];
+    private string? _error;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var reports = await Library.ListReportsAsync();
+        if (reports.StatusCode == HttpStatusCode.NotFound)
+        {
+            _error = "Meldungen sieht nur der Betreiber.";
+            return;
+        }
+
+        var suspended = await Library.ListSuspendedAsync();
+        _reports = reports.Value ?? _reports;
+        _suspended = suspended.Value ?? _suspended;
+        _error = reports.Error ?? suspended.Error;
+    }
+
+    private async Task DoAsync<T>(Func<Task<ApiResult<T>>> action)
+    {
+        _busy = true;
+        var error = (await action()).Error;
+        await LoadAsync();
+        _error = error ?? _error;
+        _busy = false;
+        await Inbox.RefreshAsync();
+    }
+}

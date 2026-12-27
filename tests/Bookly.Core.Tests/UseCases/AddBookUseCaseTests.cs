@@ -38,7 +38,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
-        _useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, TimeProvider.System);
+        _useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, new LibraryLimit(_dbContext, TestData.SignedIn(1)), TimeProvider.System);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
-        var useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, TimeProvider.System);
+        var useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, new LibraryLimit(_dbContext, TestData.SignedIn(1)), TimeProvider.System);
 
         var result = await useCase.ExecuteAsync(TestData.ValidIsbn13);
 

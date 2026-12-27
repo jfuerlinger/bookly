@@ -107,7 +107,10 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 4. Was andere sehen, entscheidet nur `Community` (Core/Services). Jede Funktion ueber andere Benutzer beginnt bei `Community.People` oder `Community.Books`, damit Sperren und private Buecher nirgends umgangen werden. Fuer Fremde gibt es eigene DTOs (`SharedBookDto`, `PersonDto`), nie `BookDto`.
 5. Koordinaten verlassen die API nur im eigenen Profil; andere erhalten ganze Kilometer.
 6. Aendernde Endpoints ohne JSON-Body sind PUT oder DELETE, nie POST (Schutz vor Anfragen fremder Websites).
-7. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
+7. Betreiber ist nur, wessen gepruefte Adresse `Users:FirstOwner` entspricht (`CurrentUser.IsOperator`). Alle anderen erhalten bei Meldungen und Kontosperren „nicht gefunden“.
+8. Aufrufe an fremde Dienste und Aufrufe ueber die ganze Bibliothek bekommen eine Grenze (`UserLimiter`).
+9. Neue personenbezogene Daten gehoeren in die Datenschutzerklaerung (`src/Bookly.Ui/Legal`) und verschwinden mit dem Konto.
+10. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
 
 ## Daten und Persistenz
 1. Migrationen sind deterministisch und rollback-faehig.

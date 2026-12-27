@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Playwright;
@@ -47,6 +48,35 @@ public class CommunityTests : BooklyPageTest
 
         await Page.GotoAsync($"{UiBaseUrl}/entdecken?q={Uri.EscapeDataString(title)}");
         await Expect(Page.GetByText("Hier gibt es noch nichts")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ReportedPerson_CanBeSuspended()
+    {
+        var name = $"E2E {Guid.NewGuid():N}"[..20];
+        using var other = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        other.DefaultRequestHeaders.Add("X-Bookly-User", Uri.EscapeDataString($"{Guid.NewGuid():N}@example.com"));
+        await PutAsync(other, "profile", new { name });
+        var id = (await other.GetFromJsonAsync<JsonElement>("/api/library/profile")).GetProperty("id").GetInt32();
+
+        await Page.GotoAsync($"{UiBaseUrl}/person/{id}");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Melden" }).ClickAsync();
+        await Page.GetByLabel("Grund").SelectOptionAsync("Spam");
+        await Page.GetByLabel("Was ist passiert?").FillAsync("Nur Werbung");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Meldung abschicken" }).ClickAsync();
+        await Expect(Page.GetByText("Danke, die Meldung")).ToBeVisibleAsync();
+
+        // The user of the page is also the operator
+        await Page.GotoAsync($"{UiBaseUrl}/profil");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Meldungen" }).ClickAsync();
+        var report = Page.GetByRole(AriaRole.Article, new() { Name = $"Meldung über {name}" });
+        await Expect(report).ToContainTextAsync("Nur Werbung");
+        await report.GetByRole(AriaRole.Button, new() { Name = "Konto sperren" }).ClickAsync();
+        await Expect(report).ToContainTextAsync("Konto gesperrt");
+        await report.GetByRole(AriaRole.Button, new() { Name = "Erledigt" }).ClickAsync();
+        await Expect(report).ToHaveCountAsync(0);
+
+        Assert.That((await other.GetAsync("/api/library/profile")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 
     private static async Task PutAsync(HttpClient client, string path, object body) =>

@@ -6,24 +6,25 @@ Stand: 27. Dezember 2026
 
 Jeder Benutzer hat seine eigene Bibliothek. Wer will, veröffentlicht einzelne Bücher, legt einen Standort fest, findet Bücher in der Nähe, befreundet sich und chattet. Unerwünschte Personen kommen auf eine persönliche Sperrliste.
 
-Nicht Ziel: eigene Passwörter und Registrierung (die Anmeldung bleibt bei Cloudflare Access), Gruppen-Chat, Bilder im Chat, öffentliche Seiten ohne Anmeldung, gemeinsam geführte Bibliotheken.
+Nicht Ziel: eigene Passwörter, Gruppen-Chat, Bilder im Chat, öffentliche Seiten ohne Anmeldung, gemeinsam geführte Bibliotheken.
 
 ## Vorgehen
 
 | Weg | Bewertung |
 |---|---|
 | Eine Installation pro Benutzer | Verworfen: Suche, Freunde und Chat gingen nur mit Verbindungen zwischen den Installationen |
-| Eigene Anmeldung mit Passwort | Verworfen: Cloudflare Access prüft bereits jeden Benutzer, ein zweites Konto bringt nur Risiko |
+| Eigene Anmeldung mit Passwort | Verworfen: Passwörter zu verwahren bringt nur Risiko |
 | **Ein Server, Besitzer je Buch, Identität aus dem geprüften Token** | Gewählt: kleinster Eingriff, alle Clients verwenden dieselbe Anmeldung weiter |
 
-Joe hat entschieden, dass sich künftig jeder ein Konto anlegen kann. Geöffnet wird erst, wenn die Etappen 1 bis 3 im Betrieb getestet sind.
+Joe hat entschieden, dass sich künftig jeder ein Konto anlegen kann. Geöffnet wird erst, wenn die Etappen 1 bis 4 im Betrieb getestet sind.
 
 Geliefert wird in Etappen mit eigenen Pull Requests:
 
 1. Benutzer und getrennte Bibliotheken
 2. Veröffentlichen, Profil, Standort, Suche in der Nähe, Freunde, Chat, Sperrliste (API, Web, CLI, MCP-Server)
 3. Schutz für die offene Registrierung: Personen melden, Grenzen je Benutzer, Konto löschen, Datenschutz und Impressum
-4. Dieselben Funktionen in der iOS-App
+4. Eigene Anmeldung mit Google statt Cloudflare Access, denn dort sind nur 50 Benutzer kostenlos. App, CLI und MCP-Server melden sich dann bei Bookly selbst an
+5. Dieselben Funktionen in der iOS-App
 
 ## Entscheidungen
 
@@ -55,6 +56,14 @@ Geliefert wird in Etappen mit eigenen Pull Requests:
 - Nachrichten holt der Browser alle paar Sekunden ab. Eine dauerhafte Verbindung zwischen UI und API lohnt sich für diese Größe nicht.
 - Eine Sperre wirkt in beide Richtungen: Beide finden einander, ihre Bücher und ihren Chat nicht mehr, eine Freundschaft endet. Der Gesperrte erfährt davon nichts, für ihn gibt es die Person nicht. Nach dem Aufheben ist der Chat wieder da, die Freundschaft nicht.
 - Durchgesetzt wird alles in den Use Cases der API. Web, iOS-App, CLI und MCP-Server können die Regeln daher nicht umgehen, auch nicht über Coveradressen.
+
+### Schutz
+
+- Meldungen gehen an den Betreiber, das ist die Adresse aus `Users__FirstOwner`. Die letzten zehn Nachrichten der gemeldeten Person werden kopiert, weil der Betreiber sonst keinen Zugang zu Chats hat. Mit „Erledigt“ verschwinden sie wieder.
+- Eine Kontosperre wirkt sofort in der API und damit für alle Clients. Das Konto bleibt bestehen, sonst käme dieselbe Person mit einem leeren neu herein.
+- Grenzen gelten je Benutzer im Speicher der API. Es gibt nur eine Instanz, ein gemeinsamer Zähler ist nicht nötig.
+- Konten entstehen beim ersten Aufruf. Offene Seiten fragen aber laufend nach und würden ein gelöschtes Konto sofort neu anlegen. Darum bleibt die Adresse gesperrt, bis zwei Minuten lang nichts mehr kommt.
+- Impressum und Datenschutzerklärung sind ohne Anmeldung lesbar. Die Angaben zur Person kommen aus der Konfiguration, weil das Repository öffentlich ist.
 
 ## Rückweg
 

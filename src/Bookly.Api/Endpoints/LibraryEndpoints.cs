@@ -1,3 +1,4 @@
+using Bookly.Api.Security;
 using Bookly.Contracts;
 using Bookly.Core.UseCases;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -14,6 +15,7 @@ public static class LibraryEndpoints
 
         group.MapPost("/isbn-scan", ScanAsync)
             .WithName("IsbnScan")
+            .RequireRateLimiting(UserLimiter.Lookup)
             .WithSummary("Buch per ISBN anlegen und Metadaten holen");
 
         group.MapGet("/books", ListAsync)
@@ -46,10 +48,12 @@ public static class LibraryEndpoints
 
         group.MapGet("/export", (IExportLibraryUseCase useCase, CancellationToken ct) => useCase.ExecuteAsync(ct))
             .WithName("ExportLibrary")
+            .RequireRateLimiting(UserLimiter.Bulk)
             .WithSummary("Gesamte Bibliothek als JSON");
 
         group.MapPost("/import", ImportAsync)
             .WithName("ImportLibrary")
+            .RequireRateLimiting(UserLimiter.Bulk)
             .WithSummary("Exportierte Bibliothek einspielen, vorhandene Bücher bleiben unverändert")
             .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(MaxImportBytes));
 

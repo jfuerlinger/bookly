@@ -61,6 +61,7 @@ public static class BooklyCoreServiceCollectionExtensions
 
         services.AddScoped<CurrentUser>();
         services.AddScoped<Community>();
+        services.AddScoped<LibraryLimit>();
         services.AddHttpClient<IPlaceFinder, OpenMeteoPlaceFinder>(client =>
         {
             client.Timeout = ProviderTimeout;
@@ -89,6 +90,9 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IFriendsUseCase, FriendsUseCase>();
         services.AddScoped<IBlocksUseCase, BlocksUseCase>();
         services.AddScoped<IChatUseCase, ChatUseCase>();
+        services.AddScoped<IReportPersonUseCase, ReportPersonUseCase>();
+        services.AddScoped<IModerationUseCase, ModerationUseCase>();
+        services.AddScoped<IDeleteAccountUseCase, DeleteAccountUseCase>();
         services.AddScoped<ISignInUseCase, SignInUseCase>();
         services.AddScoped<IAssignFirstOwnerUseCase, AssignFirstOwnerUseCase>();
         services.AddScoped<IGetCoverUseCase, GetCoverUseCase>();

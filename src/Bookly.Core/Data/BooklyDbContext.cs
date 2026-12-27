@@ -9,6 +9,7 @@ public class BooklyDbContext(DbContextOptions<BooklyDbContext> options) : DbCont
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<Block> Blocks => Set<Block>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<Report> Reports => Set<Report>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<BookAuthor> BookAuthors => Set<BookAuthor>();

@@ -1,5 +1,6 @@
 using Bookly.Contracts;
 using Bookly.Core.Tests.Fixtures;
+using Bookly.Core.Services;
 using Bookly.Core.UseCases;
 
 namespace Bookly.Core.Tests.UseCases;
@@ -8,7 +9,7 @@ public class ExportImportUseCaseTests : LibraryTestBase
 {
     private async Task<ImportResult> ImportAsync(LibraryExport export)
     {
-        var result = await new ImportLibraryUseCase(Books, Authors, Db, Time)
+        var result = await new ImportLibraryUseCase(Books, Authors, Db, new LibraryLimit(Db, User), Time)
             .ExecuteAsync(export, TestContext.Current.CancellationToken);
         Assert.Equal(UseCaseOutcome.Success, result.Outcome);
         return result.Value!;
@@ -69,7 +70,7 @@ public class ExportImportUseCaseTests : LibraryTestBase
     [Fact]
     public async Task UnknownVersion_IsRejected()
     {
-        var result = await new ImportLibraryUseCase(Books, Authors, Db, Time)
+        var result = await new ImportLibraryUseCase(Books, Authors, Db, new LibraryLimit(Db, User), Time)
             .ExecuteAsync(new LibraryExport { Version = 99 }, TestContext.Current.CancellationToken);
 
         Assert.Equal(UseCaseOutcome.Invalid, result.Outcome);

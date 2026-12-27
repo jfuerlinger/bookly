@@ -9,4 +9,8 @@ public static class UserLimits
     public const int Message = 2000;
     public const int MessagesPerMinute = 30;
     public const int OpenFriendRequests = 50;
+    public const int Books = 10_000;
+    public const int ReportText = 1000;
+    public const int ReportsPerDay = 10;
+    public const int MessagesInReport = 10;
 }

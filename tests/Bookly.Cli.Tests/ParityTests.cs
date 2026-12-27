@@ -44,6 +44,7 @@ public sealed class ParityTests
     [InlineData("shared nearby", typeof(NearbyQuery))]
     [InlineData("person books", typeof(SharedBookQuery))]
     [InlineData("chat send", typeof(MessageInput))]
+    [InlineData("person report", typeof(ReportInput))]
     public void EveryApiField_IsAParameter(string command, Type request)
     {
         var fields = request.GetProperties().Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).Order();

@@ -42,6 +42,9 @@ builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddTypedCl
 builder.Services.AddLibraryMcp();
 builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 
+var legal = builder.Configuration.GetSection(LegalOptions.SectionName).Get<LegalOptions>() ?? new LegalOptions();
+builder.Services.AddSingleton(legal);
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -64,6 +67,7 @@ app.MapRazorComponents<App>()
 app.MapLibraryMcp();
 app.MapLibraryGateway();
 app.MapHandbookPictures();
+app.MapLegalPages(legal);
 
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>

@@ -1,0 +1,46 @@
+# Datenschutzerklärung
+
+Verantwortlich für die Verarbeitung ist {Name}, {Place}, E-Mail: [{Email}](mailto:{Email}).
+
+## Was Bookly speichert
+
+| Daten | Wofür | Sichtbar für andere Benutzer |
+|---|---|---|
+| E-Mail-Adresse | Damit gehört dir dein Konto | Nein |
+| Bücher samt Lesestatus, Bewertung, Notizen und Verleih | Deine Bibliothek | Nur Bücher, die du veröffentlichst, ohne Bewertung, Notizen und Namen von Entlehnern |
+| Name im Profil, freiwillig | Damit dich andere finden | Ja |
+| Standort, freiwillig, auf rund einen Kilometer gerundet | Bücher in der Nähe suchen | Nur die Entfernung in ganzen Kilometern |
+| Freundschaften und Sperrliste | Freunde und Schutz vor unerwünschtem Kontakt | Freundschaften nur für die Beteiligten, die Sperrliste nur für dich |
+| Nachrichten | Chat | Nur für die beiden Beteiligten |
+| Meldungen mit den letzten Nachrichten der gemeldeten Person | Missbrauch prüfen | Nein, nur für den Betreiber |
+
+Rechtsgrundlage ist die Nutzung von Bookly, die du mit deinem Konto beginnst (Art. 6 Abs. 1 lit. b DSGVO). Meldungen, Kontosperren und technische Protokolle beruhen auf dem berechtigten Interesse, Bookly sicher zu betreiben und Benutzer vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO).
+
+Nachrichten sind auf dem Weg zum Server verschlüsselt, am Server aber nicht zusätzlich. Der Betreiber könnte sie technisch einsehen und tut das nur, wenn du jemanden meldest oder er rechtlich dazu verpflichtet ist.
+
+Bookly zeigt keine Werbung, wertet dein Verhalten nicht aus und verkauft keine Daten. Es verwendet nur Cookies, die für die Anmeldung und die Sicherheit nötig sind.
+
+## Wer sonst noch Daten bekommt
+
+- **Cloudflare** leitet alle Aufrufe an den Server weiter und wickelt die Anmeldung ab. Dabei verarbeitet Cloudflare IP-Adresse, E-Mail-Adresse und Zeitpunkt, auch in den USA. [Datenschutz bei Cloudflare](https://www.cloudflare.com/privacypolicy/)
+- **Der Anbieter deines Anmeldekontos**, zum Beispiel Google, erfährt, dass du dich bei Bookly anmeldest. [Datenschutz bei Google](https://policies.google.com/privacy)
+- **Open-Meteo** bekommt den Ortsnamen, wenn du im Profil nach einem Ort suchst. Die Anfrage kommt vom Server, deine IP-Adresse geht nicht mit.
+- **Buchkataloge** wie die Deutsche Nationalbibliothek, Google Books, Open Library und Amazon bekommen die ISBN, wenn du ein Buch aufnimmst. Auch diese Anfragen kommen vom Server und enthalten nichts über dich.
+
+Der Server steht beim Betreiber.
+
+## Wie lange
+
+Deine Daten bleiben gespeichert, bis du sie löschst. Unter **Profil** kannst du dein ganzes Konto löschen. Bücher, Standort, Freundschaften und Nachrichten verschwinden dann sofort, der gemeinsame Chat auch beim Gegenüber. In Sicherungen bleiben sie noch höchstens {BackupWeeks} Wochen.
+
+Hast du jemanden gemeldet, bleibt die Meldung ohne Bezug zu deinem Konto erhalten. Die Nachrichten darin werden gelöscht, sobald die Meldung erledigt ist.
+
+## Deine Rechte
+
+Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Übertragung deiner Daten verlangen und der Verarbeitung widersprechen. Vieles geht direkt in Bookly: Deine Bücher bekommst du unter **Statistik** mit **Exportieren** als Datei. Für alles andere genügt eine E-Mail an [{Email}](mailto:{Email}).
+
+Du kannst dich außerdem bei der [Österreichischen Datenschutzbehörde](https://www.dsb.gv.at/) beschweren.
+
+Ein Konto darfst du ab 14 Jahren selbst anlegen. Jüngere brauchen die Zustimmung ihrer Eltern.
+
+[Impressum](impressum)

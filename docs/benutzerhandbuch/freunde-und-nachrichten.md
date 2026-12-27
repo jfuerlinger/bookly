@@ -34,6 +34,8 @@ Neue Nachrichten erscheinen von selbst, solange die Seite offen ist. Unter deine
 
 Die andere Person erfährt nichts von der Sperre. Für sie bist du einfach nicht zu finden.
 
-Deine **Sperrliste** steht ganz unten im **Profil**. Mit **Aufheben** beendest du eine Sperre. Der alte Chat ist dann wieder da, eine Freundschaft müsst ihr neu schließen.
+Deine **Sperrliste** steht im **Profil**. Mit **Aufheben** beendest du eine Sperre. Der alte Chat ist dann wieder da, eine Freundschaft müsst ihr neu schließen.
+
+Ist mehr vorgefallen, kannst du die Person auch [dem Betreiber melden](konto-und-sicherheit.md#jemanden-melden).
 
 ![Sperrliste im Profil mit einer gesperrten Person](bilder/sperrliste.png)

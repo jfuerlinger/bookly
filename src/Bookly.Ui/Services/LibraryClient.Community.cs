@@ -79,8 +79,29 @@ public sealed partial class LibraryClient
     public Task<ApiResult<MarkedAsRead>> MarkChatAsReadAsync(int personId, CancellationToken ct = default) =>
         SendAsync<MarkedAsRead>(HttpMethod.Put, $"{Api}/chats/{personId}/read", null, ct);
 
+    public Task<ApiResult<ReportReceipt>> ReportPersonAsync(int id, ReportInput input, CancellationToken ct = default) =>
+        SendAsync<ReportReceipt>(HttpMethod.Post, $"{Api}/people/{id}/report", input, ct);
+
+    public Task<ApiResult<object>> DeleteAccountAsync(CancellationToken ct = default) =>
+        SendAsync<object>(HttpMethod.Delete, $"{Api}/account", null, ct);
+
+    public Task<ApiResult<List<ReportDto>>> ListReportsAsync(CancellationToken ct = default) =>
+        SendAsync<List<ReportDto>>(HttpMethod.Get, $"{Api}/reports", null, ct);
+
+    public Task<ApiResult<object>> CloseReportAsync(int id, CancellationToken ct = default) =>
+        SendAsync<object>(HttpMethod.Delete, $"{Api}/reports/{id}", null, ct);
+
+    public Task<ApiResult<List<SuspendedPersonDto>>> ListSuspendedAsync(CancellationToken ct = default) =>
+        SendAsync<List<SuspendedPersonDto>>(HttpMethod.Get, $"{Api}/suspensions", null, ct);
+
+    public Task<ApiResult<SuspendedPersonDto>> SuspendAsync(int id, CancellationToken ct = default) =>
+        SendAsync<SuspendedPersonDto>(HttpMethod.Put, $"{Api}/suspensions/{id}", null, ct);
+
+    public Task<ApiResult<object>> ReinstateAsync(int id, CancellationToken ct = default) =>
+        SendAsync<object>(HttpMethod.Delete, $"{Api}/suspensions/{id}", null, ct);
+
     private static bool IsAboutPeople(string url) =>
-        new[] { "people", "friends", "blocks", "chats" }.Any(part => url.StartsWith($"{Api}/{part}/", StringComparison.Ordinal));
+        new[] { "people", "friends", "blocks", "chats", "suspensions" }.Any(part => url.StartsWith($"{Api}/{part}/", StringComparison.Ordinal));
 
     private static string WithQuery(string url, params (string Name, object? Value)[] parameters) =>
         QueryHelpers.AddQueryString(url, parameters
