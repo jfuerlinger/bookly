@@ -1,9 +1,9 @@
 @* Ohne Bild (oder wenn es nicht lädt) erscheint der Titel als Buchdeckel. *@
 <div class="cover cover-@(Math.Abs(Book.Id) % 5)">
     <span class="cover-title" aria-hidden="true">@Book.Title</span>
-    @if (Url is not null && !_failed)
+    @if (Book.CoverPath is not null && !_failed)
     {
-        <img src="@Url" alt="@(Decorative ? "" : $"Cover von {Book.Title}")" loading="lazy" @onerror="() => _failed = true" />
+        <img src="@Book.CoverPath" alt="@(Decorative ? "" : $"Cover von {Book.Title}")" loading="@(Eager ? "eager" : "lazy")" decoding="async" @onerror="() => _failed = true" />
     }
 </div>
 
@@ -11,11 +11,9 @@
     private bool _failed;
 
     [Parameter, EditorRequired] public BookDto Book { get; set; } = default!;
-    [Parameter] public bool Large { get; set; }
     /// <summary>True, wenn der Titel direkt daneben steht.</summary>
     [Parameter] public bool Decorative { get; set; }
 
-    private string? Url => Large
-        ? Book.CoverLargeUrl ?? Book.CoverMediumUrl ?? Book.CoverSmallUrl
-        : Book.CoverMediumUrl ?? Book.CoverLargeUrl ?? Book.CoverSmallUrl;
+    /// <summary>Für Cover, die beim Öffnen der Seite sofort sichtbar sind.</summary>
+    [Parameter] public bool Eager { get; set; }
 }

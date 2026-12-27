@@ -4,6 +4,7 @@ using Bookly.Ui.Components;
 using Bookly.Ui.Security;
 using Bookly.Ui.Services;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics;
 
 var culture = CultureInfo.GetCultureInfo("de-AT");
 CultureInfo.DefaultThreadCurrentCulture = culture;
@@ -48,6 +49,20 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapLibraryGateway();
+
+// The address contains a version, so a browser never has to ask twice for the same cover.
+app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>
+{
+    if (await library.GetCoverAsync(id, cancellationToken) is not var (content, contentType))
+    {
+        // An image request has no use for the "not found" page
+        context.Features.Get<IStatusCodePagesFeature>()?.Enabled = false;
+        return Results.NotFound();
+    }
+
+    context.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+    return Results.File(content, contentType);
+});
 
 app.MapGet("/export", async (LibraryClient library, CancellationToken cancellationToken) =>
 {

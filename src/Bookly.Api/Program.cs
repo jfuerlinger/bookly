@@ -1,3 +1,4 @@
+using Bookly.Api;
 using Bookly.Api.Endpoints;
 using Bookly.Api.Security;
 using Bookly.Core;
@@ -11,6 +12,7 @@ builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<BooklyDbContext>("booklydb");
 builder.AddApiKey();
 builder.Services.AddBooklyCore();
+builder.Services.AddHostedService<CoverWorker>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 

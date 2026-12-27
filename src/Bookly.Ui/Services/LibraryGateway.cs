@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Diagnostics;
 
 namespace Bookly.Ui.Services;
 
@@ -23,8 +24,7 @@ internal static class LibraryGateway
     private static async Task ForwardAsync(HttpContext context, IHttpClientFactory clients, ILoggerFactory loggers)
     {
         // Without this the app would get the HTML error page of the UI
-        if (context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodePagesFeature>() is { } pages)
-            pages.Enabled = false;
+        context.Features.Get<IStatusCodePagesFeature>()?.Enabled = false;
 
         var source = context.Request;
         using var request = new HttpRequestMessage(

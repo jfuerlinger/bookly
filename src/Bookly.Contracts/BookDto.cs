@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace Bookly.Contracts;
 
 public sealed record BookDto
@@ -18,6 +21,15 @@ public sealed record BookDto
     public string? CoverSmallUrl { get; init; }
     public string? CoverMediumUrl { get; init; }
     public string? CoverLargeUrl { get; init; }
+
+    /// <summary>
+    /// Adresse des gespeicherten Covers in Bookly selbst, null ohne Cover. Die Version ändert sich mit
+    /// dem Bild, daher darf ein Browser es unbegrenzt behalten.
+    /// </summary>
+    public string? CoverPath => (CoverLargeUrl ?? CoverMediumUrl ?? CoverSmallUrl) is { } source
+        ? $"/covers/{Id}?v={Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source)))[..12]}"
+        : null;
+
     public required string MetadataSource { get; init; }
     public ReadingStatus Status { get; init; }
     public int? Rating { get; init; }

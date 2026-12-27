@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Bookly.Api.Integration.Tests.Infrastructure;
 
@@ -24,6 +25,11 @@ public sealed class BooklyApiFactory(string connectionString, string? apiKey = n
         {
             services.RemoveAll<IBookMetadataProvider>();
             services.AddTransient<IBookMetadataProvider, StubMetadataProvider>();
+            services.RemoveAll<ICoverFinder>();
+            services.RemoveAll<ICoverDownloader>();
+            services.AddSingleton<ICoverDownloader, StubCoverDownloader>();
+            // Would work on the books of the tests at the same time
+            services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType?.Name == "CoverWorker"));
         });
     }
 
