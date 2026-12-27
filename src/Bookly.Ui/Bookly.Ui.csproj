@@ -11,8 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+
+  <!-- The user manual has a single source in docs and is part of the application -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\benutzerhandbuch\*.md" LogicalName="handbook/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\docs\benutzerhandbuch\bilder\*.png" LogicalName="handbook-pictures/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

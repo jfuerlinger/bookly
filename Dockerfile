@@ -5,6 +5,7 @@ FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 WORKDIR /source
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/ src/
+COPY docs/benutzerhandbuch/ docs/benutzerhandbuch/
 RUN dotnet publish src/Bookly.Api -c Release -o /publish/api -p:UseAppHost=false \
  && dotnet publish src/Bookly.Ui -c Release -o /publish/ui -p:UseAppHost=false
 

@@ -49,6 +49,8 @@ public sealed class CloudflareAccessTests : IDisposable
     [InlineData("/stats")]
     [InlineData("/export")]
     [InlineData("/mcp")]
+    [InlineData("/hilfe")]
+    [InlineData("/hilfe/bilder/buch.png")]
     [InlineData("/api/library/books")]
     [InlineData("/_blazor/negotiate")]
     public async Task WithoutToken_IsRejected(string path) =>

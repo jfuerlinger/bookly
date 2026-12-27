@@ -433,6 +433,20 @@ section:has(> .scan-list) { display: grid; gap: 1rem; max-width: 48rem; }
 .bar { grid-column: 1 / -1; height: 0.5rem; border-radius: var(--radius-full); background: var(--surface-low); }
 .bar span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 
+/* --- User manual, HTML comes from Markdown --- */
+.manual { max-width: 48rem; overflow-wrap: break-word; }
+.manual > * + * { margin-top: 1rem; }
+.manual > h2 { margin-top: 2.5rem; font-size: 1.5rem; scroll-margin-top: 5rem; }
+.manual ul, .manual ol { display: grid; gap: 0.5rem; padding-left: 1.5rem; }
+.manual ul { list-style: disc; }
+.manual ol { list-style: decimal; }
+.manual img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-m); box-shadow: var(--shadow); }
+.manual code { padding: 0.125rem 0.375rem; border-radius: var(--radius-s); background: var(--surface-low); font-size: 0.875em; }
+.manual pre { overflow-x: auto; padding: 1rem; border-radius: var(--radius-m); background: var(--surface-low); }
+.manual pre code { padding: 0; background: none; }
+.manual table { width: 100%; border-collapse: collapse; }
+.manual th, .manual td { padding: 0.625rem 0.75rem 0.625rem 0; border-bottom: 1px solid var(--surface-high); text-align: left; vertical-align: top; }
+
 /* --- Blazor --- */
 #blazor-error-ui {
   position: fixed;

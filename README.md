@@ -17,7 +17,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 
 Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
 
-Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
+Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md). In der Anwendung liegt es unter **Hilfe** (`/hilfe`).
 
 ## Aufbau
 
