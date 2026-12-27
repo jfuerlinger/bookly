@@ -18,6 +18,9 @@ nonisolated final class BooklyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         capture("1-bibliothek")
 
+        // Der Filter liegt auf dem iPhone rechts außerhalb des Bildschirms
+        let start = app.buttons["Alle"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.withOffset(CGVector(dx: 300, dy: 0)).press(forDuration: 0.1, thenDragTo: start)
         app.buttons["Verliehen"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["1 Buch"].waitForExistence(timeout: 5))
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Hotzenplotz'")).firstMatch.tap()
