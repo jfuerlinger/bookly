@@ -69,6 +69,23 @@ public static partial class IsbnValidator
     }
 
     /// <summary>
+    /// Converts an ISBN-13 to ISBN-10. Only the 978 range has a counterpart.
+    /// </summary>
+    public static string? ConvertIsbn13ToIsbn10(string isbn13)
+    {
+        if (isbn13.Length != 13 || !isbn13.StartsWith("978", StringComparison.Ordinal))
+            return null;
+
+        var digits = isbn13[3..12];
+        var sum = 0;
+        for (var i = 0; i < 9; i++)
+            sum += (digits[i] - '0') * (10 - i);
+
+        var check = (11 - sum % 11) % 11;
+        return digits + (check == 10 ? "X" : check.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
     /// Validates a raw ISBN string and returns a normalized result.
     /// </summary>
     public static IsbnValidationResult Validate(string? raw)
