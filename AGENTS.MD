@@ -94,7 +94,7 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 5. Domain-Regeln gehoeren in Domain/Application Layer, nicht in Controller/UI.
 
 ## Use-Case-Architektur (Nicht verhandelbar)
-1. Jegliche Geschaeftslogik (Validierung, Deduplizierung, Metadaten-Aufloesung, Entity-Erstellung, Persistenz-Orchestrierung) gehoert in Use Cases in `Bookly.Core/UseCases`.
+1. Jegliche Geschaeftslogik (Validierung, Deduplizierung, Metadaten-Aufloesung, Entity-Erstellung, Persistenz-Orchestrierung) gehoert in Use Cases in `Bookly.Core/UseCases`. Vertraege zwischen API und UI liegen in `Bookly.Contracts`.
 2. API-Endpoints sind reine HTTP-Adapter: Request-Parsing, Use-Case-Aufruf, Response-Mapping. Keine Geschaeftslogik.
 3. CLI-Commands sind reine CLI-Adapter: Argument-Parsing, Use-Case-Aufruf, Output-Formatierung. Keine Geschaeftslogik.
 4. Externe Service-Integrationen (Metadata-Provider, etc.) werden als Interfaces in `Bookly.Core/Services` definiert und dort implementiert.
@@ -116,10 +116,11 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 3. Flaky Tests sind sofort zu stabilisieren oder temporaer zu quarantainen mit Ticket.
 4. Sicherheitskritische und performancekritische Pfade explizit testen.
 5. Führe E2E-Tests nur nach meiner expliziten Aufforderung durch!
-6. Anleitung zur Durchfuehrung der E2E-Tests (inkl. was zu starten ist): [docs/e2e-tests.md](docs/e2e-tests.md).
+6. Alle anderen Suiten laufen mit `dotnet test --project tests/<Projekt>` (Microsoft.Testing.Platform); die Integrationstests brauchen eine Container-Runtime.
+7. Anleitung zur Durchfuehrung der E2E-Tests (inkl. was zu starten ist): [docs/e2e-tests.md](docs/e2e-tests.md).
 
 ## CLI Skill Synchronisation (Nicht verhandelbar)
-1. Bei jeder Aenderung an `Bookly.Cli` (Commands, Handler, Exit-Codes, Parameter, Output-Formate, Konfiguration oder Ausfuehrungsablauf) muss der zugehoerige CLI-Ausfuehrungs-Skill im selben Change-Set mit aktualisiert werden.
+1. Bei jeder Aenderung an `Bookly.Cli` (Commands, Handler, Exit-Codes, Parameter, Output-Formate, Konfiguration oder Ausfuehrungsablauf) muss der zugehoerige CLI-Ausfuehrungs-Skill (`.claude/skills/bookly-cli-execution`, Kopie in `.github/skills`) im selben Change-Set mit aktualisiert werden.
 2. Pull Requests mit CLI-Aenderungen ohne aktualisierten CLI-Skill gelten als unvollstaendig.
 3. Der Skill muss die reale Ausfuehrung weiterhin korrekt abbilden (Build/Run/Verify/Troubleshooting) und darf keine veralteten Befehle enthalten.
 
@@ -145,10 +146,10 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 1. Alle NuGet-Pakete werden **ausschliesslich zentral** in `Directory.Packages.props` verwaltet.
 2. `<PackageReference>`-Elemente in `.csproj`-Dateien enthalten **keine** `Version`-Attribute.
 3. Neue Pakete werden zuerst in `Directory.Packages.props` als `<PackageVersion>` eingetragen, danach als `<PackageReference>` ohne Version referenziert.
-4. Wildcard-Versionen (z. B. `10.*`) sind verboten – nur exakt gepinnte Versionen.
+4. Wildcard-Versionen (z. B. `11.*`) sind verboten – nur exakt gepinnte Versionen.
 5. Doppelte Paketeintraege in `Directory.Packages.props` sind verboten; Versionskonflikte zwischen Projekten sind sofort aufzuloesen.
 6. `PrivateAssets`, `IncludeAssets` und `ExcludeAssets`-Attribute verbleiben weiterhin in der jeweiligen `.csproj`, nicht in `Directory.Packages.props`.
-7. Das Aspire AppHost SDK (`Sdk="Aspire.AppHost.Sdk/..."`) ist ein MSBuild-SDK und faellt nicht unter diese Regel.
+7. `TargetFramework`, Nullable und Analyzer-Regeln stehen zentral in `Directory.Build.props`, nicht in den `.csproj`-Dateien.
 
 ## Arbeitsmodus fuer Agents
 1. Vor jeder Aenderung:

@@ -1,3 +1,4 @@
+using Bookly.Contracts;
 using Bookly.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -10,9 +11,8 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
     {
         builder.HasKey(b => b.Id);
 
-        builder.Property(b => b.NormalizedIsbn)
-            .IsRequired()
-            .HasMaxLength(13);
+        // Null for books without an ISBN; PostgreSQL allows any number of nulls in a unique index.
+        builder.Property(b => b.NormalizedIsbn).HasMaxLength(13);
 
         builder.HasIndex(b => b.NormalizedIsbn)
             .IsUnique();
@@ -22,22 +22,33 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 
         builder.Property(b => b.Title)
             .IsRequired()
-            .HasMaxLength(500);
+            .HasMaxLength(BookLimits.Title);
 
         builder.HasIndex(b => b.Title);
 
-        builder.Property(b => b.Subtitle).HasMaxLength(500);
-        builder.Property(b => b.Publisher).HasMaxLength(300);
-        builder.Property(b => b.Language).HasMaxLength(10);
-        builder.Property(b => b.Description).HasMaxLength(4000);
+        builder.Property(b => b.Subtitle).HasMaxLength(BookLimits.Subtitle);
+        builder.Property(b => b.Publisher).HasMaxLength(BookLimits.Publisher);
+        builder.Property(b => b.Language).HasMaxLength(BookLimits.Language);
+        builder.Property(b => b.Description).HasMaxLength(BookLimits.Description);
 
-        builder.Property(b => b.CoverSmallUrl).HasMaxLength(2048);
-        builder.Property(b => b.CoverMediumUrl).HasMaxLength(2048);
-        builder.Property(b => b.CoverLargeUrl).HasMaxLength(2048);
+        builder.Property(b => b.CoverSmallUrl).HasMaxLength(BookLimits.CoverUrl);
+        builder.Property(b => b.CoverMediumUrl).HasMaxLength(BookLimits.CoverUrl);
+        builder.Property(b => b.CoverLargeUrl).HasMaxLength(BookLimits.CoverUrl);
 
         builder.Property(b => b.MetadataSource)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(BookLimits.MetadataSource);
+
+        builder.Property(b => b.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(ReadingStatus.Unread)
+            .HasSentinel(ReadingStatus.Unread);
+        builder.HasIndex(b => b.Status);
+
+        builder.Property(b => b.Notes).HasMaxLength(BookLimits.Notes);
+        builder.Property(b => b.LentTo).HasMaxLength(BookLimits.LentTo);
+        builder.ToTable(t => t.HasCheckConstraint("CK_Books_Rating", "\"Rating\" BETWEEN 1 AND 5"));
 
         builder.Property(b => b.CreatedAtUtc).IsRequired();
         builder.Property(b => b.UpdatedAtUtc).IsRequired();

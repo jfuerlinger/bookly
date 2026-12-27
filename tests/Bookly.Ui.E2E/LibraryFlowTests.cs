@@ -1,0 +1,45 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace Bookly.Ui.E2E;
+
+[TestFixture]
+public class LibraryFlowTests : BooklyPageTest
+{
+    [Test]
+    public async Task Book_CanBeAdded_Rated_Lent_Found_AndDeleted()
+    {
+        var title = UniqueTitle("Kochbuch");
+
+        await Page.GotoAsync($"{UiBaseUrl}/add");
+        await Page.GetByLabel("Titel", new() { Exact = true }).FillAsync(title);
+        await Page.GetByLabel("Autoren").FillAsync("Oma; Opa");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Buch anlegen" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = title })).ToBeVisibleAsync();
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Gelesen", Exact = true }).ClickAsync();
+        await Expect(Page.GetByText("Fertig gelesen am")).ToBeVisibleAsync();
+
+        await Page.GetByLabel("Verleihen an").FillAsync("Anna");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Verleihen" }).ClickAsync();
+        await Expect(Page.GetByText("Verliehen an")).ToBeVisibleAsync();
+
+        await Page.GotoAsync(UiBaseUrl);
+        await Page.GetByLabel("Bibliothek durchsuchen").FillAsync(title);
+        await Page.GetByRole(AriaRole.Link, new() { Name = title }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/book/[0-9]+$"));
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Löschen" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Ja, löschen" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Unsere Bibliothek" })).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task Stats_ShowKeyFigures()
+    {
+        await Page.GotoAsync($"{UiBaseUrl}/stats");
+
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Statistik" })).ToBeVisibleAsync();
+        await Expect(Page.GetByText("Bücher im Regal")).ToBeVisibleAsync();
+    }
+}

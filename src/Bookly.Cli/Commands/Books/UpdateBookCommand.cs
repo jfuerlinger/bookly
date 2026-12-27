@@ -1,56 +1,52 @@
 using Bookly.Cli.Output;
-using Bookly.Core.Data;
-using Bookly.Core.Services;
+using Bookly.Contracts;
+using Bookly.Core.UseCases;
 
 namespace Bookly.Cli.Commands.Books;
 
-public sealed class UpdateBookCommand(IBookRepository repository, BooklyDbContext dbContext) : ICommand
+public sealed class UpdateBookCommand(IGetBookUseCase getBook, IUpdateBookUseCase updateBook) : ICommand
 {
     public string Name => "book update";
 
     public async Task<int> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
     {
         if (args.Length < 1 || !int.TryParse(args[0], out var id))
-        {
-            Console.Error.WriteLine("Usage: bookly book update <id> [--title <title>] [--subtitle <subtitle>] [--output json|table]");
-            return 1;
-        }
+            return CommandErrors.Usage("book update <id> [--title <title>] [--subtitle <subtitle>] [--status <status>] [--rating <1-5>] [--output json|csv|table]");
 
-        string? title = null, subtitle = null;
-        var outputFormat = "table";
-        for (int i = 1; i < args.Length; i++)
-        {
-            if (args[i] == "--title" && i + 1 < args.Length) title = args[++i];
-            else if (args[i] == "--subtitle" && i + 1 < args.Length) subtitle = args[++i];
-            else if (args[i] == "--output" && i + 1 < args.Length) outputFormat = args[++i];
-        }
+        var options = new CommandOptions(args[1..]);
+        if (!options.TryGetEnum<ReadingStatus>("--status", out var status))
+            return CommandErrors.InvalidStatus();
+        var ratingText = options.Get("--rating");
+        if (!int.TryParse(ratingText ?? "0", out var rating))
+            return CommandErrors.Fail("--rating must be a number from 1 to 5.");
 
         try
         {
-            var book = await repository.GetBookByIdAsync(id, cancellationToken);
+            var book = await getBook.ExecuteAsync(id, cancellationToken);
             if (book is null)
-            {
-                Console.Error.WriteLine($"Error: Book with ID {id} not found.");
-                return 1;
-            }
+                return CommandErrors.Fail($"Book with ID {id} not found.");
 
-            if (title is not null) book.Title = title;
-            if (subtitle is not null) book.Subtitle = subtitle;
-            book.UpdatedAtUtc = DateTime.UtcNow;
+            var current = BookInput.From(book);
+            var result = await updateBook.ExecuteAsync(
+                id,
+                current with
+                {
+                    Title = options.Get("--title") ?? current.Title,
+                    Subtitle = options.Get("--subtitle") ?? current.Subtitle,
+                    Status = status ?? current.Status,
+                    Rating = ratingText is null ? current.Rating : rating,
+                },
+                cancellationToken);
 
-            await repository.UpdateBookAsync(book, cancellationToken);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            if (result.Outcome != UseCaseOutcome.Success)
+                return CommandErrors.Validation(result.Errors);
 
-            var output = outputFormat == "json"
-                ? new JsonFormatter<Bookly.Core.Entities.Book>().Format([book])
-                : new BookTableFormatter().Format([book]);
-            Console.WriteLine(output);
+            Console.WriteLine(BookOutput.Format([result.Value!], options.Get("--output")));
             return 0;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"System error: {ex.Message}");
-            return 2;
+            return CommandErrors.System(ex);
         }
     }
 }

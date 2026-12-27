@@ -1,29 +1,26 @@
 @inherits LayoutComponentBase
 
-<div class="atelier-app">
-    <header class="top-app-bar" role="banner">
-        <div class="top-app-bar-inner">
-            <a href="" class="top-app-bar-brand" aria-label="Bookly Home">
-                <span class="material-symbols-outlined brand-icon" aria-hidden="true">menu_book</span>
-                <span class="brand-text">Bookly</span>
-            </a>
-            <div class="top-app-bar-actions">
-                <a href="" class="top-app-bar-action" aria-label="Search">
-                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                </a>
-            </div>
-        </div>
-    </header>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
 
-    <main class="main-content" role="main">
-        @Body
-    </main>
+<header class="app-bar">
+    <a href="" class="brand" aria-label="Bookly, zur Bibliothek">
+        <Icon Name="library" />
+        <span>Bookly</span>
+    </a>
+    <nav class="app-nav" aria-label="Hauptnavigation">
+        <NavLink href="" Match="NavLinkMatch.All"><Icon Name="library" /><span>Bibliothek</span></NavLink>
+        <NavLink href="scan"><Icon Name="scan-barcode" /><span>Scannen</span></NavLink>
+        <NavLink href="add"><Icon Name="circle-plus" /><span>Neu</span></NavLink>
+        <NavLink href="stats"><Icon Name="chart-column" /><span>Statistik</span></NavLink>
+    </nav>
+</header>
 
-    <NavMenu />
-</div>
+<main id="main" tabindex="-1">
+    @Body
+</main>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">&#x1F5D9;</span>
+    Es ist ein unerwarteter Fehler aufgetreten.
+    <a href="." class="reload">Neu laden</a>
+    <button type="button" class="dismiss" aria-label="Schließen">✕</button>
 </div>

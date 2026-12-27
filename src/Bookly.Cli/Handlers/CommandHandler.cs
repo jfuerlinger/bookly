@@ -29,12 +29,13 @@ public sealed class CommandHandler(IEnumerable<Bookly.Cli.Commands.ICommand> com
         Console.WriteLine("Usage: bookly <resource> <command> [options]");
         Console.WriteLine();
         Console.WriteLine("Book commands:");
-        Console.WriteLine("  bookly book add-by-isbn <isbn>");
-        Console.WriteLine("  bookly book add-manual <title> --author <name>");
-        Console.WriteLine("  bookly book list [--skip N] [--take N] [--output json|csv|table]");
+        Console.WriteLine("  bookly book add-by-isbn <isbn> [--title T] [--author A] [--status S]");
+        Console.WriteLine("  bookly book add-manual <title> --author <name> [--subtitle T] [--isbn I] [--status S]");
+        Console.WriteLine("  bookly book list [--search TEXT] [--status S] [--lent] [--skip N] [--take N] [--output json|csv|table]");
         Console.WriteLine("  bookly book get <id>");
-        Console.WriteLine("  bookly book update <id> [--title <title>]");
+        Console.WriteLine("  bookly book update <id> [--title T] [--subtitle T] [--status S] [--rating 1-5]");
         Console.WriteLine("  bookly book delete <id> [--force]");
+        Console.WriteLine("  Status: Unread, Reading, Finished, Wishlist");
         Console.WriteLine();
         Console.WriteLine("Author commands:");
         Console.WriteLine("  bookly author add <name>");

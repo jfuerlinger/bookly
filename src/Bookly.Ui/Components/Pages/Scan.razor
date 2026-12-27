@@ -1,275 +1,187 @@
 @page "/scan"
-@rendermode InteractiveServer
-@inject IHttpClientFactory HttpClientFactory
+@implements IAsyncDisposable
+@inject LibraryClient Library
+@inject IJSRuntime Js
 
-<PageTitle>Scan ISBN - Bookly</PageTitle>
+<PageTitle>Scannen – Bookly</PageTitle>
 
-<div class="scan-page">
-    <header class="scan-header">
-        <h2 class="scan-title">Scan ISBN</h2>
-        <p class="scan-subtitle">Add a book to your library by scanning or entering its ISBN.</p>
-    </header>
+<header class="page-head">
+    <h1>Bücher scannen</h1>
+    <p class="muted">Halte den Strichcode vor die Kamera. Du kannst ein Buch nach dem anderen scannen.</p>
+</header>
 
-    <div class="scan-form-card card-glass">
-        @* Manual ISBN Input *@
-        <div class="form-group">
-            <label for="isbnInput" class="form-label">ISBN</label>
-            <div class="isbn-input-row">
-                <input id="isbnInput"
-                       type="text"
-                       class="input-atelier @(ValidationError is not null ? "input-error" : "")"
-                       placeholder="e.g. 978-3-16-148410-0"
-                       @bind="IsbnInput"
-                       @bind:event="onchange"
-                       @onkeydown="HandleKeyDown"
-                       aria-describedby="isbnHelp isbnError"
-                       aria-invalid="@(ValidationError is not null ? "true" : null)"
-                       disabled="@IsLoading" />
-                <button class="btn-primary-gradient scan-submit-btn"
-                        @onclick="ScanAsync"
-                        disabled="@IsLoading"
-                        aria-label="Look up ISBN">
-                    <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                    Look up
-                </button>
-            </div>
-            <p id="isbnHelp" class="form-hint">Enter an ISBN-10 or ISBN-13. Hyphens are optional.</p>
-            @if (ValidationError is not null)
-            {
-                <p id="isbnError" class="form-error" role="alert">
-                    <span class="material-symbols-outlined form-error-icon" aria-hidden="true">error</span>
-                    @ValidationError
-                </p>
-            }
-        </div>
+<div class="card form scan">
+    <fieldset class="segmented">
+        <legend>Aufnehmen in</legend>
+        <label><input type="radio" name="target" checked="@(_target == ReadingStatus.Unread)" @onchange="() => _target = ReadingStatus.Unread" /><span>Bibliothek</span></label>
+        <label><input type="radio" name="target" checked="@(_target == ReadingStatus.Wishlist)" @onchange="() => _target = ReadingStatus.Wishlist" /><span>Merkliste</span></label>
+    </fieldset>
 
-        @* Camera Scan Section *@
-        <div class="scan-camera-section">
-            <button class="btn-outline scan-camera-btn"
-                    @onclick="ToggleCamera"
-                    disabled="@IsLoading"
-                    aria-label="@(ShowCamera ? "Close camera" : "Open camera to scan barcode")">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    @(ShowCamera ? "videocam_off" : "photo_camera")
-                </span>
-                @(ShowCamera ? "Close Camera" : "Scan with Camera")
-            </button>
-
-            @if (ShowCamera)
-            {
-                <div class="camera-container" role="region" aria-label="Camera barcode scanner">
-                    <video id="scannerVideo" autoplay playsinline class="camera-video"></video>
-                    <div class="camera-overlay">
-                        <div class="camera-guide"></div>
-                    </div>
-                    <p class="camera-hint">Point your camera at a barcode</p>
-                </div>
-            }
-        </div>
+    <div class="camera" hidden="@(!_cameraOn)">
+        <video @ref="_video" playsinline muted aria-label="Kamerabild"></video>
+        <div class="camera-frame" aria-hidden="true"></div>
     </div>
 
-    @* Loading State *@
-    @if (IsLoading)
-    {
-        <div class="scan-state card-glass" role="status" aria-live="polite">
-            <div class="loading-spinner"></div>
-            <p class="state-description">Looking up ISBN @IsbnInput...</p>
+    <button type="button" class="button @(_cameraOn ? "button-ghost" : "button-primary")" disabled="@_cameraStarting" @onclick="ToggleCameraAsync">
+        <Icon Name="@(_cameraOn ? "camera-off" : "camera")" /> @(_cameraOn ? "Kamera beenden" : "Kamera starten")
+    </button>
+    <Alert Text="@_cameraError" />
+
+    <form class="isbn-row" @onsubmit="SubmitAsync">
+        <div class="field">
+            <label for="isbn">oder ISBN eintippen</label>
+            <input id="isbn" class="input" inputmode="numeric" autocomplete="off" placeholder="978-3-16-148410-0" maxlength="20" @bind="_isbn" />
         </div>
-    }
-
-    @* Error State *@
-    @if (ApiError is not null)
-    {
-        <div class="alert-error-atelier" role="alert">
-            <span class="material-symbols-outlined" aria-hidden="true">error</span>
-            @ApiError
-        </div>
-    }
-
-    @* Success State *@
-    @if (ScannedBook is not null)
-    {
-        <div class="scan-result card-glass" role="status" aria-live="polite">
-            <div class="result-header">
-                <span class="material-symbols-outlined result-check" aria-hidden="true">check_circle</span>
-                <h3 class="result-heading">Book added to your library!</h3>
-            </div>
-
-            <div class="result-content">
-                @if (ScannedBook.CoverMediumUrl is not null)
-                {
-                    <img src="@ScannedBook.CoverMediumUrl"
-                         alt="Cover of @ScannedBook.Title"
-                         class="result-cover"
-                         loading="lazy" />
-                }
-                else
-                {
-                    <div class="result-cover-placeholder">
-                        <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
-                    </div>
-                }
-
-                <div class="result-meta">
-                    <h4 class="result-title">@ScannedBook.Title</h4>
-                    @if (ScannedBook.Subtitle is not null)
-                    {
-                        <p class="result-subtitle">@ScannedBook.Subtitle</p>
-                    }
-                    @if (ScannedBook.Authors.Count > 0)
-                    {
-                        <p class="result-author">@string.Join(", ", ScannedBook.Authors)</p>
-                    }
-
-                    <dl class="result-details">
-                        @if (ScannedBook.Publisher is not null)
-                        {
-                            <div class="result-detail-row">
-                                <dt>Publisher</dt>
-                                <dd>@ScannedBook.Publisher</dd>
-                            </div>
-                        }
-                        @if (ScannedBook.PublishedOn is not null)
-                        {
-                            <div class="result-detail-row">
-                                <dt>Published</dt>
-                                <dd>@ScannedBook.PublishedOn.Value.ToString("MMM d, yyyy")</dd>
-                            </div>
-                        }
-                        @if (ScannedBook.PageCount is not null)
-                        {
-                            <div class="result-detail-row">
-                                <dt>Pages</dt>
-                                <dd>@ScannedBook.PageCount</dd>
-                            </div>
-                        }
-                        <div class="result-detail-row">
-                            <dt>ISBN</dt>
-                            <dd class="metadata-mono">@ScannedBook.NormalizedIsbn</dd>
-                        </div>
-                        <div class="result-detail-row">
-                            <dt>Source</dt>
-                            <dd>@ScannedBook.MetadataSource</dd>
-                        </div>
-                    </dl>
-                </div>
-            </div>
-
-            <button class="btn-outline scan-another-btn" @onclick="Reset" aria-label="Scan another book">
-                <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
-                Scan another book
-            </button>
-        </div>
-    }
+        <button type="submit" class="button button-ghost">Hinzufügen</button>
+    </form>
 </div>
 
+@if (_scans.Count > 0)
+{
+    <section aria-label="Gescannte Bücher">
+        <h2>Gerade gescannt</h2>
+        <ul class="scan-list" aria-live="polite">
+            @foreach (var scan in _scans)
+            {
+                <li class="card scan-item" @key="scan">
+                    @if (scan.Book is { } book)
+                    {
+                        <Cover Book="book" Decorative />
+                        <div>
+                            <a href="book/@book.Id" class="book-title">@book.Title</a>
+                            <p class="muted">@string.Join(", ", book.Authors)</p>
+                            <p class="scan-result">
+                                <Icon Name="circle-check" />
+                                @(scan.IsNew ? "Aufgenommen" : $"War schon da ({book.Status.Text()})")
+                            </p>
+                        </div>
+                    }
+                    else if (scan.Error is not null)
+                    {
+                        <Icon Name="circle-alert" Class="icon-error" />
+                        <div>
+                            <p><strong>@scan.Isbn</strong></p>
+                            <p class="muted">@scan.Error</p>
+                            @if (scan.NotFound)
+                            {
+                                <a href="add?isbn=@Uri.EscapeDataString(scan.Isbn)">Von Hand eintragen</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="spinner" aria-hidden="true"></span>
+                        <p>@scan.Isbn wird gesucht …</p>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 @code {
-    private string? IsbnInput { get; set; }
-    private string? ValidationError { get; set; }
-    private string? ApiError { get; set; }
-    private bool IsLoading { get; set; }
-    private bool ShowCamera { get; set; }
-    private BookDto? ScannedBook { get; set; }
+    private readonly List<ScanEntry> _scans = [];
+    private ReadingStatus _target = ReadingStatus.Unread;
+    private ElementReference _video;
+    private IJSObjectReference? _scanner;
+    private DotNetObjectReference<Scan>? _self;
+    private string? _isbn;
+    private string? _cameraError;
+    private bool _cameraOn;
+    private bool _cameraStarting;
 
-    private async Task HandleKeyDown(KeyboardEventArgs e)
+    private async Task ToggleCameraAsync()
     {
-        if (e.Key == "Enter")
-            await ScanAsync();
-    }
-
-    private void ToggleCamera()
-    {
-        ShowCamera = !ShowCamera;
-    }
-
-    private async Task ScanAsync()
-    {
-        ValidationError = null;
-        ApiError = null;
-        ScannedBook = null;
-
-        if (string.IsNullOrWhiteSpace(IsbnInput))
+        _cameraError = null;
+        if (_cameraOn)
         {
-            ValidationError = "Please enter an ISBN.";
+            _cameraOn = false;
+            await StopCameraAsync();
             return;
         }
 
+        _cameraStarting = true;
+        _cameraOn = true;
         try
         {
-            IsLoading = true;
-            StateHasChanged();
-
-            var client = HttpClientFactory.CreateClient("BooklyApi");
-            var response = await client.PostAsJsonAsync("/api/library/isbn-scan",
-                new { isbn = IsbnInput });
-
-            if (response.IsSuccessStatusCode)
-            {
-                ScannedBook = await response.Content.ReadFromJsonAsync<BookDto>();
-                IsbnInput = null;
-                ShowCamera = false;
-            }
-            else if (response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity
-                     || response.StatusCode == System.Net.HttpStatusCode.BadRequest)
-            {
-                var problem = await response.Content.ReadFromJsonAsync<ValidationProblem>();
-                if (problem?.Errors?.TryGetValue("isbn", out var errors) == true && errors.Length > 0)
-                    ValidationError = errors[0];
-                else
-                    ValidationError = "Invalid ISBN format.";
-            }
-            else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            {
-                ApiError = "No book found for this ISBN. Please check the number and try again.";
-            }
-            else
-            {
-                ApiError = "An unexpected error occurred. Please try again later.";
-            }
+            _scanner ??= await Js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["scanner.js"]}");
+            _self ??= DotNetObjectReference.Create(this);
+            // The permission prompt can stay open for a while, so no timeout
+            _cameraError = await _scanner.InvokeAsync<string?>("start", Timeout.InfiniteTimeSpan, _video, _self);
         }
-        catch (Exception ex)
+        catch (JSException)
         {
-            ApiError = $"Could not reach the server: {ex.Message}";
+            _cameraError = "Der Scanner konnte nicht geladen werden.";
         }
-        finally
+        _cameraStarting = false;
+        _cameraOn = _cameraError is null;
+    }
+
+    [JSInvokable]
+    public Task OnScannedAsync(string isbn)
+    {
+        // Not awaited, so the camera keeps scanning during the lookup
+        _ = InvokeAsync(() => AddAsync(isbn));
+        return Task.CompletedTask;
+    }
+
+    private async Task SubmitAsync()
+    {
+        var isbn = _isbn?.Trim();
+        if (string.IsNullOrEmpty(isbn))
+            return;
+
+        _isbn = null;
+        await AddAsync(isbn);
+    }
+
+    private async Task AddAsync(string isbn)
+    {
+        var entry = new ScanEntry(isbn);
+        _scans.Insert(0, entry);
+        StateHasChanged();
+
+        var result = await Library.ScanAsync(isbn, _target);
+        entry.Book = result.Value;
+        entry.Error = result.Error;
+        entry.IsNew = result.StatusCode == HttpStatusCode.Created;
+        entry.NotFound = result.StatusCode == HttpStatusCode.NotFound;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopCameraAsync();
+        _self?.Dispose();
+    }
+
+    private async Task StopCameraAsync()
+    {
+        if (_scanner is null)
+            return;
+
+        try
         {
-            IsLoading = false;
+            await _scanner.InvokeVoidAsync("stop");
+            await _scanner.DisposeAsync();
         }
+        catch (JSException)
+        {
+            // Nothing left to stop
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser is gone and the camera with it
+        }
+        _scanner = null;
     }
 
-    private void Reset()
+    private sealed class ScanEntry(string isbn)
     {
-        IsbnInput = null;
-        ValidationError = null;
-        ApiError = null;
-        ScannedBook = null;
-        ShowCamera = false;
-    }
-
-    private sealed record BookDto
-    {
-        public int Id { get; init; }
-        public string? Isbn10 { get; init; }
-        public string? Isbn13 { get; init; }
-        public required string NormalizedIsbn { get; init; }
-        public required string Title { get; init; }
-        public string? Subtitle { get; init; }
-        public List<string> Authors { get; init; } = [];
-        public string? Publisher { get; init; }
-        public DateOnly? PublishedOn { get; init; }
-        public string? Language { get; init; }
-        public int? PageCount { get; init; }
-        public string? Description { get; init; }
-        public string? CoverSmallUrl { get; init; }
-        public string? CoverMediumUrl { get; init; }
-        public string? CoverLargeUrl { get; init; }
-        public required string MetadataSource { get; init; }
-        public DateTime CreatedAtUtc { get; init; }
-        public DateTime UpdatedAtUtc { get; init; }
-    }
-
-    private sealed record ValidationProblem
-    {
-        public Dictionary<string, string[]>? Errors { get; init; }
+        public string Isbn => isbn;
+        public BookDto? Book { get; set; }
+        public string? Error { get; set; }
+        public bool IsNew { get; set; }
+        public bool NotFound { get; set; }
     }
 }

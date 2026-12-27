@@ -14,7 +14,7 @@ public class AddBookCommandTests_InMemory : IAsyncLifetime
     private BookRepository _bookRepository = null!;
     private AddBookByIsbnCommand _command = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var opts = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase($"cli-add-test-{Guid.NewGuid()}")
@@ -35,7 +35,7 @@ public class AddBookCommandTests_InMemory : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator);
-        var useCase = new AddBookUseCase(_bookRepository, authorRepository, metadataService, _dbContext);
+        var useCase = new AddBookUseCase(_bookRepository, authorRepository, metadataService, _dbContext, TimeProvider.System);
         _command = new AddBookByIsbnCommand(useCase);
     }
 
@@ -76,7 +76,7 @@ public class AddBookCommandTests_InMemory : IAsyncLifetime
         Assert.Equal(1, exitCode);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();
@@ -101,7 +101,7 @@ public class AddBookCommandTests_Postgres : IAsyncLifetime
         _fixture = fixture;
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _fixture.CleanAsync();
         _dbContext = _fixture.CreateDbContext();
@@ -122,7 +122,7 @@ public class AddBookCommandTests_Postgres : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator);
-        var useCase = new AddBookUseCase(bookRepository, authorRepository, metadataService, _dbContext);
+        var useCase = new AddBookUseCase(bookRepository, authorRepository, metadataService, _dbContext, TimeProvider.System);
         var command = new AddBookByIsbnCommand(useCase);
 
         var exitCode = await command.ExecuteAsync(["9780306406157"], CancellationToken.None);
@@ -132,7 +132,7 @@ public class AddBookCommandTests_Postgres : IAsyncLifetime
         Assert.NotNull(book);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.DisposeAsync();
     }

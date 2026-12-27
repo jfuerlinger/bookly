@@ -1,40 +1,38 @@
 using Bookly.Cli.Output;
+using Bookly.Contracts;
 using Bookly.Core.UseCases;
 
 namespace Bookly.Cli.Commands.Books;
 
-public sealed class ListBooksCommand(IListBooksUseCase listBooksUseCase) : ICommand
+public sealed class ListBooksCommand(IListBooksUseCase useCase) : ICommand
 {
     public string Name => "book list";
 
     public async Task<int> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
     {
-        int skip = 0, take = 20;
-        var format = "table";
-
-        for (int i = 0; i < args.Length; i++)
-        {
-            if (args[i] == "--skip" && i + 1 < args.Length && int.TryParse(args[++i], out var s)) skip = s;
-            else if (args[i] == "--take" && i + 1 < args.Length && int.TryParse(args[++i], out var t)) take = t;
-            else if (args[i] == "--output" && i + 1 < args.Length) format = args[++i];
-        }
+        var options = new CommandOptions(args);
+        if (!options.TryGetEnum<ReadingStatus>("--status", out var status))
+            return CommandErrors.InvalidStatus();
 
         try
         {
-            var books = (await listBooksUseCase.ExecuteAsync(skip, take, cancellationToken)).ToList();
-            var output = format switch
-            {
-                "json" => new JsonFormatter<Bookly.Core.Models.BookDto>().Format(books),
-                "csv" => new BookCsvFormatter().Format(books),
-                _ => new BookDtoTableFormatter().Format(books)
-            };
-            Console.WriteLine(output);
+            var page = await useCase.ExecuteAsync(
+                new BookQuery
+                {
+                    Search = options.Get("--search"),
+                    Status = status,
+                    LentOnly = args.Contains("--lent"),
+                    Skip = options.GetInt("--skip", 0),
+                    Take = options.GetInt("--take", 20),
+                },
+                cancellationToken);
+
+            Console.WriteLine(BookOutput.Format(page.Items, options.Get("--output")));
             return 0;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"System error: {ex.Message}");
-            return 2;
+            return CommandErrors.System(ex);
         }
     }
 }

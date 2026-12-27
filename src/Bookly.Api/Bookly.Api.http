@@ -1,6 +1,13 @@
-@Bookly.Api_HostAddress = http://localhost:5199
+@host = http://localhost:5199
 
-GET {{Bookly.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Suchen
+GET {{host}}/api/library/books?search=tolkien&sort=Title
 
-###
+### Per ISBN anlegen
+POST {{host}}/api/library/isbn-scan
+Content-Type: application/json
+
+{ "isbn": "978-0-13-595705-9", "status": "Unread" }
+
+### Kennzahlen
+GET {{host}}/api/library/stats

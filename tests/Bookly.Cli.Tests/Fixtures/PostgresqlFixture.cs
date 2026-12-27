@@ -9,9 +9,9 @@ public sealed class PostgresqlFixture : IAsyncLifetime
     private PostgreSqlContainer? _container;
     public string ConnectionString { get; private set; } = string.Empty;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
-        _container = new PostgreSqlBuilder("postgres:16-alpine")
+        _container = new PostgreSqlBuilder("postgres:18-alpine")
             .WithDatabase("bookly_test")
             .WithUsername("postgres")
             .WithPassword("postgres")
@@ -46,7 +46,7 @@ public sealed class PostgresqlFixture : IAsyncLifetime
         await db.SaveChangesAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_container is not null)
         {

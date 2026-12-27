@@ -12,6 +12,10 @@ public class BookLookupOrchestratorTests
         var primary = new FakeProvider("Primary", new BookMetadata
         {
             Title = "From Primary",
+            Authors = ["Author"],
+            Description = "Text",
+            PageCount = 100,
+            CoverMediumUrl = "https://example.com/m.jpg",
             Source = "Primary"
         });
         var secondary = new FakeProvider("Secondary", new BookMetadata
@@ -29,6 +33,30 @@ public class BookLookupOrchestratorTests
         Assert.NotNull(result);
         Assert.Equal("From Primary", result.Title);
         Assert.False(secondary.WasCalled);
+    }
+
+    [Fact]
+    public async Task LookupAsync_IncompletePrimary_IsFilledFromSecondary()
+    {
+        var primary = new FakeProvider("Primary", new BookMetadata { Title = "Primary", PageCount = 100, Source = "Primary" });
+        var secondary = new FakeProvider("Secondary", new BookMetadata
+        {
+            Title = "Secondary",
+            PageCount = 200,
+            Description = "Text",
+            CoverMediumUrl = "https://example.com/m.jpg",
+            Source = "Secondary"
+        });
+
+        var result = await new BookLookupOrchestrator([primary, secondary], NullLogger<BookLookupOrchestrator>.Instance)
+            .LookupAsync("1234567890", TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result);
+        Assert.Equal("Primary", result.Title);
+        Assert.Equal(100, result.PageCount);
+        Assert.Equal("Text", result.Description);
+        Assert.Equal("https://example.com/m.jpg", result.CoverMediumUrl);
+        Assert.Equal("Primary", result.Source);
     }
 
     [Fact]

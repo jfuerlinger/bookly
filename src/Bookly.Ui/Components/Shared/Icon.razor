@@ -1,0 +1,6 @@
+<svg class="icon @Class" aria-hidden="true" focusable="false"><use href="@($"{Assets["icons.svg"]}#{Name}")"></use></svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Class { get; set; }
+}

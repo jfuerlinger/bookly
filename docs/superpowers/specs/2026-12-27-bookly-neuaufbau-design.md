@@ -1,0 +1,34 @@
+# Bookly: Neuaufbau
+
+Stand: 27. Dezember 2026
+
+## Ziel
+
+Bookly auf aktuellen Stand bringen, um nützliche Funktionen erweitern und für die Familie unter einer eigenen Adresse erreichbar machen.
+
+Nicht Ziel: mehrere getrennte Bibliotheken, eigene Benutzerverwaltung, native Apps.
+
+## Vorgehen
+
+| Weg | Bewertung |
+|---|---|
+| Neu schreiben mit anderem Stack | Verworfen: der Schnitt in Use Cases war gut, die Tests wären verloren |
+| Nur Versionen heben | Verworfen: Oberfläche und Funktionsumfang waren ein Prototyp |
+| **Kern behalten, Rest erneuern** | Gewählt: Use Cases, Datenmodell und Kataloganbindung bleiben, Oberfläche, API und Betrieb sind neu |
+
+## Entscheidungen
+
+- **.NET 11 statt 10 LTS:** Beide werden bis November 2028 gepflegt, 11 ist aktueller.
+- **Blazor Server bleibt:** Eine Familie braucht keine Offline-Fähigkeit. Es entfällt ein eigenes Frontend samt Build. Vorab-Rendern ist aus, damit Daten nicht doppelt geladen werden.
+- **Login über Cloudflare Access:** Bookly prüft das signierte Token selbst. Wer den Container am Tunnel vorbei erreicht, wird abgewiesen.
+- **API nur intern, mit gemeinsamem Schlüssel:** Andere Container am selben Host können nichts lesen oder ändern.
+- **ISBN ist optional:** Früher bekamen Bücher ohne ISBN eine erfundene Nummer. Die Migration entfernt diese.
+- **Reihenfolge der Kataloge:** Deutsche Nationalbibliothek (nur 978-3), Open Library, Google Books. Der erste Treffer gewinnt, die anderen füllen nur Lücken wie Cover und Beschreibung. Cover der Nationalbibliothek werden wegen der Lizenz nicht verwendet.
+- **Scanner:** zxing-wasm, selbst ausgeliefert und erst beim Start der Kamera geladen. Funktioniert damit auch am iPhone, das keinen eingebauten Strichcodeleser im Browser hat.
+- **Keine fremden Server im Browser:** Schriften, Icons und Scanner liegen im Projekt, die Content Security Policy erlaubt nur Coverbilder von außen.
+- **Migration beim Start:** Es läuft genau eine Instanz, EF Core sperrt zusätzlich die Datenbank.
+- **Lokale Datenbank bleibt auf PostgreSQL 17:** Das vorhandene Entwicklungs-Volume würde mit 18 nicht starten. Tests und Betrieb verwenden 18.
+
+## Rückweg
+
+Images sind zusätzlich mit der Commit-Nummer getaggt. Die Migration hat einen Rückweg, dabei gehen Lesestatus, Bewertungen, Notizen und Verleih verloren. Vorher exportieren.

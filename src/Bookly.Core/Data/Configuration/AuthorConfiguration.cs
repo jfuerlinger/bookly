@@ -12,7 +12,7 @@ public class AuthorConfiguration : IEntityTypeConfiguration<Author>
 
         builder.Property(a => a.Name)
             .IsRequired()
-            .HasMaxLength(300);
+            .HasMaxLength(BookLimits.AuthorName);
 
         builder.HasIndex(a => a.Name);
     }

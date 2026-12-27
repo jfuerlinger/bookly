@@ -1,0 +1,9 @@
+@if (Errors.TryGetValue(Name, out var messages))
+{
+    <p id="@($"{Name}-error")" class="field-error">@string.Join(" ", messages)</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, string[]> Errors { get; set; } = default!;
+}

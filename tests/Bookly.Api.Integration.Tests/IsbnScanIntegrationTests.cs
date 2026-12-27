@@ -1,47 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using Bookly.Api.Integration.Tests.Infrastructure;
-using Bookly.Api.Models;
-using Bookly.Core.Models;
+using Bookly.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Api.Integration.Tests;
 
-[Collection(IntegrationTestCollection.Name)]
-public sealed class IsbnScanIntegrationTests : IAsyncLifetime
+public sealed class IsbnScanIntegrationTests(PostgresContainer postgres) : ApiTestBase(postgres)
 {
-    private readonly PostgresContainer _postgres;
-    private BooklyApiFactory _factory = null!;
-    private HttpClient _client = null!;
-
-    public IsbnScanIntegrationTests(PostgresContainer postgres)
-    {
-        _postgres = postgres;
-    }
-
-    public async Task InitializeAsync()
-    {
-        _factory = new BooklyApiFactory(_postgres.ConnectionString);
-        _client = _factory.CreateClient();
-        await _factory.MigrateDatabaseAsync();
-
-        // Clean up any leftover data from previous tests
-        var (scope, db) = _factory.CreateDbScope();
-        await using (scope as IAsyncDisposable)
-        {
-            db.BookAuthors.RemoveRange(db.BookAuthors);
-            db.Books.RemoveRange(db.Books);
-            db.Authors.RemoveRange(db.Authors);
-            await db.SaveChangesAsync();
-        }
-    }
-
-    public async Task DisposeAsync()
-    {
-        _client.Dispose();
-        await _factory.DisposeAsync();
-    }
-
     [Fact]
     public async Task AddBookWithIsbnAndVerifyInDatabase()
     {
@@ -50,7 +16,7 @@ public sealed class IsbnScanIntegrationTests : IAsyncLifetime
         var request = new IsbnScanRequest { Isbn = testIsbn };
 
         // Act — POST to the isbn-scan endpoint
-        var response = await _client.PostAsJsonAsync("/api/library/isbn-scan", request);
+        var response = await Client.PostAsJsonAsync("/api/library/isbn-scan", request);
 
         // Assert 1: HTTP response is 201 Created
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -72,7 +38,7 @@ public sealed class IsbnScanIntegrationTests : IAsyncLifetime
         Assert.Equal("Stub", bookDto.MetadataSource);
 
         // Assert 3: Verify the book is persisted in the real database
-        var (scope, db) = _factory.CreateDbScope();
+        var (scope, db) = Factory.CreateDbScope();
         await using (scope as IAsyncDisposable)
         {
             var persisted = await db.Books
@@ -105,14 +71,14 @@ public sealed class IsbnScanIntegrationTests : IAsyncLifetime
         var request = new IsbnScanRequest { Isbn = testIsbn };
 
         // Act — first scan creates the book
-        var firstResponse = await _client.PostAsJsonAsync("/api/library/isbn-scan", request);
+        var firstResponse = await Client.PostAsJsonAsync("/api/library/isbn-scan", request);
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
 
         var firstBook = await firstResponse.Content.ReadFromJsonAsync<BookDto>();
         Assert.NotNull(firstBook);
 
         // Act — second scan returns existing
-        var secondResponse = await _client.PostAsJsonAsync("/api/library/isbn-scan", request);
+        var secondResponse = await Client.PostAsJsonAsync("/api/library/isbn-scan", request);
         Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
 
         var secondBook = await secondResponse.Content.ReadFromJsonAsync<BookDto>();
@@ -122,7 +88,7 @@ public sealed class IsbnScanIntegrationTests : IAsyncLifetime
         Assert.Equal(firstBook.Id, secondBook.Id);
 
         // Verify only one record in DB
-        var (scope, db) = _factory.CreateDbScope();
+        var (scope, db) = Factory.CreateDbScope();
         await using (scope as IAsyncDisposable)
         {
             var count = await db.Books.CountAsync(b => b.NormalizedIsbn == testIsbn);
@@ -137,7 +103,7 @@ public sealed class IsbnScanIntegrationTests : IAsyncLifetime
         var request = new IsbnScanRequest { Isbn = "invalid" };
 
         // Act
-        var response = await _client.PostAsJsonAsync("/api/library/isbn-scan", request);
+        var response = await Client.PostAsJsonAsync("/api/library/isbn-scan", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

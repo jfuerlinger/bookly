@@ -1,0 +1,151 @@
+@page "/stats"
+@using System.Globalization
+@using System.Text.Json
+@inject LibraryClient Library
+
+<PageTitle>Statistik – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Statistik</h1>
+</header>
+
+<Alert Text="@_error" />
+
+@if (_stats is { } s)
+{
+    <dl class="tiles">
+        <div class="card tile"><dt>Bücher im Regal</dt><dd>@s.OwnedBooks.ToString("N0")</dd></div>
+        <div class="card tile"><dt>Heuer gelesen</dt><dd>@s.FinishedThisYear.ToString("N0")</dd></div>
+        <div class="card tile"><dt>Seiten heuer</dt><dd>@s.PagesReadThisYear.ToString("N0")</dd></div>
+        <div class="card tile"><dt>Ø Bewertung</dt><dd>@(s.AverageRating?.ToString("0.0") ?? "–")</dd></div>
+    </dl>
+
+    <div class="stats-grid">
+        <section class="card">
+            <h2>Gelesen pro Monat</h2>
+            <ol class="columns">
+                @foreach (var month in s.FinishedPerMonth)
+                {
+                    <li>
+                        <span class="column-value">@(month.Count > 0 ? month.Count : "")</span>
+                        <span class="column-bar" style="height:@Percent(month.Count, MaxPerMonth)"></span>
+                        <span class="column-label"><abbr title="@MonthName(month)">@MonthName(month)[..1]</abbr><span class="visually-hidden">: @month.Count</span></span>
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2>Nach Status</h2>
+            <ul class="bars">
+                @foreach (var (label, count, url) in StatusBars)
+                {
+                    <li>
+                        <a href="@url">@label</a><span>@count.ToString("N0")</span>
+                        <span class="bar"><span style="width:@Percent(count, s.OwnedBooks + s.Wishlist)"></span></span>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        @if (s.TopAuthors.Count > 0)
+        {
+            <section class="card">
+                <h2>Häufigste Autoren</h2>
+                <ul class="bars">
+                    @foreach (var author in s.TopAuthors)
+                    {
+                        <li>
+                            <a href="?q=@Uri.EscapeDataString(author.Name)">@author.Name</a><span>@author.Count.ToString("N0")</span>
+                            <span class="bar"><span style="width:@Percent(author.Count, s.TopAuthors[0].Count)"></span></span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+}
+else if (_error is null)
+{
+    <Loading />
+}
+
+<section class="card">
+    <h2>Sichern und übertragen</h2>
+    <p class="muted">Der Export enthält alle Bücher samt Notizen. Beim Import kommen nur fehlende Bücher dazu, vorhandene bleiben unverändert.</p>
+    <div class="actions">
+        <a href="export" class="button button-ghost" download><Icon Name="download" /> Exportieren</a>
+        <label class="button button-ghost @(_importing ? "is-disabled" : "")">
+            <Icon Name="upload" /> @(_importing ? "Wird importiert …" : "Importieren")
+            <InputFile OnChange="ImportAsync" accept=".json,application/json" class="visually-hidden" disabled="@_importing" />
+        </label>
+    </div>
+    <Alert Text="@_importError" />
+    <Alert Text="@_importSuccess" Success />
+</section>
+
+@code {
+    private const long MaxFileSize = 20 * 1024 * 1024;
+
+    private LibraryStatsDto? _stats;
+    private string? _error;
+    private string? _importError;
+    private string? _importSuccess;
+    private bool _importing;
+
+    private int MaxPerMonth => _stats!.FinishedPerMonth.Max(m => m.Count);
+
+    private (string Label, int Count, string Url)[] StatusBars =>
+    [
+        (ReadingStatus.Unread.Text(), _stats!.Unread, "?filter=Unread"),
+        (ReadingStatus.Reading.Text(), _stats.Reading, "?filter=Reading"),
+        (ReadingStatus.Finished.Text(), _stats.Finished, "?filter=Finished"),
+        (ReadingStatus.Wishlist.Text(), _stats.Wishlist, "?filter=Wishlist"),
+        ("Verliehen", _stats.Lent, "?filter=Lent"),
+    ];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var result = await Library.GetStatsAsync();
+        _stats = result.Value;
+        _error = result.Error;
+    }
+
+    private async Task ImportAsync(InputFileChangeEventArgs e)
+    {
+        _importError = _importSuccess = null;
+        _importing = true;
+        try
+        {
+            await using var stream = e.File.OpenReadStream(MaxFileSize);
+            var export = await JsonSerializer.DeserializeAsync<LibraryExport>(stream, JsonSerializerOptions.Web);
+            var result = await Library.ImportAsync(export!);
+            _importError = result.Error;
+            if (result.Value is { } done)
+            {
+                _importSuccess = $"{done.Imported} neu, {done.Skipped} schon vorhanden"
+                    + (done.Invalid > 0 ? $", {done.Invalid} ungültig." : ".");
+                await LoadAsync();
+            }
+        }
+        catch (JsonException)
+        {
+            _importError = "Das ist keine Exportdatei von Bookly.";
+        }
+        catch (IOException)
+        {
+            _importError = "Die Datei ist zu groß oder konnte nicht gelesen werden.";
+        }
+        finally
+        {
+            _importing = false;
+        }
+    }
+
+    private static string MonthName(MonthCount month) => $"{new DateOnly(month.Year, month.Month, 1):MMMM yyyy}";
+
+    private static string Percent(int value, int max) =>
+        (max == 0 ? 0 : 100.0 * value / max).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+}

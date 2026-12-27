@@ -1,107 +1,113 @@
-using Bookly.Core.Data;
-using Bookly.Core.Services;
+using Bookly.Contracts;
 using Bookly.Core.Tests.Builders;
 using Bookly.Core.Tests.Fixtures;
 using Bookly.Core.UseCases;
-using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.Tests.UseCases;
 
-public class ListBooksUseCaseTests : IAsyncLifetime
+public class ListBooksUseCaseTests : LibraryTestBase
 {
-    private BooklyDbContext _dbContext = null!;
-    private BookRepository _bookRepository = null!;
-    private ListBooksUseCase _useCase = null!;
+    private Task<PagedResult<BookDto>> ListAsync(BookQuery query) =>
+        new ListBooksUseCase(Books).ExecuteAsync(query, TestContext.Current.CancellationToken);
 
-    public async Task InitializeAsync()
+    private async Task SeedAsync(params BookBuilder[] books)
     {
-        var options = new DbContextOptionsBuilder<BooklyDbContext>()
-            .UseInMemoryDatabase(databaseName: $"bookly-list-usecase-{Guid.NewGuid()}")
-            .Options;
-        _dbContext = new BooklyDbContext(options);
-        await _dbContext.Database.EnsureCreatedAsync();
-        _bookRepository = new BookRepository(_dbContext);
-        _useCase = new ListBooksUseCase(_bookRepository);
+        Db.Books.AddRange(books.Select(b => b.Build()));
+        await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
-    public async Task DisposeAsync()
+    private static BookBuilder Book(string title, params string[] authors) =>
+        new BookBuilder().WithTitle(title).WithIsbn(null).WithAuthors(authors);
+
+    [Fact]
+    public async Task EmptyLibrary_ReturnsEmptyPage()
     {
-        await _dbContext.Database.EnsureDeletedAsync();
-        await _dbContext.DisposeAsync();
+        var page = await ListAsync(new BookQuery());
+
+        Assert.Empty(page.Items);
+        Assert.Equal(0, page.TotalCount);
     }
 
     [Fact]
-    public async Task ExecuteAsync_EmptyLibrary_ReturnsEmptyList()
+    public async Task ReturnsMappedDtos()
     {
-        var result = await _useCase.ExecuteAsync();
-
-        Assert.Empty(result);
-    }
-
-    [Fact]
-    public async Task ExecuteAsync_WithBooks_ReturnsMappedDtos()
-    {
-        var book = new BookBuilder()
-            .WithTitle("Test Title")
+        await SeedAsync(Book("Test Title", "Author One", "Author Two")
             .WithIsbn(TestData.ValidIsbn13)
-            .WithAuthors("Author One", "Author Two")
-            .Build();
-        _dbContext.Books.Add(book);
-        await _dbContext.SaveChangesAsync();
+            .With(b => b.CoverMediumUrl = "https://example.com/m.jpg"));
 
-        var result = (await _useCase.ExecuteAsync()).ToList();
+        var book = Assert.Single((await ListAsync(new BookQuery())).Items);
 
-        Assert.Single(result);
-        Assert.Equal("Test Title", result[0].Title);
-        Assert.Contains("Author One", result[0].Authors);
-        Assert.Contains("Author Two", result[0].Authors);
-        Assert.Equal(TestData.ValidIsbn13, result[0].NormalizedIsbn);
+        Assert.Equal("Test Title", book.Title);
+        Assert.Equal(["Author One", "Author Two"], book.Authors.Order());
+        Assert.Equal(TestData.ValidIsbn13, book.NormalizedIsbn);
+        Assert.Equal("https://example.com/m.jpg", book.CoverMediumUrl);
     }
 
     [Fact]
-    public async Task ExecuteAsync_ReturnsCoverUrls()
+    public async Task SkipAndTake_ReturnPageButTotalOfAll()
     {
-        var book = TestData.SampleBook();
-        book.CoverSmallUrl = "https://example.com/cover-s.jpg";
-        book.CoverMediumUrl = "https://example.com/cover-m.jpg";
-        book.CoverLargeUrl = "https://example.com/cover-l.jpg";
-        _dbContext.Books.Add(book);
-        await _dbContext.SaveChangesAsync();
+        await SeedAsync([.. Enumerable.Range(0, 5).Select(i => Book($"Book {i}"))]);
 
-        var result = (await _useCase.ExecuteAsync()).ToList();
+        var page = await ListAsync(new BookQuery { Sort = BookSort.Title, Skip = 3, Take = 10 });
 
-        Assert.Equal("https://example.com/cover-s.jpg", result[0].CoverSmallUrl);
-        Assert.Equal("https://example.com/cover-m.jpg", result[0].CoverMediumUrl);
-        Assert.Equal("https://example.com/cover-l.jpg", result[0].CoverLargeUrl);
+        Assert.Equal(["Book 3", "Book 4"], page.Items.Select(b => b.Title));
+        Assert.Equal(5, page.TotalCount);
     }
 
     [Fact]
-    public async Task ExecuteAsync_PaginationSkip_RespectsSkip()
+    public async Task OutOfRangePaging_IsClamped()
     {
-        for (var i = 0; i < 5; i++)
-        {
-            _dbContext.Books.Add(TestData.SampleBook($"978000000000{i}"));
-        }
-        await _dbContext.SaveChangesAsync();
+        await SeedAsync(Book("A"), Book("B"));
 
-        var allBooks = (await _useCase.ExecuteAsync(skip: 0, take: 10)).ToList();
-        var pagedBooks = (await _useCase.ExecuteAsync(skip: 3, take: 10)).ToList();
+        var page = await ListAsync(new BookQuery { Skip = -5, Take = 0 });
 
-        Assert.Equal(5, allBooks.Count);
-        Assert.Equal(2, pagedBooks.Count);
+        Assert.Single(page.Items);
+    }
+
+    [Theory]
+    [InlineData("ringe")]
+    [InlineData("tolkien ringe")]
+    [InlineData("978-0-306-40615-7")]
+    public async Task Search_MatchesEveryWordInAnyField(string search)
+    {
+        await SeedAsync(
+            Book("Der Herr der Ringe", "J. R. R. Tolkien").WithIsbn(TestData.ValidIsbn13),
+            Book("Momo", "Michael Ende"));
+
+        var book = Assert.Single((await ListAsync(new BookQuery { Search = search })).Items);
+
+        Assert.Equal("Der Herr der Ringe", book.Title);
     }
 
     [Fact]
-    public async Task ExecuteAsync_PaginationTake_LimitsResults()
+    public async Task Filters_ByStatusAndLent()
     {
-        for (var i = 0; i < 5; i++)
-        {
-            _dbContext.Books.Add(TestData.SampleBook($"978000000000{i}"));
-        }
-        await _dbContext.SaveChangesAsync();
+        await SeedAsync(
+            Book("Read").WithStatus(ReadingStatus.Finished),
+            Book("Read and lent").WithStatus(ReadingStatus.Finished).With(b => b.LentTo = "Anna"),
+            Book("Unread"));
 
-        var result = (await _useCase.ExecuteAsync(skip: 0, take: 3)).ToList();
+        var finished = await ListAsync(new BookQuery { Status = ReadingStatus.Finished });
+        var lent = await ListAsync(new BookQuery { LentOnly = true });
 
-        Assert.Equal(3, result.Count);
+        Assert.Equal(2, finished.TotalCount);
+        Assert.Equal("Read and lent", Assert.Single(lent.Items).Title);
+    }
+
+    [Theory]
+    [InlineData(BookSort.Title, "A,B,C")]
+    [InlineData(BookSort.Author, "C,A,B")]
+    [InlineData(BookSort.Rating, "B,A,C")]
+    [InlineData(BookSort.Newest, "C,B,A")]
+    public async Task Sorts(BookSort sort, string expected)
+    {
+        await SeedAsync(
+            Book("A", "Mann").With(b => { b.Rating = 3; b.CreatedAtUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc); }),
+            Book("B", "Zweig").With(b => { b.Rating = 5; b.CreatedAtUtc = new(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc); }),
+            Book("C", "Ende").With(b => b.CreatedAtUtc = new(2026, 1, 3, 0, 0, 0, DateTimeKind.Utc)));
+
+        var page = await ListAsync(new BookQuery { Sort = sort });
+
+        Assert.Equal(expected, string.Join(",", page.Items.Select(b => b.Title)));
     }
 }

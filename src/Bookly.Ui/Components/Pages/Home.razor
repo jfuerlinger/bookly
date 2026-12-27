@@ -1,165 +1,218 @@
 @page "/"
-@inject IHttpClientFactory HttpClientFactory
-@using System.Net.Http.Json
+@implements IDisposable
+@inject LibraryClient Library
+@inject NavigationManager Navigation
 
-<PageTitle>Bookly - Your Curated Library</PageTitle>
+<PageTitle>Bibliothek – Bookly</PageTitle>
 
-<div class="home-page">
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <h2 class="hero-title">
-            Your Curated <span class="hero-accent">Collection.</span>
-        </h2>
-        <p class="hero-subtitle">
-            Manage your personal library with the precision of a master curator.
-        </p>
+<header class="page-head">
+    <h1>Unsere <span class="accent">Bibliothek</span></h1>
+    @if (_books is not null)
+    {
+        <p class="muted" role="status">@(_total == 1 ? "1 Buch" : $"{_total:N0} Bücher")</p>
+    }
+</header>
 
-        <!-- Search Bar -->
-        <div class="search-wrapper">
-            <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
-            <input type="text"
-                   class="input-search"
-                   placeholder="Search by title, author, or ISBN..."
-                   aria-label="Search your library" />
-        </div>
-    </section>
-
-    <!-- Category Filter Chips -->
-    <section class="filter-bar" aria-label="Filter books by category">
-        <div class="filter-scroll">
-            <button class="chip chip-filter chip-filter-active" aria-pressed="true">All Books</button>
-            <button class="chip chip-filter chip-filter-inactive" aria-pressed="false">Currently Reading</button>
-            <button class="chip chip-filter chip-filter-inactive" aria-pressed="false">Completed</button>
-            <button class="chip chip-filter chip-filter-inactive" aria-pressed="false">Borrowed</button>
-            <button class="chip chip-filter chip-filter-inactive" aria-pressed="false">Wishlist</button>
-        </div>
-    </section>
-
-    <!-- Book Grid -->
-    <section class="book-grid" aria-label="Your books">
-        @if (_isLoading)
+<div class="toolbar">
+    <div class="search">
+        <Icon Name="search" />
+        <input type="search" class="input" placeholder="Titel, Autor, Verlag oder ISBN" aria-label="Bibliothek durchsuchen"
+               value="@_searchText" @oninput="OnSearchInputAsync" />
+    </div>
+    <select class="input sort" aria-label="Sortierung" value="@Sort" @onchange="e => Navigate(sort: Enum.Parse<BookSort>((string)e.Value!))">
+        @foreach (var sort in Enum.GetValues<BookSort>())
         {
-            <div class="loading-state" role="status" aria-live="polite">
-                <span class="material-symbols-outlined" aria-hidden="true">hourglass_empty</span>
-                <p>Loading your library…</p>
-            </div>
+            <option value="@sort">@sort.Text()</option>
         }
-        else if (_errorMessage is not null)
+    </select>
+</div>
+
+<div class="chips" role="group" aria-label="Filter">
+    <button type="button" class="chip" aria-pressed="@Pressed(Filter is null)" @onclick="() => Navigate(filter: null)">Alle</button>
+    @foreach (var status in Enum.GetValues<ReadingStatus>())
+    {
+        <button type="button" class="chip" aria-pressed="@Pressed(Filter == status.ToString())" @onclick="() => Navigate(filter: status.ToString())">@status.Text()</button>
+    }
+    <button type="button" class="chip" aria-pressed="@Pressed(Filter == LentFilter)" @onclick="() => Navigate(filter: LentFilter)">Verliehen</button>
+</div>
+
+<Alert Text="@_error" />
+
+@if (_books is null)
+{
+    @if (_error is null)
+    {
+        <Loading Text="Bibliothek wird geladen …" />
+    }
+}
+else if (_books.Count == 0)
+{
+    <div class="state">
+        <Icon Name="book-open" Class="icon-large" />
+        @if (string.IsNullOrWhiteSpace(Q) && Filter is null)
         {
-            <div class="error-state" role="alert">
-                <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
-                <p>@_errorMessage</p>
-            </div>
-        }
-        else if (_books.Count == 0)
-        {
-            <div class="empty-state">
-                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>
-                <p>Your library is empty. Scan an ISBN to add your first book!</p>
-            </div>
+            <h2>Noch keine Bücher</h2>
+            <p>Scanne den Strichcode auf der Rückseite, den Rest holt Bookly selbst.</p>
+            <a href="scan" class="button button-primary"><Icon Name="scan-barcode" /> Erstes Buch scannen</a>
         }
         else
         {
-            @foreach (var book in _books)
-            {
-                var preferredCoverUrl = GetPreferredCoverUrl(book);
-                var placeholderClass = GetPlaceholderClass(book.Id);
-
-                <a href="@($"book/{book.Id}")" class="book-card-link">
-                    <article class="card-standard book-card">
-                        <div class="book-cover">
-                            @if (preferredCoverUrl is not null)
-                            {
-                                <img src="@preferredCoverUrl"
-                                     alt="Cover of @book.Title"
-                                     class="book-cover-image"
-                                     loading="lazy" />
-                            }
-                            else
-                            {
-                                <div class="book-cover-placeholder @placeholderClass">
-                                    <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>
-                                </div>
-                            }
-                        </div>
-                        <div class="book-info">
-                            <h4 class="book-title">@book.Title</h4>
-                            @if (book.Authors.Count > 0)
-                            {
-                                <p class="book-author">@string.Join(", ", book.Authors)</p>
-                            }
-                        </div>
-                    </article>
+            <h2>Nichts gefunden</h2>
+            <p>Mit dieser Suche oder diesem Filter gibt es kein Buch.</p>
+            <button type="button" class="button button-ghost" @onclick="Reset">Zurücksetzen</button>
+        }
+    </div>
+}
+else
+{
+    <ul class="book-grid">
+        @foreach (var book in _books)
+        {
+            <li @key="book.Id">
+                <a href="book/@book.Id" class="book-card">
+                    <Cover Book="book" Decorative />
+                    <span class="book-title">@book.Title</span>
+                    @if (book.Authors.Count > 0)
+                    {
+                        <span class="book-author">@string.Join(", ", book.Authors)</span>
+                    }
+                    <span class="book-meta">
+                        <span class="badge @book.Status.CssClass()">@book.Status.Text()</span>
+                        @if (book.LentTo is not null)
+                        {
+                            <span class="badge badge-lent">bei @book.LentTo</span>
+                        }
+                        <StarRating Value="book.Rating" />
+                    </span>
                 </a>
-            }
+            </li>
         }
-    </section>
-</div>
-
-@code {
-    private List<BookDto> _books = [];
-    private bool _isLoading = true;
-    private string? _errorMessage;
-
-    protected override async Task OnInitializedAsync()
+    </ul>
+    @if (_books.Count < _total)
     {
-        try
-        {
-            var client = HttpClientFactory.CreateClient("BooklyApi");
-            _books = await client.GetFromJsonAsync<List<BookDto>>("/api/library/books") ?? [];
-        }
-        catch (Exception)
-        {
-            _errorMessage = "Could not load your library. Please try again later.";
-        }
-        finally
-        {
-            _isLoading = false;
-        }
-    }
-
-    private sealed record BookDto
-    {
-        public int Id { get; init; }
-        public string? Isbn10 { get; init; }
-        public string? Isbn13 { get; init; }
-        public required string NormalizedIsbn { get; init; }
-        public required string Title { get; init; }
-        public string? Subtitle { get; init; }
-        public List<string> Authors { get; init; } = [];
-        public string? Publisher { get; init; }
-        public string? Language { get; init; }
-        public int? PageCount { get; init; }
-        public string? Description { get; init; }
-        public string? CoverSmallUrl { get; init; }
-        public string? CoverMediumUrl { get; init; }
-        public string? CoverLargeUrl { get; init; }
-        public required string MetadataSource { get; init; }
-        public DateTime CreatedAtUtc { get; init; }
-        public DateTime UpdatedAtUtc { get; init; }
-    }
-
-    private static string GetPlaceholderClass(int id)
-    {
-        return (id % 4) switch
-        {
-            0 => "cover-warm",
-            1 => "cover-cool",
-            2 => "cover-dark",
-            3 => "cover-nature",
-            _ => "cover-warm"
-        };
-    }
-
-    private static string? GetPreferredCoverUrl(BookDto book)
-    {
-        var candidate = book.CoverMediumUrl ?? book.CoverLargeUrl ?? book.CoverSmallUrl;
-        if (string.IsNullOrWhiteSpace(candidate))
-            return null;
-
-        return candidate.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            ? $"https://{candidate[7..]}"
-            : candidate;
+        <div class="more">
+            <button type="button" class="button button-ghost" disabled="@_loadingMore" @onclick="LoadMoreAsync">
+                @(_loadingMore ? "Wird geladen …" : $"Mehr anzeigen ({_total - _books.Count:N0})")
+            </button>
+        </div>
     }
 }
 
+@code {
+    private const string LentFilter = "Lent";
+    private const int PageSize = 24;
+
+    private List<BookDto>? _books;
+    private int _total;
+    private string? _error;
+    private string? _searchText;
+    private bool _loadingMore;
+    private CancellationTokenSource _load = new();
+    private CancellationTokenSource _typing = new();
+
+    // The state lives in the URL, so "back" from a book returns to the same list.
+    [SupplyParameterFromQuery] private string? Q { get; set; }
+    [SupplyParameterFromQuery] private string? Filter { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] private string? SortText { get; set; }
+
+    private BookSort Sort => Enum.TryParse<BookSort>(SortText, out var sort) && Enum.IsDefined(sort) ? sort : BookSort.Newest;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _searchText = Q;
+        await _load.CancelAsync();
+        _load = new CancellationTokenSource();
+        var token = _load.Token;
+
+        try
+        {
+            var result = await Library.ListAsync(Query(skip: 0), token);
+            if (token.IsCancellationRequested)
+                return;
+
+            _error = result.Error;
+            _books = result.Value?.Items.ToList();
+            _total = result.Value?.TotalCount ?? 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a newer query
+        }
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        _loadingMore = true;
+        var token = _load.Token;
+        try
+        {
+            var result = await Library.ListAsync(Query(skip: _books!.Count), token);
+            if (token.IsCancellationRequested)
+                return;
+
+            _error = result.Error;
+            if (result.Value is { } page)
+            {
+                // The list may have shifted meanwhile if a book was added elsewhere
+                _books.AddRange(page.Items.ExceptBy(_books.Select(b => b.Id), b => b.Id));
+                _total = page.TotalCount;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a new query
+        }
+        finally
+        {
+            _loadingMore = false;
+        }
+    }
+
+    private BookQuery Query(int skip) => new()
+    {
+        Search = Q,
+        Status = Enum.TryParse<ReadingStatus>(Filter, out var status) && Enum.IsDefined(status) ? status : null,
+        LentOnly = Filter == LentFilter,
+        Sort = Sort,
+        Skip = skip,
+        Take = PageSize,
+    };
+
+    private async Task OnSearchInputAsync(ChangeEventArgs e)
+    {
+        _searchText = e.Value as string;
+        await _typing.CancelAsync();
+        _typing = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(300, _typing.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        GoTo(_searchText, Filter, Sort);
+    }
+
+    private void Navigate(string? filter) => GoTo(_searchText, filter, Sort);
+    private void Navigate(BookSort sort) => GoTo(_searchText, Filter, sort);
+    private void Reset() => GoTo(null, null, Sort);
+
+    private void GoTo(string? search, string? filter, BookSort sort) =>
+        Navigation.NavigateTo(
+            Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+            {
+                ["q"] = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+                ["filter"] = filter,
+                ["sort"] = sort == BookSort.Newest ? null : sort.ToString(),
+            }),
+            replace: true);
+
+    private static string Pressed(bool value) => value ? "true" : "false";
+
+    public void Dispose()
+    {
+        _load.Cancel();
+        _typing.Cancel();
+    }
+}

@@ -8,7 +8,7 @@ namespace Bookly.Api.Integration.Tests.Infrastructure;
 /// </summary>
 public sealed class PostgresContainer : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine")
         .WithDatabase("bookly_test")
         .WithUsername("test")
         .WithPassword("test")
@@ -16,12 +16,12 @@ public sealed class PostgresContainer : IAsyncLifetime
 
     public string ConnectionString => _container.GetConnectionString();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _container.DisposeAsync().AsTask();
     }

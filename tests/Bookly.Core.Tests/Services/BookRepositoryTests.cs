@@ -11,7 +11,7 @@ public class BookRepositoryTests : IAsyncLifetime
     private BooklyDbContext _dbContext = null!;
     private BookRepository _repository = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase(databaseName: $"bookly-test-{Guid.NewGuid()}")
@@ -88,28 +88,6 @@ public class BookRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GetAllBooks_Pagination_SkipAndTake()
-    {
-        for (int i = 1; i <= 15; i++)
-        {
-            await _repository.CreateBookAsync(new Book
-            {
-                Title = $"Book {i}",
-                NormalizedIsbn = $"978000000{i:D4}",
-                MetadataSource = "test",
-                CreatedAtUtc = DateTime.UtcNow,
-                UpdatedAtUtc = DateTime.UtcNow,
-            });
-        }
-        await _dbContext.SaveChangesAsync();
-        var page1 = (await _repository.GetAllBooksAsync(skip: 0, take: 10)).ToList();
-        var page2 = (await _repository.GetAllBooksAsync(skip: 10, take: 10)).ToList();
-        Assert.Equal(10, page1.Count);
-        Assert.Equal(5, page2.Count);
-        Assert.NotEqual(page1.First().Id, page2.First().Id);
-    }
-
-    [Fact]
     public async Task UpdateBook_ChangesTitle()
     {
         var book = TestData.SampleBook();
@@ -122,7 +100,7 @@ public class BookRepositoryTests : IAsyncLifetime
         Assert.Equal("Updated Title", updated?.Title);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();

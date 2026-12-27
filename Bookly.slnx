@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bookly.Api/Bookly.Api.csproj" />
+    <Project Path="src/Bookly.AppHost/Bookly.AppHost.csproj" />
+    <Project Path="src/Bookly.Cli/Bookly.Cli.csproj" />
+    <Project Path="src/Bookly.Contracts/Bookly.Contracts.csproj" />
+    <Project Path="src/Bookly.Core/Bookly.Core.csproj" />
+    <Project Path="src/Bookly.ServiceDefaults/Bookly.ServiceDefaults.csproj" />
+    <Project Path="src/Bookly.Ui/Bookly.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bookly.Api.Integration.Tests/Bookly.Api.Integration.Tests.csproj" />
+    <Project Path="tests/Bookly.Api.Tests/Bookly.Api.Tests.csproj" />
+    <Project Path="tests/Bookly.Cli.Tests/Bookly.Cli.Tests.csproj" />
+    <Project Path="tests/Bookly.Core.Tests/Bookly.Core.Tests.csproj" />
+    <Project Path="tests/Bookly.Ui.Tests/Bookly.Ui.Tests.csproj" />
+    <Project Path="tests/Bookly.Ui.E2E/Bookly.Ui.E2E.csproj" />
+  </Folder>
+</Solution>

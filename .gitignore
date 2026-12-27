@@ -96,3 +96,6 @@ Temporary Items
 
 
 .playwright-cli/
+
+# Aspire deploy output (contains generated secrets)
+aspire-output/

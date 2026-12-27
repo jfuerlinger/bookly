@@ -1,22 +1,12 @@
 using Bookly.Cli.Output;
+using Bookly.Contracts;
 using Bookly.Core.Entities;
-using Bookly.Core.Models;
 
 namespace Bookly.Cli.Tests.Output;
 
 public class FormatterTests
 {
-    private static Book MakeBook(int id = 1, string title = "Test Book", string isbn = "9780306406157") => new()
-    {
-        Id = id,
-        Title = title,
-        NormalizedIsbn = isbn,
-        MetadataSource = "test",
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
-    };
-
-    private static BookDto MakeBookDto(int id = 1, string title = "Test Book", string isbn = "9780306406157") => new()
+    private static BookDto MakeBook(int id = 1, string title = "Test Book", string? isbn = "9780306406157") => new()
     {
         Id = id,
         Title = title,
@@ -28,7 +18,7 @@ public class FormatterTests
     [Fact]
     public void JsonFormatter_SingleBook_ReturnsValidJson()
     {
-        var formatter = new JsonFormatter<Book>();
+        var formatter = new JsonFormatter<BookDto>();
         var json = formatter.Format([MakeBook()]);
         Assert.NotEmpty(json);
         Assert.Contains("Test Book", json);
@@ -38,7 +28,7 @@ public class FormatterTests
     [Fact]
     public void JsonFormatter_EmptyList_ReturnsEmptyArray()
     {
-        var formatter = new JsonFormatter<Book>();
+        var formatter = new JsonFormatter<BookDto>();
         var json = formatter.Format([]);
         Assert.Equal("[]", json);
     }
@@ -54,6 +44,17 @@ public class FormatterTests
     }
 
     [Fact]
+    public void Formatters_BookWithoutIsbnAndWithUmlauts()
+    {
+        var book = MakeBook(title: "Märchen", isbn: null);
+
+        Assert.Contains("Märchen", new BookTableFormatter().Format([book]));
+        Assert.Contains("1,,Märchen", new BookCsvFormatter().Format([book]));
+        Assert.Contains("\"status\": \"Unread\"", new JsonFormatter<BookDto>().Format([book]));
+        Assert.Contains("Märchen", new JsonFormatter<BookDto>().Format([book]));
+    }
+
+    [Fact]
     public void TableFormatter_EmptyList_ReturnsNoBooksMessage()
     {
         var formatter = new BookTableFormatter();
@@ -65,7 +66,7 @@ public class FormatterTests
     public void CsvFormatter_Book_ContainsCsvHeaders()
     {
         var formatter = new BookCsvFormatter();
-        var csv = formatter.Format([MakeBookDto()]);
+        var csv = formatter.Format([MakeBook()]);
         Assert.Contains("Id,", csv);
         Assert.Contains("Title", csv);
         Assert.Contains("Test Book", csv);

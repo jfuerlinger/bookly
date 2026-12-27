@@ -1,177 +1,189 @@
 @page "/book/{Id:int}"
-@inject IHttpClientFactory HttpClientFactory
-@using System.Net.Http.Json
+@inject LibraryClient Library
+@inject NavigationManager Navigation
 
-<PageTitle>@(_book?.Title ?? "Book Details") - Bookly</PageTitle>
+<PageTitle>@(_book?.Title ?? "Buch") – Bookly</PageTitle>
 
-<div class="detail-page">
-    @if (_isLoading)
+@if (_book is null)
+{
+    @if (_error is null)
     {
-        <div class="detail-loading">
-            <div class="loading-spinner"></div>
-            <p class="state-description">Loading book details...</p>
-        </div>
+        <Loading Text="Buch wird geladen …" />
     }
-    else if (_errorMessage is not null)
+    else
     {
-        <div class="detail-error">
-            <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
-            <p>@_errorMessage</p>
-        </div>
+        <Alert Text="@_error" />
+        <a href="" class="button button-ghost"><Icon Name="arrow-left" /> Zur Bibliothek</a>
     }
-    else if (_book is not null)
-    {
-        <!-- Hero Section -->
-        <section class="detail-hero">
-            <div class="detail-hero-bg">
-                <div class="detail-hero-gradient"></div>
-            </div>
-            <div class="detail-hero-content">
-                <div class="detail-cover">
-                    @{
-                        var coverUrl = _book.CoverLargeUrl ?? _book.CoverMediumUrl ?? _book.CoverSmallUrl;
-                    }
-                    @if (coverUrl is not null)
-                    {
-                        <img src="@coverUrl" alt="Cover of @_book.Title" class="detail-cover-image" />
-                    }
-                    else
-                    {
-                        <div class="detail-cover-placeholder">
-                            <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
-                        </div>
-                    }
-                </div>
-                <div class="detail-hero-info">
-                    <h1 class="detail-title">@_book.Title</h1>
-                    @if (_book.Subtitle is not null)
-                    {
-                        <p class="detail-subtitle">@_book.Subtitle</p>
-                    }
-                    @if (_book.Authors.Count > 0)
-                    {
-                        <p class="detail-author">by @string.Join(", ", _book.Authors)</p>
-                    }
-                </div>
-            </div>
-        </section>
+}
+else
+{
+    <article class="detail">
+        <div class="detail-cover"><Cover Book="_book" Large /></div>
 
-        <div class="detail-grid">
-            <!-- Left Column -->
-            <div class="detail-main">
-                <!-- Description -->
-                @if (_book.Description is not null)
+        <div class="detail-main">
+            <h1>@_book.Title</h1>
+            @if (_book.Subtitle is not null)
+            {
+                <p class="detail-subtitle">@_book.Subtitle</p>
+            }
+            @if (_book.Authors.Count > 0)
+            {
+                <p class="detail-authors">von @string.Join(", ", _book.Authors)</p>
+            }
+
+            <div class="chips" role="group" aria-label="Lesestatus">
+                @foreach (var status in Enum.GetValues<ReadingStatus>())
                 {
-                    <section class="synopsis-section">
-                        <h3 class="synopsis-title">About this book</h3>
-                        <p class="synopsis-text">@_book.Description</p>
-                    </section>
+                    <button type="button" class="chip" aria-pressed="@(_book.Status == status ? "true" : "false")" disabled="@_busy"
+                            @onclick="() => SaveAsync(b => b with { Status = status })">@status.Text()</button>
                 }
             </div>
+            @if (ReadingPeriod is { } period)
+            {
+                <p class="muted">@period</p>
+            }
 
-            <!-- Right Column: Metadata -->
-            <aside class="detail-sidebar">
-                <div class="card-metadata">
-                    <h4 class="metadata-heading">Book Details</h4>
-                    <dl class="metadata-list">
-                        @if (_book.Isbn13 is not null)
-                        {
-                            <div class="metadata-row">
-                                <dt>ISBN-13</dt>
-                                <dd class="metadata-mono">@_book.Isbn13</dd>
-                            </div>
-                        }
-                        else if (_book.Isbn10 is not null)
-                        {
-                            <div class="metadata-row">
-                                <dt>ISBN-10</dt>
-                                <dd class="metadata-mono">@_book.Isbn10</dd>
-                            </div>
-                        }
-                        @if (_book.PageCount is not null)
-                        {
-                            <div class="metadata-row">
-                                <dt>Pages</dt>
-                                <dd>@_book.PageCount</dd>
-                            </div>
-                        }
-                        @if (_book.Publisher is not null)
-                        {
-                            <div class="metadata-row">
-                                <dt>Publisher</dt>
-                                <dd>@_book.Publisher</dd>
-                            </div>
-                        }
-                        @if (_book.Language is not null)
-                        {
-                            <div class="metadata-row">
-                                <dt>Language</dt>
-                                <dd>@_book.Language</dd>
-                            </div>
-                        }
-                        <div class="metadata-row">
-                            <dt>Source</dt>
-                            <dd class="text-primary">@_book.MetadataSource</dd>
+            <StarRating Value="_book.Rating" ValueChanged="rating => SaveAsync(b => b with { Rating = rating })" Disabled="_busy" />
+
+            <Alert Text="@_error" />
+
+            <section class="card">
+                <h2>Verleih</h2>
+                @if (_book.LentTo is not null)
+                {
+                    <p>Verliehen an <strong>@_book.LentTo</strong>@(_book.LentOn is { } since ? $" seit {since:d. MMMM yyyy}" : "").</p>
+                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => SaveAsync(b => b with { LentTo = null, LentOn = null })">
+                        <Icon Name="undo-2" /> Ist wieder da
+                    </button>
+                }
+                else
+                {
+                    <form class="isbn-row" @onsubmit="LendAsync">
+                        <div class="field">
+                            <label for="lentTo">Verleihen an</label>
+                            <input id="lentTo" class="input" maxlength="200" autocomplete="off" @bind="_lendTo" />
                         </div>
-                        <div class="metadata-row">
-                            <dt>Added</dt>
-                            <dd>@_book.CreatedAtUtc.ToString("MMM d, yyyy")</dd>
-                        </div>
-                    </dl>
+                        <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="handshake" /> Verleihen</button>
+                    </form>
+                }
+            </section>
+
+            <section class="card">
+                <h2><label for="notes">Notizen</label></h2>
+                <textarea id="notes" class="input" rows="4" maxlength="4000" placeholder="Was soll in Erinnerung bleiben?" @bind="_notes"></textarea>
+                <div class="actions">
+                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="SaveNotesAsync">Notizen speichern</button>
+                    @if (_notesSaved)
+                    {
+                        <span role="status" class="muted">Gespeichert</span>
+                    }
                 </div>
-            </aside>
+            </section>
+
+            @if (_book.Description is not null)
+            {
+                <section>
+                    <h2>Über das Buch</h2>
+                    <p class="description">@_book.Description</p>
+                </section>
+            }
+
+            <section>
+                <h2>Details</h2>
+                <dl class="facts">
+                    @foreach (var (name, value) in Facts.Where(f => f.Value is not null))
+                    {
+                        <div><dt>@name</dt><dd>@value</dd></div>
+                    }
+                </dl>
+            </section>
+
+            <div class="actions">
+                <a href="book/@Id/edit" class="button button-ghost"><Icon Name="pencil" /> Bearbeiten</a>
+                @if (_confirmDelete)
+                {
+                    <span role="alert">Wirklich löschen?</span>
+                    <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAsync">Ja, löschen</button>
+                    <button type="button" class="button button-ghost" @onclick="() => _confirmDelete = false">Nein</button>
+                }
+                else
+                {
+                    <button type="button" class="button button-ghost button-delete" @onclick="() => _confirmDelete = true"><Icon Name="trash-2" /> Löschen</button>
+                }
+            </div>
         </div>
-    }
-</div>
+    </article>
+}
 
 @code {
-    [Parameter]
-    public int Id { get; set; }
-
     private BookDto? _book;
-    private bool _isLoading = true;
-    private string? _errorMessage;
+    private string? _error;
+    private string? _lendTo;
+    private string? _notes;
+    private bool _notesSaved;
+    private bool _busy;
+    private bool _confirmDelete;
 
-    protected override async Task OnInitializedAsync()
+    [Parameter] public int Id { get; set; }
+
+    private string? ReadingPeriod => (_book!.StartedOn, _book.FinishedOn) switch
     {
-        try
-        {
-            var client = HttpClientFactory.CreateClient("BooklyApi");
-            var books = await client.GetFromJsonAsync<List<BookDto>>("/api/library/books") ?? [];
-            _book = books.FirstOrDefault(b => b.Id == Id);
-            if (_book is null)
-            {
-                _errorMessage = "Book not found.";
-            }
-        }
-        catch (Exception)
-        {
-            _errorMessage = "Could not load book details. Please try again later.";
-        }
-        finally
-        {
-            _isLoading = false;
-        }
+        ({ } start, { } end) => $"Gelesen von {start:d. MMMM yyyy} bis {end:d. MMMM yyyy}",
+        (null, { } end) => $"Fertig gelesen am {end:d. MMMM yyyy}",
+        ({ } start, null) => $"Begonnen am {start:d. MMMM yyyy}",
+        _ => null,
+    };
+
+    private (string Name, string? Value)[] Facts =>
+    [
+        ("ISBN", _book!.NormalizedIsbn),
+        ("Seiten", _book.PageCount?.ToString("N0")),
+        ("Verlag", _book.Publisher),
+        // Catalogs often know only the year and then deliver 1 January
+        ("Erschienen", _book.PublishedOn is { } date ? (date is { Day: 1, Month: 1 } ? $"{date.Year}" : $"{date:d. MMMM yyyy}") : null),
+        ("Sprache", _book.Language),
+        ("Aufgenommen", $"{_book.CreatedAtUtc.ToLocalTime():d. MMMM yyyy}"),
+        ("Quelle", _book.MetadataSource switch { "manual" => "Von Hand", "DNB" => "Deutsche Nationalbibliothek", "OpenLibrary" => "Open Library", "GoogleBooks" => "Google Books", var s => s }),
+    ];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var result = await Library.GetAsync(Id);
+        _error = result.Error;
+        _book = result.Value;
+        _notes = _book?.Notes;
     }
 
-    private sealed record BookDto
+    private async Task<bool> SaveAsync(Func<BookInput, BookInput> change)
     {
-        public int Id { get; init; }
-        public string? Isbn10 { get; init; }
-        public string? Isbn13 { get; init; }
-        public required string NormalizedIsbn { get; init; }
-        public required string Title { get; init; }
-        public string? Subtitle { get; init; }
-        public List<string> Authors { get; init; } = [];
-        public string? Publisher { get; init; }
-        public string? Language { get; init; }
-        public int? PageCount { get; init; }
-        public string? Description { get; init; }
-        public string? CoverSmallUrl { get; init; }
-        public string? CoverMediumUrl { get; init; }
-        public string? CoverLargeUrl { get; init; }
-        public required string MetadataSource { get; init; }
-        public DateTime CreatedAtUtc { get; init; }
-        public DateTime UpdatedAtUtc { get; init; }
+        _busy = true;
+        _notesSaved = false;
+        var result = await Library.UpdateAsync(Id, change(BookInput.From(_book!)));
+        _busy = false;
+        _error = result.Error;
+        if (result.Value is not null)
+            _book = result.Value;
+        return result.IsSuccess;
+    }
+
+    private async Task LendAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_lendTo) && await SaveAsync(b => b with { LentTo = _lendTo, LentOn = null }))
+            _lendTo = null;
+    }
+
+    private async Task SaveNotesAsync() => _notesSaved = await SaveAsync(b => b with { Notes = _notes });
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        var result = await Library.DeleteAsync(Id);
+        _busy = false;
+
+        if (result.IsSuccess || result.StatusCode == HttpStatusCode.NotFound)
+            Navigation.NavigateTo("", replace: true);
+        else
+            _error = result.Error;
     }
 }

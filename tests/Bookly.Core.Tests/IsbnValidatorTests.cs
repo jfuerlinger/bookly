@@ -70,7 +70,7 @@ public class IsbnValidatorTests
     {
         var result = IsbnValidator.Validate(null);
         Assert.False(result.IsValid);
-        Assert.Equal("ISBN is required.", result.Error);
+        Assert.Equal("Bitte eine ISBN eingeben.", result.Error);
 
         result = IsbnValidator.Validate("  ");
         Assert.False(result.IsValid);
@@ -101,7 +101,7 @@ public class IsbnValidatorTests
     {
         var result = IsbnValidator.Validate("123456");
         Assert.False(result.IsValid);
-        Assert.Contains("not a valid ISBN", result.Error);
+        Assert.Contains("keine gültige ISBN", result.Error);
     }
 
     [Fact]

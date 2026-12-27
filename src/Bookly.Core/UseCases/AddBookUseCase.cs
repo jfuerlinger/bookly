@@ -1,33 +1,24 @@
+using Bookly.Contracts;
 using Bookly.Core.Data;
 using Bookly.Core.Entities;
 using Bookly.Core.Isbn;
 using Bookly.Core.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Core.UseCases;
 
-public sealed class AddBookUseCase : IAddBookUseCase
+public sealed class AddBookUseCase(
+    IBookRepository bookRepository,
+    IAuthorRepository authorRepository,
+    IIsbnMetadataService metadataService,
+    BooklyDbContext dbContext,
+    TimeProvider timeProvider) : IAddBookUseCase
 {
-    private readonly IBookRepository _bookRepository;
-    private readonly IAuthorRepository _authorRepository;
-    private readonly IIsbnMetadataService _metadataService;
-    private readonly BooklyDbContext _dbContext;
-
-    public AddBookUseCase(
-        IBookRepository bookRepository,
-        IAuthorRepository authorRepository,
-        IIsbnMetadataService metadataService,
-        BooklyDbContext dbContext)
-    {
-        _bookRepository = bookRepository;
-        _authorRepository = authorRepository;
-        _metadataService = metadataService;
-        _dbContext = dbContext;
-    }
-
     public async Task<AddBookResult> ExecuteAsync(
         string isbn,
         string? titleOverride = null,
         IEnumerable<string>? authorOverrides = null,
+        ReadingStatus status = ReadingStatus.Unread,
         CancellationToken cancellationToken = default)
     {
         var validation = IsbnValidator.Validate(isbn);
@@ -35,74 +26,86 @@ public sealed class AddBookUseCase : IAddBookUseCase
             return new AddBookResult { Outcome = AddBookOutcome.ValidationFailed, Error = validation.Error };
 
         var normalizedIsbn = validation.NormalizedIsbn!;
+        titleOverride = BookMapper.Clean(titleOverride, BookLimits.Title);
 
-        var existing = await _bookRepository.GetBookByIsbnAsync(normalizedIsbn, cancellationToken);
+        var existing = await bookRepository.GetBookByIsbnAsync(normalizedIsbn, cancellationToken);
         if (existing is not null)
         {
             if (titleOverride is not null)
             {
                 existing.Title = titleOverride;
-                existing.UpdatedAtUtc = DateTime.UtcNow;
-                await _bookRepository.UpdateBookAsync(existing, cancellationToken);
-                await _dbContext.SaveChangesAsync(cancellationToken);
+                await bookRepository.UpdateBookAsync(existing, cancellationToken);
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
-            return new AddBookResult { Outcome = AddBookOutcome.AlreadyExists, Book = existing };
+            return AlreadyExists(existing);
         }
 
-        var metadata = await _metadataService.ResolveIsbnAsync(isbn, cancellationToken);
+        var metadata = await metadataService.ResolveIsbnAsync(normalizedIsbn, cancellationToken);
+        var authorNames = authorOverrides?.ToList();
 
-        var hasOverrides = titleOverride is not null || authorOverrides?.Any() == true;
-        if (metadata is null && !hasOverrides)
-            return new AddBookResult { Outcome = AddBookOutcome.MetadataNotFound, Error = $"No metadata found for ISBN '{isbn}' from any provider." };
-
-        var title = titleOverride ?? metadata?.Title ?? normalizedIsbn;
-        var source = metadata?.Source ?? "manual";
-
-        var authorNames = authorOverrides?.ToList() ?? metadata?.Authors ?? [];
-        var bookAuthors = new List<BookAuthor>();
-        foreach (var authorName in authorNames)
+        if (metadata is null && titleOverride is null && authorNames is not { Count: > 0 })
         {
-            if (string.IsNullOrWhiteSpace(authorName))
-                continue;
-
-            var author = await _authorRepository.GetAuthorByNameAsync(authorName.Trim(), cancellationToken);
-            if (author is null)
+            return new AddBookResult
             {
-                author = new Author { Name = authorName.Trim() };
-                await _authorRepository.CreateAuthorAsync(author, cancellationToken);
-            }
-            bookAuthors.Add(new BookAuthor { Author = author });
+                Outcome = AddBookOutcome.MetadataNotFound,
+                Error = $"Zu ISBN {normalizedIsbn} wurden keine Buchdaten gefunden.",
+            };
         }
 
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var book = new Book
         {
-            Isbn10 = metadata?.Isbn10 ?? validation.Isbn10,
-            Isbn13 = metadata?.Isbn13 ?? validation.Isbn13,
+            Isbn10 = validation.Isbn10 ?? ValidIsbn10(metadata?.Isbn10),
+            Isbn13 = normalizedIsbn,
             NormalizedIsbn = normalizedIsbn,
-            Title = title,
-            Subtitle = metadata?.Subtitle,
-            Publisher = metadata?.Publisher,
+            Title = titleOverride ?? BookMapper.Clean(metadata?.Title, BookLimits.Title) ?? normalizedIsbn,
+            Subtitle = BookMapper.Clean(metadata?.Subtitle, BookLimits.Subtitle),
+            Publisher = BookMapper.Clean(metadata?.Publisher, BookLimits.Publisher),
             PublishedOn = metadata?.PublishedOn,
-            Language = metadata?.Language,
-            PageCount = metadata?.PageCount,
-            Description = metadata?.Description,
-            CoverSmallUrl = metadata?.CoverSmallUrl,
-            CoverMediumUrl = metadata?.CoverMediumUrl,
-            CoverLargeUrl = metadata?.CoverLargeUrl,
-            MetadataSource = source,
+            Language = metadata?.Language?.Length <= BookLimits.Language ? metadata.Language : null,
+            PageCount = metadata?.PageCount is > 0 ? metadata.PageCount : null,
+            Description = BookMapper.Clean(metadata?.Description, BookLimits.Description),
+            CoverSmallUrl = ShortUrl(metadata?.CoverSmallUrl),
+            CoverMediumUrl = ShortUrl(metadata?.CoverMediumUrl),
+            CoverLargeUrl = ShortUrl(metadata?.CoverLargeUrl),
+            MetadataSource = metadata?.Source ?? "manual",
+            Status = status,
             CreatedAtUtc = now,
             UpdatedAtUtc = now,
-            BookAuthors = bookAuthors,
         };
+        ReadingDates.Fill(book, previousStatus: null, timeProvider.Today());
 
-        await _bookRepository.CreateBookAsync(book, cancellationToken);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        foreach (var author in await authorRepository.ResolveAuthorsAsync(
+                     authorNames ?? metadata?.Authors ?? [], cancellationToken))
+            book.BookAuthors.Add(new BookAuthor { Author = author });
 
-        return new AddBookResult
+        await bookRepository.CreateBookAsync(book, cancellationToken);
+
+        try
         {
-            Outcome = AddBookOutcome.Created,
-            Book = (await _bookRepository.GetBookByIsbnAsync(normalizedIsbn, cancellationToken))!
-        };
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Two scans of the same book at once: the unique index lets only one through.
+            dbContext.ChangeTracker.Clear();
+            var winner = await bookRepository.GetBookByIsbnAsync(normalizedIsbn, cancellationToken);
+            if (winner is null)
+                throw;
+            return AlreadyExists(winner);
+        }
+
+        return new AddBookResult { Outcome = AddBookOutcome.Created, Book = book };
     }
+
+    private static AddBookResult AlreadyExists(Book book) =>
+        new() { Outcome = AddBookOutcome.AlreadyExists, Book = book };
+
+    private static string? ValidIsbn10(string? value)
+    {
+        var isbn = value is null ? "" : IsbnValidator.Sanitize(value);
+        return IsbnValidator.IsValidIsbn10(isbn) ? isbn : null;
+    }
+
+    private static string? ShortUrl(string? url) => url?.Length <= BookLimits.CoverUrl ? url : null;
 }
