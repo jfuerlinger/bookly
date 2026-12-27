@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#4c6475' />
+<circle cx='280' cy='220' r='55' fill='#e8eef0' />
+<path d='M140 420 q0 -60 60 -62 q30 0 44 -40 l10 -28 l14 12 l24 16 l-8 16 l-24 0 q-6 50 -22 72 l8 60 h-14 l-14 -48 h-34 l-20 48 h-14 l4 -54 z' fill='#f7f7f2' />
+<path d='M196 356 q-6 -50 14 -66 q16 -8 20 8 l-4 60 z' fill='#1c2830' />
+<path d='M0 455 q50 -40 100 0 t100 0 t100 0 t100 0 V600 H0 z' fill='#2f4757' />
+<path d='M0 500 q50 -40 100 0 t100 0 t100 0 t100 0 V600 H0 z' fill='#233846' />
+<path d='M0 545 q50 -40 100 0 t100 0 t100 0 t100 0 V600 H0 z' fill='#182a36' />
+<text x='200' y='80' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='38' font-weight='bold' fill='#fff' text-anchor='middle' letter-spacing='0'>Der</text>
+<text x='200' y='130' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='46' font-weight='bold' fill='#fff' text-anchor='middle' letter-spacing='0'>Schimmelreiter</text>
+<text x='200' y='580' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='24' font-weight='normal' fill='#cfdde4' text-anchor='middle' letter-spacing='0'>Theodor Storm</text>
+</svg>

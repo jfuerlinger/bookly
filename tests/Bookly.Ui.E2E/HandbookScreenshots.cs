@@ -166,13 +166,21 @@ public class HandbookScreenshots : BooklyPageTest
             ReducedMotion = ReducedMotion.Reduce,
             Locale = "de-AT",
         });
-        // Covers from the catalogs are protected by copyright; behind an empty picture the title shows through
-        await context.RouteAsync("**/covers/**", route => route.FulfillAsync(new()
+        await context.RouteAsync("**/covers/**", ShowSampleCoverAsync);
+        return await context.NewPageAsync();
+    }
+
+    /// <summary>Covers of publishers are protected by copyright, so the sample books have covers of our own in SampleCovers.</summary>
+    private static async Task ShowSampleCoverAsync(IRoute route)
+    {
+        var id = new Uri(route.Request.Url).Segments[^1];
+        var book = await Api.GetFromJsonAsync<JsonElement>($"/api/library/books/{id}");
+        var name = book.GetProperty("title").GetString()!.ToLowerInvariant().Replace("- ", "-").Replace(' ', '-');
+        await route.FulfillAsync(new()
         {
             ContentType = "image/svg+xml",
-            Body = "<svg xmlns='http://www.w3.org/2000/svg'/>",
-        }));
-        return await context.NewPageAsync();
+            Body = await File.ReadAllTextAsync(SourcePath($"SampleCovers/{name}.svg")),
+        });
     }
 
     private async Task ShowAsync(IPage page, string path, string heading)
@@ -199,14 +207,26 @@ public class HandbookScreenshots : BooklyPageTest
         await SaveAsync(page.Locator("pre"), name);
     }
 
-    private static Task SaveAsync(IPage page, string name, bool fullPage = false) =>
-        page.ScreenshotAsync(new() { Path = PicturePath(name), FullPage = fullPage, Animations = ScreenshotAnimations.Disabled });
+    private static async Task SaveAsync(IPage page, string name, bool fullPage = false)
+    {
+        await WaitForCoversAsync(page);
+        await page.ScreenshotAsync(new() { Path = PicturePath(name), FullPage = fullPage, Animations = ScreenshotAnimations.Disabled });
+    }
 
-    private static Task SaveAsync(ILocator element, string name) =>
-        element.ScreenshotAsync(new() { Path = PicturePath(name), Animations = ScreenshotAnimations.Disabled });
+    private static async Task SaveAsync(ILocator element, string name)
+    {
+        await WaitForCoversAsync(element.Page);
+        await element.ScreenshotAsync(new() { Path = PicturePath(name), Animations = ScreenshotAnimations.Disabled });
+    }
 
-    private static string PicturePath(string name, [CallerFilePath] string source = "") =>
-        Path.Combine(Path.GetDirectoryName(source)!, "../../docs/benutzerhandbuch/bilder", $"{name}.png");
+    /// <summary>Covers further down are loaded only when scrolled into view and are not in the picture.</summary>
+    private static Task WaitForCoversAsync(IPage page) => page.WaitForFunctionAsync(
+        "() => [...document.images].every(i => i.loading === 'lazy' || (i.complete && i.naturalWidth > 0))");
+
+    private static string PicturePath(string name) => SourcePath($"../../docs/benutzerhandbuch/bilder/{name}.png");
+
+    private static string SourcePath(string path, [CallerFilePath] string source = "") =>
+        Path.Combine(Path.GetDirectoryName(source)!, path);
 
     private static async Task<List<JsonElement>> GetBooksAsync()
     {
@@ -262,6 +282,8 @@ public class HandbookScreenshots : BooklyPageTest
                 finishedOn = finished,
                 language = "de",
                 metadataSource = "manual",
+                // Only its presence matters: the picture itself comes from SampleCovers
+                coverLargeUrl = "https://books.google.com/handbook",
                 createdAtUtc = DateTime.UtcNow.Date.AddDays(-30).AddMinutes(number++),
             };
         }

@@ -1,0 +1,16 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#e3d44a' />
+<path d='M130 330 q-50 -30 -80 -20' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<path d='M130 390 q-50 -30 -80 20' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<path d='M130 450 q-50 -30 -80 50' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<path d='M270 330 q50 -30 80 -20' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<path d='M270 390 q50 -30 80 20' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<path d='M270 450 q50 -30 80 50' fill='none' stroke='#1c1c1c' stroke-width='9' stroke-linecap='round'/>
+<ellipse cx='200' cy='400' rx='85' ry='120' fill='#1c1c1c'/>
+<path d='M200 290 V518' fill='none' stroke='#e3d44a' stroke-width='4'/>
+<circle cx='200' cy='272' r='38' fill='#1c1c1c' />
+<path d='M185 240 q-20 -40 -50 -40 M215 240 q20 -40 50 -40' fill='none' stroke='#1c1c1c' stroke-width='6'/>
+<text x='200' y='75' font-family='Helvetica,Arial,Liberation Sans,sans-serif' font-size='34' font-weight='bold' fill='#1c1c1c' text-anchor='middle' letter-spacing='0'>Die</text>
+<text x='200' y='125' font-family='Helvetica,Arial,Liberation Sans,sans-serif' font-size='50' font-weight='bold' fill='#1c1c1c' text-anchor='middle' letter-spacing='0'>Verwandlung</text>
+<text x='200' y='165' font-family='Helvetica,Arial,Liberation Sans,sans-serif' font-size='25' font-weight='normal' fill='#1c1c1c' text-anchor='middle' letter-spacing='0'>Franz Kafka</text>
+</svg>

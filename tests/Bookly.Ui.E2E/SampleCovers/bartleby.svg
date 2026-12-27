@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#cfd8dc' />
+<rect x='60' y='200' width='80' height='55' fill='#90a4ae' />
+<rect x='160' y='200' width='80' height='55' fill='#90a4ae' />
+<rect x='260' y='200' width='80' height='55' fill='#90a4ae' />
+<rect x='60' y='275' width='80' height='55' fill='#90a4ae' />
+<rect x='160' y='275' width='80' height='55' fill='#90a4ae' />
+<rect x='260' y='275' width='80' height='55' fill='#90a4ae' />
+<rect x='60' y='350' width='80' height='55' fill='#90a4ae' />
+<rect x='160' y='350' width='80' height='55' fill='#90a4ae' />
+<rect x='260' y='350' width='80' height='55' fill='#90a4ae' />
+<rect x='0' y='470' width='400' height='130' fill='#4e342e' />
+<path d='M120 470 l20 -34 h130 l20 34 z' fill='#fafafa' />
+<path d='M300 460 q-30 -100 30 -170 q24 80 -16 172 z' fill='#263238' />
+<rect x='285' y='440' width='44' height='32' fill='#111' rx='6'/>
+<text x='200' y='95' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='60' font-weight='bold' fill='#263238' text-anchor='middle' letter-spacing='0'>Bartleby</text>
+<text x='200' y='145' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='25' font-weight='normal' fill='#263238' text-anchor='middle' letter-spacing='0'>Herman Melville</text>
+</svg>

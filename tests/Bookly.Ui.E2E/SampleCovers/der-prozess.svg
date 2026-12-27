@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#22252b' />
+<rect x='60.0' y='200' width='280' height='360' fill='#3a3f49' />
+<rect x='90.0' y='260' width='220' height='300' fill='#565d6b' />
+<rect x='120.0' y='320' width='160' height='240' fill='#7f8796' />
+<rect x='150.0' y='380' width='100' height='180' fill='#b8bec9' />
+<rect x='175.0' y='445' width='50' height='115' fill='#f5c542' />
+<path d='M192 560 v-34 h16 v34 z' fill='#22252b' />
+<circle cx='200' cy='518' r='8' fill='#22252b' />
+<text x='200' y='95' font-family='Helvetica,Arial,Liberation Sans,sans-serif' font-size='52' font-weight='bold' fill='#fff' text-anchor='middle' letter-spacing='0'>Der Prozess</text>
+<text x='200' y='140' font-family='Helvetica,Arial,Liberation Sans,sans-serif' font-size='25' font-weight='normal' fill='#f5c542' text-anchor='middle' letter-spacing='0'>Franz Kafka</text>
+</svg>

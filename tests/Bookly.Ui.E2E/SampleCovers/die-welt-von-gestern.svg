@@ -1,0 +1,8 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#e8a04c' />
+<circle cx='200' cy='330' r='130' fill='#f9e2b0' />
+<path d='M0 600 V430 h40 v-30 h30 v30 h30 v-60 l15 -50 l15 50 v60 h30 v-20 h40 V340 q25 -40 50 0 v70 h20 v-90 l12 -70 l12 70 v90 h36 v40 h70 V600 z' fill='#3d2a3a' />
+<text x='200' y='75' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='48' font-weight='bold' fill='#3d2a3a' text-anchor='middle' letter-spacing='0'>Die Welt</text>
+<text x='200' y='125' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='48' font-weight='bold' fill='#3d2a3a' text-anchor='middle' letter-spacing='0'>von Gestern</text>
+<text x='200' y='165' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='24' font-weight='normal' fill='#7a3b2e' text-anchor='middle' letter-spacing='0'>Stefan Zweig</text>
+</svg>
