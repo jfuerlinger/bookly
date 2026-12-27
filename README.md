@@ -5,7 +5,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 ## Funktionen
 
 - Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander, oder die ISBN eintippen
-- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books
+- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books, Lücken wie fehlende Cover ergänzt amazon.de
 - Bücher ohne ISBN von Hand anlegen
 - Lesestatus, Bewertung, Notizen und Merkliste
 - Verleih: wer hat welches Buch seit wann
@@ -63,8 +63,17 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
 | `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
+| `Amazon__Enabled` | api | `false` schaltet Amazon als Zusatzquelle ab, siehe unten |
 
 Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
+
+### Amazon als Zusatzquelle
+
+Fehlen nach den anderen Katalogen noch Cover, Beschreibung, Autor oder Seitenzahl, liest die API die Produktseite auf amazon.de. Amazons Nutzungsbedingungen erlauben automatische Abrufe nicht, und Amazon blockiert sie oft. Daher gilt:
+
+- Ein Abruf je ISBN, höchstens einer alle 3 Sekunden. Treffer bleiben 7 Tage im Speicher, Fehlschläge einen Tag.
+- Bei einer Sperre oder Captcha-Seite pausiert die Quelle 12 Stunden, sie wird nicht umgangen. Die anderen Kataloge arbeiten normal weiter.
+- `Amazon__Enabled=false` schaltet sie ganz ab. In der Entwicklungsumgebung und in der Kommandozeile ist sie aus.
 
 ### Bestehende Bücher übernehmen
 

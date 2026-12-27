@@ -113,4 +113,12 @@ public class IsbnValidatorTests
         Assert.NotNull(result.Isbn13);
         Assert.Equal(result.Isbn13, result.NormalizedIsbn);
     }
+
+    [Theory]
+    [InlineData("9783161484100", "316148410X")]
+    [InlineData("9780306406157", "0306406152")]
+    [InlineData("9791032305690", null)]
+    [InlineData("316148410X", null)]
+    public void ConvertIsbn13ToIsbn10_OnlyConvertsThe978Range(string isbn13, string? expected) =>
+        Assert.Equal(expected, IsbnValidator.ConvertIsbn13ToIsbn10(isbn13));
 }

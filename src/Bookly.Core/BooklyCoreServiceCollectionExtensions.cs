@@ -21,11 +21,22 @@ public static class BooklyCoreServiceCollectionExtensions
         });
         services.AddHttpClient<DnbProvider>(client => client.Timeout = ProviderTimeout);
         services.AddHttpClient<GoogleBooksProvider>(client => client.Timeout = ProviderTimeout);
+        services.AddSingleton<AmazonAccess>();
+        services.AddHttpClient<AmazonProvider>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+            client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("de-DE,de;q=0.9");
+        })
+            // Without the host's automatic retries: after a block Amazon must not be asked again.
+            .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
 
         // Order = priority
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<DnbProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<OpenLibraryProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
+        services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<AmazonProvider>());
         services.AddScoped<BookLookupOrchestrator>();
         services.AddScoped<IIsbnMetadataService, IsbnMetadataService>();
 
