@@ -22,6 +22,7 @@ Bookly ist deine Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bo
 | [Mehrere Benutzer](benutzer.md) | Eigene Bibliothek für jeden, Name, Standort, wer was sieht |
 | [Bücher teilen und entdecken](entdecken.md) | Bücher veröffentlichen, Bücher in der Nähe finden |
 | [Freunde und Nachrichten](freunde-und-nachrichten.md) | Freunde hinzufügen, chatten, jemanden sperren |
+| [Konto und Sicherheit](konto-und-sicherheit.md) | Jemanden melden, Konto löschen, Grenzen, Datenschutz |
 | [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
 | [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
@@ -39,7 +40,7 @@ Am PC liegt die Navigation oben, am Handy unten. Freunde, Statistik, Hilfe und P
 | **Freunde** | Benutzer suchen, Anfragen beantworten |
 | **Statistik** | Zahlen zur Bibliothek, Export und Import |
 | **Hilfe** | Dieses Handbuch |
-| **Profil** | Name, Standort, Sichtbarkeit und Sperrliste |
+| **Profil** | Name, Standort, Sichtbarkeit, Sperrliste und Konto löschen |
 
 Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 

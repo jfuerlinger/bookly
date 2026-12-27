@@ -204,6 +204,7 @@ public static partial class VerbCatalog
                 await api.PostAsync<ImportResult>("import", input["library"]!, ct),
         },
         .. CommunityVerbs,
+        .. ModerationVerbs,
     ];
 
     private static async Task<object> DeleteAsync(BooklyApi api, string collection, int id, CancellationToken ct)

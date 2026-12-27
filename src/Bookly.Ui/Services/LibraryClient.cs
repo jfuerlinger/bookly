@@ -138,9 +138,12 @@ public sealed partial class LibraryClient
             StatusCode = response.StatusCode,
             FieldErrors = fieldErrors,
             Error = fieldErrors.Values.SelectMany(e => e).FirstOrDefault()
-                ?? (response.StatusCode == HttpStatusCode.NotFound
-                    ? problem?.Detail ?? "Dieses Buch gibt es nicht (mehr)."
-                    : "Das hat leider nicht geklappt. Bitte noch einmal versuchen."),
+                ?? response.StatusCode switch
+                {
+                    HttpStatusCode.NotFound => problem?.Detail ?? "Dieses Buch gibt es nicht (mehr).",
+                    HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests when problem?.Detail is { } detail => detail,
+                    _ => "Das hat leider nicht geklappt. Bitte noch einmal versuchen.",
+                },
         };
     }
 

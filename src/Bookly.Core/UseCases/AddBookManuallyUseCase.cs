@@ -10,6 +10,7 @@ public sealed class AddBookManuallyUseCase(
     IBookRepository bookRepository,
     IAuthorRepository authorRepository,
     BooklyDbContext dbContext,
+    LibraryLimit limit,
     TimeProvider timeProvider) : IAddBookManuallyUseCase
 {
     public async Task<UseCaseResult<BookDto>> ExecuteAsync(
@@ -31,6 +32,9 @@ public sealed class AddBookManuallyUseCase(
         if (isbn is not null
             && await bookRepository.GetBookByIsbnAsync(isbn.NormalizedIsbn!, cancellationToken) is { } existing)
             return UseCaseResult.Conflict<BookDto>("isbn", $"„{existing.Title}“ mit dieser ISBN ist schon in der Bibliothek.");
+
+        if (!await limit.AllowsAsync(1, cancellationToken))
+            return UseCaseResult.Conflict<BookDto>("title", LibraryLimit.Message);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var book = new Book

@@ -1,5 +1,7 @@
+using Bookly.Api.Security;
 using Bookly.Contracts;
 using Bookly.Core.UseCases;
+using static Bookly.Api.Endpoints.UseCaseResults;
 
 namespace Bookly.Api.Endpoints;
 
@@ -47,6 +49,7 @@ public static class CommunityEndpoints
         group.MapGet("/places", async (string? search, IProfileUseCase profile, CancellationToken ct) =>
                 ToResult(await profile.FindPlacesAsync(search, ct)))
             .WithName("FindPlaces")
+            .RequireRateLimiting(UserLimiter.Lookup)
             .Produces<IReadOnlyList<PlaceDto>>()
             .WithSummary("Orte nach Namen suchen");
     }
@@ -158,18 +161,4 @@ public static class CommunityEndpoints
             .Produces<MarkedAsRead>()
             .WithSummary("Nachrichten eines Benutzers als gelesen markieren");
     }
-
-    private static IResult ToResult<T>(UseCaseResult<T> result) => result.Outcome switch
-    {
-        UseCaseOutcome.Success => Results.Ok(result.Value),
-        UseCaseOutcome.NotFound => Results.NotFound(),
-        UseCaseOutcome.Conflict => Results.ValidationProblem(
-            new Dictionary<string, string[]>(result.Errors), statusCode: StatusCodes.Status409Conflict),
-        _ => Results.ValidationProblem(new Dictionary<string, string[]>(result.Errors)),
-    };
-
-    private static IResult OkOrNotFound<T>(T? value) where T : class =>
-        value is null ? Results.NotFound() : Results.Ok(value);
-
-    private static IResult NoContentOrNotFound(bool done) => done ? Results.NoContent() : Results.NotFound();
 }

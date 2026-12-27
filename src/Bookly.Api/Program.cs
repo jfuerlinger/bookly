@@ -1,7 +1,6 @@
 using Bookly.Api;
 using Bookly.Api.Endpoints;
 using Bookly.Api.Security;
-using Bookly.Contracts;
 using Bookly.Core;
 using Bookly.Core.Data;
 using Bookly.Core.UseCases;
@@ -17,6 +16,9 @@ builder.Services.AddBooklyCore();
 builder.Services.AddHostedService<CoverWorker>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddUserLimiter();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<DeletedAccounts>();
 
 var app = builder.Build();
 
@@ -24,6 +26,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<ApiKeyMiddleware>();
 app.UseMiddleware<UserMiddleware>();
+app.UseRateLimiter();
 
 // Bookly runs as a single instance, so migrating at startup is safe; EF also takes a database lock.
 if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
@@ -31,10 +34,8 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<BooklyDbContext>().Database.MigrateAsync();
 
-    var firstOwner = app.Configuration["Users:FirstOwner"];
-    if (string.IsNullOrWhiteSpace(firstOwner) && app.Environment.IsDevelopment())
-        firstOwner = UserHeader.DevelopmentUser;
-    await scope.ServiceProvider.GetRequiredService<IAssignFirstOwnerUseCase>().ExecuteAsync(firstOwner);
+    await scope.ServiceProvider.GetRequiredService<IAssignFirstOwnerUseCase>()
+        .ExecuteAsync(OperatorAccount.GetEmail(app.Configuration, app.Environment));
 }
 
 app.MapDefaultEndpoints();
@@ -47,5 +48,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapLibraryEndpoints();
 app.MapCommunityEndpoints();
+app.MapModerationEndpoints();
 
 app.Run();

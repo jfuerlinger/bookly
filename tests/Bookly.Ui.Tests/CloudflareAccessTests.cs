@@ -130,6 +130,33 @@ public sealed class CloudflareAccessTests : IDisposable
     }
 
     [Fact]
+    public async Task LegalPages_ArePublic()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Legal:Name", "Maria <Muster>");
+            builder.UseSetting("Legal:Place", "Linz");
+            builder.UseSetting("Legal:Email", "kontakt@example.com");
+        });
+        var client = factory.CreateClient();
+
+        foreach (var path in new[] { "/impressum", "/datenschutz" })
+        {
+            var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+            var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+            Assert.Equal((HttpStatusCode.OK, "text/html"), (response.StatusCode, response.Content.Headers.ContentType?.MediaType));
+            Assert.Contains("Maria &lt;Muster&gt;", html);
+            Assert.Contains("mailto:kontakt@example.com", html);
+            Assert.DoesNotMatch(@"\{\w+\}", html);
+        }
+    }
+
+    [Fact]
+    public async Task LegalPages_WithoutDetails_AreMissing() =>
+        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/impressum", null)).StatusCode);
+
+    [Fact]
     public void Production_WithoutConfiguration_DoesNotStart()
     {
         using var factory = new UiFactory(null, null);

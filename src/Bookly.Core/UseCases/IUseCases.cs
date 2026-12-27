@@ -103,11 +103,20 @@ public interface IFillMissingCoversUseCase
     Task<int> ExecuteAsync(CancellationToken cancellationToken = default);
 }
 
+public readonly record struct SignedInUser(int Id, bool IsSuspended);
+
 /// <summary>Findet das Konto zur geprüften E-Mail-Adresse und legt es beim ersten Mal an.</summary>
 public interface ISignInUseCase
 {
-    /// <returns>Nummer des Benutzers, null bei einer ungültigen Adresse.</returns>
-    Task<int?> ExecuteAsync(string? email, CancellationToken cancellationToken = default);
+    /// <returns>Null bei einer ungültigen Adresse.</returns>
+    Task<SignedInUser?> ExecuteAsync(string? email, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Löscht das eigene Konto mit allem, was dazugehört.</summary>
+public interface IDeleteAccountUseCase
+{
+    /// <returns>E-Mail-Adresse des gelöschten Kontos.</returns>
+    Task<string> ExecuteAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Gibt der Bibliothek aus der Zeit vor den Benutzern ihren Besitzer.</summary>

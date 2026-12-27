@@ -12,13 +12,13 @@ namespace Bookly.Core.Services;
 /// </summary>
 public sealed class Community(BooklyDbContext dbContext, CurrentUser user)
 {
-    /// <summary>Everyone with a name, except oneself and those with a block in either direction.</summary>
+    /// <summary>Everyone with a name, except oneself, suspended accounts and those with a block in either direction.</summary>
     public IQueryable<User> People
     {
         get
         {
             var me = user.Id;
-            return dbContext.Users.Where(u => u.Id != me && u.Name != null
+            return dbContext.Users.Where(u => u.Id != me && u.Name != null && u.SuspendedAtUtc == null
                 && !dbContext.Blocks.Any(b =>
                     (b.BlockerId == me && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == me)));
         }

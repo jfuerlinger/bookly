@@ -63,6 +63,10 @@ Auch andere Benutzer erreichst du im Terminal:
 | Nachricht schicken | `bookly chat send 5 "Hallo Anna!"` |
 | Nachrichten lesen | `bookly chat read 5` |
 | Sperren und wieder aufheben | `bookly block add 5` und `bookly block remove 5` |
+| Dem Betreiber melden | `bookly person report 5 --reason Spam --text "Schickt nur Werbung"` |
+| Eigenes Konto löschen | `bookly account delete` |
+
+Gründe für eine Meldung sind `Harassment` (Belästigung), `Spam` (Werbung oder Betrug), `Content` (unzulässige Inhalte) und `Other` (etwas anderes). Wer Bookly betreibt, bearbeitet Meldungen mit `bookly report list`, `bookly report close 3`, `bookly suspension list`, `bookly suspension add 5` und `bookly suspension remove 5`.
 
 Die Nummer eines Buchs steht in `bookly book list` ganz links. `update` ändert nur, was du angibst. Mit einem leeren Wert wie bei `--lent-to=` löschst du eine Angabe.
 

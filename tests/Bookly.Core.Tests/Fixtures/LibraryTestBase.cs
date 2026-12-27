@@ -21,7 +21,7 @@ public abstract class LibraryTestBase : IAsyncLifetime
     protected BookRepository Books => new(Db, User);
     protected AuthorRepository Authors => new(Db, User);
 
-    protected AddBookManuallyUseCase AddManually => new(Books, Authors, Db, Time);
+    protected AddBookManuallyUseCase AddManually => new(Books, Authors, Db, new LibraryLimit(Db, User), Time);
 
     protected async Task<BookDto> AddAsync(AddBookManuallyRequest request)
     {

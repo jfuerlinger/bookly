@@ -20,5 +20,8 @@ public class User
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
 
+    /// <summary>Set by the operator. The account can no longer do anything and is invisible to others.</summary>
+    public DateTime? SuspendedAtUtc { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 }

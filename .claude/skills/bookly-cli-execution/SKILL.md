@@ -35,6 +35,8 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --stat
 | `profile get`, `profile update --name`, `profile set-location`, `profile clear-location`, `place find <ort>` | Eigenes Profil und Standort |
 | `shared nearby`, `shared get <id>`, `person find <name>`, `person get <id>`, `person books <id>` | Andere Benutzer und ihre veroeffentlichten Buecher |
 | `friend list`, `friend add <id>`, `friend remove <id>`, `block list`, `block add <id>`, `block remove <id>` | Freunde und Sperrliste |
+| `person report <id> --reason <grund>`, `account delete` | Dem Betreiber melden, eigenes Konto endgueltig loeschen (nur auf ausdruecklichen Wunsch) |
+| `report list`, `report close <id>`, `suspension list`, `suspension add <id>`, `suspension remove <id>` | Meldungen und Kontosperren, nur fuer den Betreiber |
 | `chat list`, `chat read <id>`, `chat send <id> <text>`, `chat mark-read <id>` | Nachrichten; vor dem Senden nachfragen |
 | `library stats`, `library export`, `library import <datei>` | Kennzahlen, Sicherung (`-` liest von der Standardeingabe) |
 | `login <adresse>`, `logout`, `mcp` | Anmeldung per Browser, MCP-Server ueber stdio |

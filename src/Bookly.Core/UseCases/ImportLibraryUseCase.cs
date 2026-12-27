@@ -11,9 +11,10 @@ public sealed class ImportLibraryUseCase(
     IBookRepository bookRepository,
     IAuthorRepository authorRepository,
     BooklyDbContext dbContext,
+    LibraryLimit limit,
     TimeProvider timeProvider) : IImportLibraryUseCase
 {
-    private const int MaxBooks = 10_000;
+    private const int MaxBooks = UserLimits.Books;
 
     public async Task<UseCaseResult<ImportResult>> ExecuteAsync(
         LibraryExport export, CancellationToken cancellationToken = default)
@@ -22,6 +23,9 @@ public sealed class ImportLibraryUseCase(
             return Invalid($"Unbekannte Dateiversion {export.Version}.");
         if (export.Books is null || export.Books.Count > MaxBooks)
             return Invalid($"Die Datei darf höchstens {MaxBooks} Bücher enthalten.");
+
+        if (!await limit.AllowsAsync(0, cancellationToken))
+            return Invalid(LibraryLimit.Message);
 
         // The retrying execution strategy only allows transactions it can repeat as a whole.
         var strategy = dbContext.Database.CreateExecutionStrategy();
@@ -53,6 +57,13 @@ public sealed class ImportLibraryUseCase(
             {
                 skipped++;
                 continue;
+            }
+
+            // Only here is it known how many books really come on top
+            if (imported % 500 == 0 && !await limit.AllowsAsync(1, cancellationToken))
+            {
+                invalid += books.Count - imported - skipped - invalid;
+                break;
             }
 
             var now = timeProvider.GetUtcNow().UtcDateTime;

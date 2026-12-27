@@ -8,5 +8,8 @@ public sealed class CurrentUser
     /// <summary>Fails without a user, so that a forgotten check never opens foreign libraries.</summary>
     public int Id => _id ?? throw new InvalidOperationException("No user is signed in.");
 
-    public void SignIn(int id) => _id = id;
+    /// <summary>Runs this Bookly and handles reports.</summary>
+    public bool IsOperator { get; private set; }
+
+    public void SignIn(int id, bool isOperator = false) => (_id, IsOperator) = (id, isOperator);
 }

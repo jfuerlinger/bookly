@@ -52,6 +52,21 @@ public interface IBlocksUseCase
     Task<bool> RemoveAsync(int personId, CancellationToken cancellationToken = default);
 }
 
+public interface IReportPersonUseCase
+{
+    Task<UseCaseResult<ReportReceipt>> ExecuteAsync(int personId, ReportInput input, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Meldungen bearbeiten. Für alle außer dem Betreiber gibt es hier nichts zu finden.</summary>
+public interface IModerationUseCase
+{
+    Task<IReadOnlyList<ReportDto>?> ListReportsAsync(CancellationToken cancellationToken = default);
+    Task<bool> CloseReportAsync(int reportId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<SuspendedPersonDto>?> ListSuspendedAsync(CancellationToken cancellationToken = default);
+    Task<SuspendedPersonDto?> SuspendAsync(int personId, CancellationToken cancellationToken = default);
+    Task<bool> ReinstateAsync(int personId, CancellationToken cancellationToken = default);
+}
+
 public interface IChatUseCase
 {
     Task<IReadOnlyList<ConversationDto>> ListAsync(CancellationToken cancellationToken = default);

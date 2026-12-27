@@ -25,6 +25,19 @@ public class BlockConfiguration : IEntityTypeConfiguration<Block>
     }
 }
 
+public class ReportConfiguration : IEntityTypeConfiguration<Report>
+{
+    public void Configure(EntityTypeBuilder<Report> builder)
+    {
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Reason).HasConversion<string>().HasMaxLength(20);
+        builder.Property(r => r.Text).HasMaxLength(UserLimits.ReportText);
+        builder.HasOne(r => r.Person).WithMany().HasForeignKey(r => r.PersonId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(r => r.ClosedAtUtc);
+    }
+}
+
 public class MessageConfiguration : IEntityTypeConfiguration<Message>
 {
     public void Configure(EntityTypeBuilder<Message> builder)

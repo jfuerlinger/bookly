@@ -16,7 +16,7 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227211239_AddCommunity";
+    public override string LastMigrationId => "20261227214757_AddModeration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -289,6 +289,49 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Messages");
             });
 
+        modelBuilder.Entity("Bookly.Core.Entities.Report", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("ClosedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Messages")
+                    .HasColumnType("text");
+
+                b.Property<int>("PersonId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int?>("ReporterId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Text")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClosedAtUtc");
+
+                b.HasIndex("PersonId");
+
+                b.HasIndex("ReporterId");
+
+                b.ToTable("Reports");
+            });
+
         modelBuilder.Entity("Bookly.Core.Entities.User", b =>
             {
                 var id = b.Property<int>("Id")
@@ -321,6 +364,9 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Place")
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
+
+                b.Property<DateTime?>("SuspendedAtUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
@@ -430,6 +476,24 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("SenderId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Report", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", "Person")
+                    .WithMany()
+                    .HasForeignKey("PersonId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Bookly.Core.Entities.User", "Reporter")
+                    .WithMany()
+                    .HasForeignKey("ReporterId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Person");
+
+                b.Navigation("Reporter");
             });
 
         modelBuilder.Entity("Bookly.Core.Entities.Author", b =>

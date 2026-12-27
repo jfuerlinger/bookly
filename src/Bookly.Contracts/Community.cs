@@ -12,6 +12,10 @@ public sealed record ProfileDto
     public int UnreadMessages { get; init; }
     /// <summary>Freundschaftsanfragen, die auf eine Antwort warten.</summary>
     public int FriendRequests { get; init; }
+    /// <summary>Betreut dieses Bookly und bearbeitet Meldungen.</summary>
+    public bool IsOperator { get; init; }
+    /// <summary>Noch nicht erledigte Meldungen, nur für den Betreiber.</summary>
+    public int OpenReports { get; init; }
 }
 
 /// <summary>Auf rund einen Kilometer gerundet.</summary>

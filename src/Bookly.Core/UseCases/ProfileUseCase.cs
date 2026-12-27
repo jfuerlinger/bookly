@@ -16,6 +16,7 @@ public sealed class ProfileUseCase(
     {
         var me = user.Id;
         var people = community.People;
+        var isOperator = user.IsOperator;
         return await dbContext.Users.AsNoTracking()
             .Where(u => u.Id == me)
             .Select(u => new ProfileDto
@@ -30,6 +31,8 @@ public sealed class ProfileUseCase(
                 FriendRequests = dbContext.Friendships.Count(f =>
                     (f.LowerId == me || f.HigherId == me) && f.RequestedById != me && f.AcceptedAtUtc == null
                     && people.Any(p => p.Id == f.RequestedById)),
+                IsOperator = isOperator,
+                OpenReports = isOperator ? dbContext.Reports.Count(r => r.ClosedAtUtc == null) : 0,
             })
             .SingleAsync(cancellationToken);
     }

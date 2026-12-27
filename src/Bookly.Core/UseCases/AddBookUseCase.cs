@@ -12,6 +12,7 @@ public sealed class AddBookUseCase(
     IAuthorRepository authorRepository,
     IIsbnMetadataService metadataService,
     BooklyDbContext dbContext,
+    LibraryLimit limit,
     TimeProvider timeProvider) : IAddBookUseCase
 {
     public async Task<AddBookResult> ExecuteAsync(
@@ -39,6 +40,9 @@ public sealed class AddBookUseCase(
             }
             return AlreadyExists(existing);
         }
+
+        if (!await limit.AllowsAsync(1, cancellationToken))
+            return new AddBookResult { Outcome = AddBookOutcome.ValidationFailed, Error = LibraryLimit.Message };
 
         var metadata = await metadataService.ResolveIsbnAsync(normalizedIsbn, cancellationToken);
         var authorNames = authorOverrides?.ToList();

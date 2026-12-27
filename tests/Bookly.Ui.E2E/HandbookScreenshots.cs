@@ -136,6 +136,25 @@ public class HandbookScreenshots : BooklyPageTest
         await Expect(phone.Locator(".app-nav .counter")).ToHaveCountAsync(0);
         await SaveAsync(phone, "chat");
 
+        var karl = await IdAsync(people["Karl"]);
+        await SendAsync(people["Karl"], HttpMethod.Post, $"chats/{me}", new { text = "Verkaufe Briefmarken, nur heute zum halben Preis!" });
+        await SendAsync(people["Karl"], HttpMethod.Post, $"chats/{me}", new { text = "Letzte Chance, schreib mir sofort!" });
+        page = await OpenAsync(DesktopWithHeight(1000));
+        await ShowAsync(page, $"/person/{karl}", "Karl");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Melden" }).ClickAsync();
+        await page.GetByLabel("Grund").SelectOptionAsync("Spam");
+        await page.GetByLabel("Was ist passiert?").FillAsync("Karl schickt mir nur Werbung.");
+        await SaveAsync(page.Locator("form.card"), "melden");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Meldung abschicken" }).ClickAsync();
+        await Expect(page.GetByText("Danke, die Meldung")).ToBeVisibleAsync();
+        page = await OpenAsync(DesktopWithHeight(760));
+        await ShowAsync(page, "/meldungen", "Meldungen");
+        await Expect(page.GetByText("Letzte Chance")).ToBeVisibleAsync();
+        await SaveAsync(page, "meldungen");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Erledigt" }).ClickAsync();
+        await Expect(page.GetByText("Keine offenen Meldungen.")).ToBeVisibleAsync();
+        await SendAsync(Api, HttpMethod.Put, $"chats/{karl}/read");
+
         await SendAsync(Api, HttpMethod.Put, $"friends/{anna}");
         await SendAsync(people["Anna"], HttpMethod.Put, $"friends/{me}");
         await SendAsync(people["Karl"], HttpMethod.Put, $"friends/{me}");

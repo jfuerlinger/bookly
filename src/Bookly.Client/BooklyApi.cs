@@ -89,11 +89,13 @@ public sealed class BooklyApi(HttpClient http)
 
     private static async Task<BooklyApiException> ToExceptionAsync(HttpResponseMessage response, CancellationToken ct)
     {
-        // A login page in front of the server answers with a redirect.
-        if ((int)response.StatusCode is 401 or 403 or (>= 300 and < 400))
+        var problem = await ReadProblemAsync(response, ct);
+        // A login page in front of the server answers with a redirect. Bookly itself explains a refusal,
+        // for example of a suspended account, and signing in again would not help then.
+        if ((int)response.StatusCode is 401 or (>= 300 and < 400)
+            || (response.StatusCode == HttpStatusCode.Forbidden && problem?.Detail is null))
             return new BooklyApiException(BooklyApiError.NotSignedIn, "Nicht angemeldet.");
 
-        var problem = await ReadProblemAsync(response, ct);
         if ((int)response.StatusCode >= 500)
         {
             return new BooklyApiException(

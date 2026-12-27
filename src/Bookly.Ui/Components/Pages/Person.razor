@@ -53,6 +53,10 @@ else
         {
             <button type="button" class="button button-ghost button-delete" @onclick="() => _confirmBlock = true"><Icon Name="ban" /> Sperren</button>
         }
+        @if (!_showReport && !_reported)
+        {
+            <button type="button" class="button button-ghost" @onclick="() => _showReport = true"><Icon Name="circle-alert" /> Melden</button>
+        }
     </div>
     @if (_confirmBlock)
     {
@@ -65,7 +69,32 @@ else
             </div>
         </section>
     }
+    @if (_showReport)
+    {
+        <form class="card form" @onsubmit="ReportAsync">
+            <h2>@_person.Name melden</h2>
+            <p class="muted">Die Meldung geht an den Betreiber von Bookly. Mit dabei sind die letzten zehn Nachrichten, die @_person.Name dir geschickt hat. @_person.Name erfährt nichts davon.</p>
+            <div class="field">
+                <label for="reason">Grund</label>
+                <select id="reason" class="input" @bind="_reason">
+                    @foreach (var reason in Enum.GetValues<ReportReason>())
+                    {
+                        <option value="@reason">@reason.Text()</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="report-text">Was ist passiert? <span class="hint">(freiwillig)</span></label>
+                <textarea id="report-text" class="input" rows="4" maxlength="1000" @bind="_reportText"></textarea>
+            </div>
+            <div class="actions">
+                <button type="submit" class="button button-danger" disabled="@_busy">Meldung abschicken</button>
+                <button type="button" class="button button-ghost" @onclick="() => _showReport = false">Abbrechen</button>
+            </div>
+        </form>
+    }
     <Alert Text="@_error" />
+    <Alert Text="@(_reported ? "Danke, die Meldung ist beim Betreiber. Mit „Sperren“ hörst du nichts mehr von dieser Person." : null)" Success />
 
     <h2>Veröffentlichte Bücher</h2>
     @if (_books.Count == 0)
@@ -85,12 +114,16 @@ else
     private string? _error;
     private bool _busy;
     private bool _confirmBlock;
+    private bool _showReport;
+    private bool _reported;
+    private ReportReason _reason;
+    private string? _reportText;
 
     [Parameter] public int Id { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
-        (_books, _confirmBlock) = ([], false);
+        (_books, _confirmBlock, _showReport, _reported, _reportText) = ([], false, false, false, null);
         var result = await Library.GetPersonAsync(Id);
         (_person, _error) = (result.Value, result.Error);
         if (_person is not null)
@@ -128,6 +161,14 @@ else
         var result = await Library.AddBlockAsync(Id);
         if (result.IsSuccess)
             Navigation.NavigateTo("profil#sperrliste", replace: true);
+        return result.Error;
+    });
+
+    private Task ReportAsync() => DoAsync(async () =>
+    {
+        var result = await Library.ReportPersonAsync(Id, new ReportInput { Reason = _reason, Text = _reportText });
+        if (result.IsSuccess)
+            (_showReport, _reported) = (false, true);
         return result.Error;
     });
 
