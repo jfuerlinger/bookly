@@ -35,6 +35,18 @@ public class LibraryFlowTests : BooklyPageTest
     }
 
     [Test]
+    public async Task Help_OpensManual_AndItsChapters()
+    {
+        await Page.GotoAsync(UiBaseUrl);
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Hilfe", Exact = true }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Bookly Benutzerhandbuch" })).ToBeVisibleAsync();
+
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Bücher finden" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Bücher finden" })).ToBeVisibleAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/hilfe/finden$"));
+    }
+
+    [Test]
     public async Task Stats_ShowKeyFigures()
     {
         await Page.GotoAsync($"{UiBaseUrl}/stats");

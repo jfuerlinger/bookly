@@ -5,7 +5,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 ## Funktionen
 
 - Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander (Vibration, Signalton oder Einblendung bei jeder erkannten ISBN), oder die ISBN eintippen
-- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books
+- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books, Amazon ergänzt Lücken
 - Cover werden gesucht, gespeichert und aus dem eigenen Bestand angezeigt
 - Bücher ohne ISBN von Hand anlegen
 - Lesestatus, Bewertung, Notizen und Merkliste
@@ -16,7 +16,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Native [App für iPhone und iPad](ios/README.md)
 - Kommandozeile für dieselben Funktionen
 
-Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
+Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md). In der Anwendung liegt es unter **Hilfe** (`/hilfe`).
 
 ## Aufbau
 
@@ -68,8 +68,17 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
 | `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
+| `Amazon__Enabled` | api | `false` schaltet Amazon als Zusatzquelle ab, siehe unten |
 
 Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
+
+### Amazon als Zusatzquelle
+
+Hat kein Katalog ein Cover, lädt die API es über die ISBN von Amazons Bildserver. Fehlen Cover, Beschreibung, Autor oder Seitenzahl, versucht sie außerdem die Produktseite auf amazon.de zu lesen. Amazons Nutzungsbedingungen erlauben automatische Abrufe nicht, und Amazon blockiert die Produktseiten oft. Daher gilt:
+
+- Eine Produktseite je ISBN, höchstens einer alle 3 Sekunden. Treffer bleiben 7 Tage im Speicher, Fehlschläge einen Tag.
+- Bei einer Sperre oder Captcha-Seite pausiert die Quelle 12 Stunden, sie wird nicht umgangen. Die anderen Kataloge arbeiten normal weiter.
+- `Amazon__Enabled=false` schaltet sie ganz ab. In der Entwicklungsumgebung und in der Kommandozeile ist sie aus.
 
 ### Bestehende Bücher übernehmen
 

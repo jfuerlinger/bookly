@@ -49,6 +49,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapLibraryGateway();
+app.MapHandbookPictures();
 
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>

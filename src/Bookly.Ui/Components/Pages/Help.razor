@@ -1,0 +1,22 @@
+@page "/hilfe"
+@page "/hilfe/{Chapter}"
+@inject NavigationManager Navigation
+
+@if (_page is not null)
+{
+    <PageTitle>@_page.Title – Bookly</PageTitle>
+    <article class="manual">@((MarkupString)_page.Html)</article>
+}
+
+@code {
+    private HandbookPage? _page;
+
+    [Parameter] public string? Chapter { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _page = Handbook.Pages.GetValueOrDefault(Chapter ?? "");
+        if (_page is null)
+            Navigation.NotFound();
+    }
+}

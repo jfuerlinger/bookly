@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Bookly.Core.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Bookly.Api.Tests;
@@ -43,6 +44,33 @@ public class CoverSourceTests
     }
 
     [Fact]
+    public async Task Amazon_KnownBook_ReturnsImageByIsbn10()
+    {
+        var cover = await Amazon(_ => Image("image/jpeg")).FindAsync(Query, Ct);
+
+        Assert.Equal("https://m.media-amazon.com/images/P/3257069332.jpg", cover?.LargeUrl);
+        Assert.NotNull(await Downloader(_ => Image("image/jpeg")).DownloadAsync(cover!.LargeUrl!, Ct));
+    }
+
+    [Fact]
+    public async Task Amazon_UnknownBook_AnswersWithATinyGif_ReturnsNull() =>
+        Assert.Null(await Amazon(_ => Image("image/gif")).FindAsync(Query, Ct));
+
+    [Fact]
+    public async Task Amazon_Blocked_IsAFailure() =>
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            Amazon(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)).FindAsync(Query, Ct));
+
+    [Theory]
+    [InlineData(Isbn, "false")]
+    [InlineData(Isbn, null)]
+    [InlineData("9791032305690", "true")]
+    [InlineData(null, "true")]
+    public async Task Amazon_SwitchedOffOrWithoutIsbn10_IsNotAsked(string? isbn, string? enabled) =>
+        Assert.Null(await Amazon(_ => throw new InvalidOperationException("requested"), enabled)
+            .FindAsync(Query with { Isbn = isbn }, Ct));
+
+    [Fact]
     public async Task Lookup_FailingSource_AsksTheNextAndReportsFailure()
     {
         var blocked = new GoogleBooksCoverFinder(Client(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)));
@@ -79,6 +107,9 @@ public class CoverSourceTests
     [InlineData("image/svg+xml")]
     public async Task Download_OtherContent_IsRejected(string contentType) =>
         Assert.Null(await Downloader(_ => Image(contentType)).DownloadAsync(Thumbnail, Ct));
+
+    private static AmazonCoverFinder Amazon(Func<string, HttpResponseMessage> respond, string? enabled = "true") =>
+        new(Client(respond), new ConfigurationBuilder().AddInMemoryCollection([new("Amazon:Enabled", enabled)]).Build());
 
     private static CoverDownloader Downloader(Func<string, HttpResponseMessage> respond) =>
         new(Client(respond), NullLogger<CoverDownloader>.Instance);

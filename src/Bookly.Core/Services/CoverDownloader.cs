@@ -20,6 +20,7 @@ public sealed class CoverDownloader(HttpClient httpClient, ILogger<CoverDownload
     {
         "covers.openlibrary.org",
         "books.google.com",
+        "m.media-amazon.com",
     };
 
     private static readonly HashSet<string> ContentTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
