@@ -64,10 +64,15 @@
                         <div>
                             <p><strong>@scan.Isbn</strong></p>
                             <p class="muted">@scan.Error</p>
-                            @if (scan.NotFound)
-                            {
-                                <a href="add?isbn=@Uri.EscapeDataString(scan.Isbn)">Von Hand eintragen</a>
-                            }
+                            <div class="scan-actions">
+                                @if (scan.NotFound)
+                                {
+                                    <a href="add?isbn=@Uri.EscapeDataString(scan.Isbn)">Von Hand eintragen</a>
+                                }
+                                <button type="button" class="button button-ghost button-delete" aria-label="@scan.Isbn entfernen" @onclick="() => _scans.Remove(scan)">
+                                    <Icon Name="trash-2" /> Entfernen
+                                </button>
+                            </div>
                         </div>
                     }
                     else

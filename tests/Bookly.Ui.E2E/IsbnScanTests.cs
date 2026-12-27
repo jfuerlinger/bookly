@@ -30,6 +30,23 @@ public class IsbnScanTests : BooklyPageTest
     }
 
     [Test]
+    public async Task FailedScan_CanBeRemovedFromList()
+    {
+        await Page.GotoAsync($"{UiBaseUrl}/scan");
+        foreach (var isbn in new[] { "123", "456" })
+        {
+            await Page.GetByLabel("oder ISBN eintippen").FillAsync(isbn);
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Hinzufügen" }).ClickAsync();
+            await Expect(Page.Locator(".scan-item").Filter(new() { HasText = isbn })).ToContainTextAsync("keine gültige ISBN");
+        }
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "123 entfernen" }).ClickAsync();
+
+        await Expect(Page.Locator(".scan-item")).ToHaveCountAsync(1);
+        await Expect(Page.Locator(".scan-item")).ToContainTextAsync("456");
+    }
+
+    [Test]
     public async Task ScanPage_IsLinkedInNavigation()
     {
         await Page.GotoAsync(UiBaseUrl);
