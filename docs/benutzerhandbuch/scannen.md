@@ -14,6 +14,8 @@ Wird der Strichcode erkannt, wird der Rahmen kurz grün und „ISBN erkannt“ e
 
 Die Kamera läuft weiter, du kannst also gleich das nächste Buch davorhalten. Mit **Kamera beenden** hörst du auf.
 
+Am iPhone und in Safari am Mac bleibt die Kamera danach noch bis zu 5 Minuten reserviert, damit der nächste Scan nicht wieder nach der Erlaubnis fragt. So lange kann auch die Kameraanzeige des Geräts leuchten. Aufgenommen wird dabei nichts.
+
 ## Ohne Kamera
 
 Tippe die Nummer bei **oder ISBN eintippen** ein und wähle **Hinzufügen**. Bindestriche und Leerzeichen sind egal, auch die alten zehnstelligen ISBN funktionieren.
@@ -43,6 +45,9 @@ Die Namen der Menüs können je nach Version des Geräts etwas abweichen.
 - **iPhone, in Safari:** Öffne auf der Bookly-Seite über die Adressleiste die Einstellungen für die Website und stelle **Kamera** auf **Erlauben**.
 - **iPhone, Symbol am Home-Bildschirm:** iOS fragt nach jedem Start neu. Das lässt sich derzeit nicht abstellen ([bekannter Fehler bei Apple](https://bugs.webkit.org/show_bug.cgi?id=327237)). Wer oft scannt, öffnet Bookly besser direkt in Safari.
 - **Android, in Chrome:** Wähle bei der Abfrage, dass die Kamera beim Besuch der Website immer erlaubt ist, nicht nur dieses Mal.
+- **iPhone, in Chrome, Edge oder Firefox:** Diese Browser können sich die Erlaubnis am iPhone nicht merken. Nimm dort Safari.
+- **Computer, in Firefox:** Hake bei der Abfrage **Diese Entscheidung merken** an und wähle **Erlauben**.
+- **Computer, in Chrome oder Edge:** Klicke auf das Symbol für die Kamera oder die Website-Einstellungen in der Adressleiste und lass die Kamera zu.
 
 ## Wenn es nicht klappt
 

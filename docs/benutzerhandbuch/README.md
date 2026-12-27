@@ -20,7 +20,7 @@ Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Boo
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
 
-## Die vier Bereiche
+## Die fünf Bereiche
 
 Am PC liegt die Navigation oben, am Handy unten.
 
@@ -30,6 +30,7 @@ Am PC liegt die Navigation oben, am Handy unten.
 | **Scannen** | Bücher per Kamera oder ISBN aufnehmen |
 | **Neu** | Bücher von Hand anlegen |
 | **Statistik** | Zahlen zur Bibliothek, Export und Import |
+| **Hilfe** | Dieses Handbuch |
 
 Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 
