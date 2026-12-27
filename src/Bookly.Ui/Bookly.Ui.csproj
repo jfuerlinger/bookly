@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Bookly.Contracts\Bookly.Contracts.csproj" />
+    <ProjectReference Include="..\Bookly.Mcp\Bookly.Mcp.csproj" />
     <ProjectReference Include="..\Bookly.ServiceDefaults\Bookly.ServiceDefaults.csproj" />
   </ItemGroup>
 
@@ -12,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
   </ItemGroup>
 
   <!-- The user manual has a single source in docs and is part of the application -->

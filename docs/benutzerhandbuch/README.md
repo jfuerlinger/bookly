@@ -19,6 +19,7 @@ Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Boo
 | [Bücher finden](finden.md) | Suche, Filter, Sortierung |
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
+| [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
 ## Die fünf Bereiche
 

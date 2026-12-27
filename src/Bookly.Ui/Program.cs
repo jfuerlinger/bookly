@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Bookly.Client;
 using Bookly.Ui.Components;
 using Bookly.Ui.Security;
 using Bookly.Ui.Services;
@@ -27,6 +28,8 @@ if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
 }
 
 builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
+builder.Services.AddHttpClient<BooklyApi>(ConfigureApiClient);
+builder.Services.AddLibraryMcp();
 builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 
 var app = builder.Build();
@@ -48,6 +51,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapLibraryMcp();
 app.MapLibraryGateway();
 app.MapHandbookPictures();
 

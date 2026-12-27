@@ -23,14 +23,6 @@ public sealed class AuthorRepository : IAuthorRepository
             .Include(a => a.BookAuthors)
             .FirstOrDefaultAsync(a => a.Name == name, cancellationToken);
 
-    public async Task<IEnumerable<Author>> GetAllAuthorsAsync(int skip = 0, int take = 10, CancellationToken cancellationToken = default) =>
-        await _dbContext.Authors
-            .Include(a => a.BookAuthors)
-            .OrderBy(a => a.Id)
-            .Skip(skip)
-            .Take(take)
-            .ToListAsync(cancellationToken);
-
     public Task<Author> CreateAuthorAsync(Author author, CancellationToken cancellationToken = default)
     {
         _dbContext.Authors.Add(author);

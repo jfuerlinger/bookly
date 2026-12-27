@@ -1,44 +1,21 @@
-using Bookly.Cli.Commands;
-using Bookly.Cli.Commands.Authors;
-using Bookly.Cli.Commands.Books;
-using Bookly.Cli.Handlers;
-using Bookly.Core;
-using Bookly.Core.Data;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using System.Text;
 
-var builder = Host.CreateApplicationBuilder();
+namespace Bookly.Cli;
 
-builder.Configuration
-    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-    .AddEnvironmentVariables("BOOKLY_");
+internal static class Program
+{
+    private static async Task<int> Main(string[] args)
+    {
+        // Windows terminals otherwise turn umlauts and table borders into question marks.
+        Console.OutputEncoding = Encoding.UTF8;
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["Bookly:Database:ConnectionString"]
-    ?? "Host=localhost;Database=bookly_dev;Username=postgres;Password=postgres";
+        using var cancellation = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            cancellation.Cancel();
+        };
 
-builder.Services.AddDbContextPool<BooklyDbContext>(options =>
-    options.UseNpgsql(connectionString));
-
-builder.Services.AddBooklyCore();
-
-builder.Services.AddScoped<ICommand, AddBookByIsbnCommand>();
-builder.Services.AddScoped<ICommand, AddBookManualCommand>();
-builder.Services.AddScoped<ICommand, ListBooksCommand>();
-builder.Services.AddScoped<ICommand, GetBookCommand>();
-builder.Services.AddScoped<ICommand, UpdateBookCommand>();
-builder.Services.AddScoped<ICommand, DeleteBookCommand>();
-builder.Services.AddScoped<ICommand, AddAuthorCommand>();
-builder.Services.AddScoped<ICommand, ListAuthorsCommand>();
-builder.Services.AddScoped<ICommand, GetAuthorCommand>();
-builder.Services.AddScoped<ICommand, UpdateAuthorCommand>();
-builder.Services.AddScoped<ICommand, DeleteAuthorCommand>();
-builder.Services.AddScoped<CommandHandler>();
-
-using var host = builder.Build();
-
-using var scope = host.Services.CreateScope();
-var handler = scope.ServiceProvider.GetRequiredService<CommandHandler>();
-return await handler.HandleAsync(args);
+        return await new CliApp(new CliEnvironment()).RunAsync(args, cancellation.Token);
+    }
+}
