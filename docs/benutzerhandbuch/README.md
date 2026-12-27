@@ -19,6 +19,7 @@ Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Boo
 | [Bücher finden](finden.md) | Suche, Filter, Sortierung |
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
+| [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
 | [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
 ## Die fünf Bereiche
@@ -40,6 +41,8 @@ Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 | <img src="bilder/bibliothek-handy.png" alt="Bibliothek am Handy, hell" width="300"> | <img src="bilder/bibliothek-dunkel.png" alt="Bibliothek am Handy, dunkel" width="300"> |
 
 ## Bookly als App am Startbildschirm
+
+Für iPhone und iPad gibt es eine eigene [App](ios-app.md). Ohne Installation geht es so:
 
 - **iPhone (Safari):** Öffne das Teilen-Menü und wähle **Zum Home-Bildschirm**.
 - **Android (Chrome):** Öffne das Menü mit den drei Punkten und wähle **Zum Startbildschirm hinzufügen**.

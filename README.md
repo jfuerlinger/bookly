@@ -13,9 +13,8 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
+- Native [App für iPhone und iPad](ios/README.md)
 - Kommandozeile (`bookly`) und MCP-Server für KI-Assistenten mit allen Funktionen der API
-
-Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
 
 Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md). In der Anwendung liegt es unter **Hilfe** (`/hilfe`).
 
@@ -30,6 +29,7 @@ Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhan
 | `Bookly.Client` | API-Client und Verb-Katalog, aus dem CLI und MCP-Server entstehen |
 | `Bookly.Core` | Fachlogik (Use Cases), Datenbank, Kataloge |
 | `Bookly.Contracts` | Gemeinsame Datentypen von API, UI und CLI |
+| `ios/` | App für iPhone und iPad (SwiftUI) |
 | `Bookly.AppHost` | Startet lokal alles zusammen (Aspire) |
 
 Technik: .NET 11, Aspire 17, EF Core 11, PostgreSQL. Entscheidungen stehen im [Design](docs/superpowers/specs/2026-12-27-bookly-neuaufbau-design.md).

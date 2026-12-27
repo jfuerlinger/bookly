@@ -23,6 +23,7 @@ Nicht Ziel: Offline-Betrieb, Mitteilungen, Import und Export (bleiben im Web), V
 - **Serveradresse wird beim ersten Start eingegeben:** Das Repo ist öffentlich und enthält keine Adressen des Betriebs. Unverschlüsseltes HTTP geht nur im lokalen Netz, für die Entwicklung.
 - **Weiterleitungen werden nicht verfolgt:** So landet das Token nie auf einem anderen Server.
 - **Scanner nimmt nur gültige ISBN-13 (978/979):** Preis- und Zusatzcodes am Buchrücken lösen nichts aus. Jede erkannte ISBN vibriert sofort, noch vor der Antwort des Servers.
+- **Widget für den schnellen Scan:** Homescreen, Sperrbildschirm und Kontrollzentrum. Es zeigt keine Daten und braucht daher weder das Token noch eine App-Gruppe. Es öffnet nur `bookly://scan`; mehr kann auch eine fremde App über diese Adresse nicht auslösen.
 - **Cover** kommen über `coverPath` vom eigenen Server und bleiben am Gerät gespeichert. Fehlt ein Bild, erscheint der Titel als Buchdeckel wie im Web.
 - **Projektdatei von Hand, ohne Generator:** Xcode-Ordner werden synchronisiert, neue Dateien brauchen keinen Eintrag.
 - **Prüfung in der CI:** GitHubs Mac-Rechner bauen die App und führen Unit- und Oberflächentests im Simulator aus. Die Oberflächentests verwenden eine eingebaute Beispielbibliothek (nur in Debug-Builds).
