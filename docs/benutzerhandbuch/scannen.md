@@ -30,6 +30,8 @@ Unter **Gerade gescannt** steht zu jedem Buch das Ergebnis:
 | **War schon da** | Das Buch gibt es schon, in Klammern steht sein Lesestatus. Es ändert sich nichts. |
 | **keine Buchdaten gefunden** | Kein Katalog kennt die ISBN. Mit **Von Hand eintragen** legst du das Buch selbst an, die ISBN ist schon ausgefüllt. |
 
+**Entfernen** räumt einen fehlgeschlagenen Eintrag aus der Liste. In der Bibliothek ändert sich dadurch nichts, denn gespeichert war davon noch nichts.
+
 Die Buchdaten kommen aus der Deutschen Nationalbibliothek, Open Library und Google Books. Welche Quelle es war, steht beim Buch unter **Details**.
 
 Ein Buch von der Merkliste ist jetzt im Regal? Ein neuer Scan ändert den Status nicht. Öffne das Buch und tippe auf **Ungelesen**.

@@ -73,7 +73,7 @@ Die Bilder in `docs/benutzerhandbuch/bilder` erzeugt `HandbookScreenshots` mit e
 dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~HandbookScreenshots"
 ```
 
-Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bilder committen, deren Inhalt sich geaendert hat. Fuer neue Funktionen einen Test in `HandbookScreenshots` ergaenzen.
+Die Farben der Buchdeckel haengen von der laufenden Nummer der Buecher ab und wechseln daher von Lauf zu Lauf. Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bilder committen, deren Inhalt sich geaendert hat. Fuer neue Funktionen einen Test in `HandbookScreenshots` ergaenzen.
 
 ## Troubleshooting
 
