@@ -1,26 +1,24 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Add the following line to configure the Docker Compose environment
-builder.AddDockerComposeEnvironment("env");
-
+// The tag must be set before WithDataVolume: PostgreSQL 18 uses a different data directory
+// and would not start on the existing local volume.
 var postgres = builder.AddPostgres("postgres")
+    .WithImageTag("17.6")
     .WithLifetime(ContainerLifetime.Persistent)
-    .WithDataVolume("bookly-postgres-data");
+    .WithDataVolume("bookly-postgres-data")
+    .WithPgAdmin();
 
-postgres
-    .WithPgAdmin(containerName: "pgmyadmin")
-    .WithLifetime(ContainerLifetime.Persistent);
+var booklyDatabase = postgres.AddDatabase("booklydb", "bookly");
 
-var booklyDatabase = postgres
-    .AddDatabase("booklydb", "bookly");
-
-var api = builder.AddProject<Projects.Bookly_Api>("bookly-api")
+var api = builder.AddDotnetProject("bookly-api", "../Bookly.Api/Bookly.Api.csproj")
     .WithReference(booklyDatabase)
-    .WaitFor(booklyDatabase);
+    .WaitFor(booklyDatabase)
+    .WithHttpHealthCheck("/health");
 
-var ui = builder.AddProject<Projects.Bookly_Ui>("bookly-ui")
+var ui = builder.AddDotnetProject("bookly-ui", "../Bookly.Ui/Bookly.Ui.csproj")
     .WithReference(api)
     .WithExternalHttpEndpoints()
+    .WithHttpHealthCheck("/health")
     .WaitFor(api);
 
 // Dev Tunnel (opt-in): expose bookly-ui externally via Microsoft Dev Tunnels CLI.
@@ -32,8 +30,5 @@ if (builder.Configuration["DevTunnel:Enabled"] == "true")
             "host", "--allow-anonymous", "-p", "5044")
         .WaitFor(ui);
 }
-
-// Bookly.Cli is a standalone console app, not an Aspire service.
-// Run it separately: dotnet run --project src/Bookly.Cli -- add 3 5
 
 builder.Build().Run();

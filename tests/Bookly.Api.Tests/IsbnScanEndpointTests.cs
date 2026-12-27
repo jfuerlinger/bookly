@@ -1,6 +1,6 @@
 using Bookly.Api.Endpoints;
+using Bookly.Contracts;
 using Bookly.Core.Entities;
-using Bookly.Core.Models;
 using Bookly.Core.UseCases;
 using Moq;
 
@@ -9,16 +9,16 @@ namespace Bookly.Api.Tests;
 public class IsbnScanEndpointTests
 {
     [Fact]
-    public async Task HandleScanAsync_Created_ReturnsCreatedWithBookDto()
+    public async Task ScanAsync_Created_ReturnsCreatedWithBookDto()
     {
         var book = CreateTestBook(1, "9780306406157", "Test Book", "TestSource");
         var useCase = new Mock<IAddBookUseCase>();
-        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, It.IsAny<CancellationToken>()))
+        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, ReadingStatus.Unread, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddBookResult { Outcome = AddBookOutcome.Created, Book = book });
 
-        var request = new Api.Models.IsbnScanRequest { Isbn = "978-0-306-40615-7" };
+        var request = new IsbnScanRequest { Isbn = "978-0-306-40615-7" };
 
-        var result = await IsbnScanEndpoint.HandleScanAsync(request, useCase.Object, CancellationToken.None);
+        var result = await LibraryEndpoints.ScanAsync(request, useCase.Object, CancellationToken.None);
 
         var created = Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.Created<BookDto>>(result.Result);
         Assert.Equal("Test Book", created.Value!.Title);
@@ -27,45 +27,45 @@ public class IsbnScanEndpointTests
     }
 
     [Fact]
-    public async Task HandleScanAsync_AlreadyExists_ReturnsOk()
+    public async Task ScanAsync_AlreadyExists_ReturnsOk()
     {
         var book = CreateTestBook(42, "9780306406157", "Existing Book", "Manual");
         var useCase = new Mock<IAddBookUseCase>();
-        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, It.IsAny<CancellationToken>()))
+        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, ReadingStatus.Unread, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddBookResult { Outcome = AddBookOutcome.AlreadyExists, Book = book });
 
-        var request = new Api.Models.IsbnScanRequest { Isbn = "978-0-306-40615-7" };
+        var request = new IsbnScanRequest { Isbn = "978-0-306-40615-7" };
 
-        var result = await IsbnScanEndpoint.HandleScanAsync(request, useCase.Object, CancellationToken.None);
+        var result = await LibraryEndpoints.ScanAsync(request, useCase.Object, CancellationToken.None);
 
         var ok = Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.Ok<BookDto>>(result.Result);
         Assert.Equal("Existing Book", ok.Value!.Title);
     }
 
     [Fact]
-    public async Task HandleScanAsync_ValidationFailed_ReturnsValidationProblem()
+    public async Task ScanAsync_ValidationFailed_ReturnsValidationProblem()
     {
         var useCase = new Mock<IAddBookUseCase>();
-        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, It.IsAny<CancellationToken>()))
+        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, ReadingStatus.Unread, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddBookResult { Outcome = AddBookOutcome.ValidationFailed, Error = "Invalid ISBN" });
 
-        var request = new Api.Models.IsbnScanRequest { Isbn = "invalid" };
+        var request = new IsbnScanRequest { Isbn = "invalid" };
 
-        var result = await IsbnScanEndpoint.HandleScanAsync(request, useCase.Object, CancellationToken.None);
+        var result = await LibraryEndpoints.ScanAsync(request, useCase.Object, CancellationToken.None);
 
         Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.ValidationProblem>(result.Result);
     }
 
     [Fact]
-    public async Task HandleScanAsync_MetadataNotFound_ReturnsProblem404()
+    public async Task ScanAsync_MetadataNotFound_ReturnsProblem404()
     {
         var useCase = new Mock<IAddBookUseCase>();
-        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, It.IsAny<CancellationToken>()))
+        useCase.Setup(u => u.ExecuteAsync(It.IsAny<string>(), null, null, ReadingStatus.Unread, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddBookResult { Outcome = AddBookOutcome.MetadataNotFound, Error = "No metadata found" });
 
-        var request = new Api.Models.IsbnScanRequest { Isbn = "978-0-306-40615-7" };
+        var request = new IsbnScanRequest { Isbn = "978-0-306-40615-7" };
 
-        var result = await IsbnScanEndpoint.HandleScanAsync(request, useCase.Object, CancellationToken.None);
+        var result = await LibraryEndpoints.ScanAsync(request, useCase.Object, CancellationToken.None);
 
         var problem = Assert.IsType<Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult>(result.Result);
         Assert.Equal(404, problem.StatusCode);

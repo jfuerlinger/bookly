@@ -1,0 +1,52 @@
+namespace Bookly.Contracts;
+
+public sealed record IsbnScanRequest
+{
+    public string? Isbn { get; init; }
+    public ReadingStatus Status { get; init; }
+}
+
+/// <summary>Alle vom Benutzer bearbeitbaren Felder eines Buchs.</summary>
+public record BookInput
+{
+    public string? Title { get; init; }
+    public string? Subtitle { get; init; }
+    public List<string> Authors { get; init; } = [];
+    public string? Publisher { get; init; }
+    public DateOnly? PublishedOn { get; init; }
+    public string? Language { get; init; }
+    public int? PageCount { get; init; }
+    public string? Description { get; init; }
+    public ReadingStatus Status { get; init; }
+    public int? Rating { get; init; }
+    public string? Notes { get; init; }
+    public DateOnly? StartedOn { get; init; }
+    public DateOnly? FinishedOn { get; init; }
+    public string? LentTo { get; init; }
+    public DateOnly? LentOn { get; init; }
+
+    public static BookInput From(BookDto book) => new()
+    {
+        Title = book.Title,
+        Subtitle = book.Subtitle,
+        Authors = book.Authors,
+        Publisher = book.Publisher,
+        PublishedOn = book.PublishedOn,
+        Language = book.Language,
+        PageCount = book.PageCount,
+        Description = book.Description,
+        Status = book.Status,
+        Rating = book.Rating,
+        Notes = book.Notes,
+        StartedOn = book.StartedOn,
+        FinishedOn = book.FinishedOn,
+        LentTo = book.LentTo,
+        LentOn = book.LentOn,
+    };
+}
+
+public sealed record AddBookManuallyRequest : BookInput
+{
+    /// <summary>Optional: ältere Bücher haben keine ISBN.</summary>
+    public string? Isbn { get; init; }
+}

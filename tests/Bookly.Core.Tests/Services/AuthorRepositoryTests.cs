@@ -10,7 +10,7 @@ public class AuthorRepositoryTests : IAsyncLifetime
     private BooklyDbContext _dbContext = null!;
     private AuthorRepository _repository = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase(databaseName: $"bookly-author-test-{Guid.NewGuid()}")
@@ -100,7 +100,7 @@ public class AuthorRepositoryTests : IAsyncLifetime
         Assert.Equal("Updated Name", updated?.Name);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();

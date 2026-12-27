@@ -1,32 +1,17 @@
-@page "/Error"
+@page "/error"
 @using System.Diagnostics
+@attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>Error - Bookly</PageTitle>
+<PageTitle>Fehler – Bookly</PageTitle>
 
-<div class="state-container">
-    <div class="state-icon state-icon-error">
-        <span class="material-symbols-outlined" aria-hidden="true">error</span>
-    </div>
-    <h3 class="state-title">Something Went Wrong</h3>
-    <p class="state-description">
-        An error occurred while processing your request. Please try again.
-    </p>
-
-    @if (ShowRequestId)
-    {
-        <p class="error-request-id">
-            <strong>Request ID:</strong> <code>@RequestId</code>
-        </p>
-    }
+<div class="state">
+    <Icon Name="circle-alert" Class="icon-large" />
+    <h1>Da ist etwas schiefgegangen</h1>
+    <p>Bitte lade die Seite neu. Bleibt der Fehler, hilft diese Kennung bei der Suche:</p>
+    <code>@(Activity.Current?.Id ?? HttpContext?.TraceIdentifier)</code>
+    <a href="" class="button button-ghost">Zur Bibliothek</a>
 </div>
 
-@code{
-    [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
-
-    private string? RequestId { get; set; }
-    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
-
-    protected override void OnInitialized() =>
-        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 }

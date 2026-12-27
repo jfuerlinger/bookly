@@ -52,9 +52,9 @@ public sealed class OpenLibraryProvider(
         string? coverSmall = null, coverMedium = null, coverLarge = null;
         if (book.TryGetProperty("cover", out var cover))
         {
-            coverSmall = NormalizeToHttps(cover.GetPropertyOrDefault("small"));
-            coverMedium = NormalizeToHttps(cover.GetPropertyOrDefault("medium"));
-            coverLarge = NormalizeToHttps(cover.GetPropertyOrDefault("large"));
+            coverSmall = CoverUrl.ToHttps(cover.GetPropertyOrDefault("small"));
+            coverMedium = CoverUrl.ToHttps(cover.GetPropertyOrDefault("medium"));
+            coverLarge = CoverUrl.ToHttps(cover.GetPropertyOrDefault("large"));
         }
 
         // Try to extract ISBN-10 and ISBN-13 from identifiers
@@ -139,22 +139,4 @@ public sealed class OpenLibraryProvider(
         }
         return null;
     }
-
-    private static string? NormalizeToHttps(string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url))
-            return null;
-
-        return url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            ? $"https://{url[7..]}"
-            : url;
-    }
-}
-
-internal static class JsonElementExtensions
-{
-    public static string? GetPropertyOrDefault(this JsonElement element, string name) =>
-        element.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.String
-            ? prop.GetString()
-            : null;
 }

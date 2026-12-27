@@ -74,7 +74,7 @@ public static partial class IsbnValidator
     public static IsbnValidationResult Validate(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw))
-            return IsbnValidationResult.Invalid("ISBN is required.");
+            return IsbnValidationResult.Invalid("Bitte eine ISBN eingeben.");
 
         var sanitized = Sanitize(raw);
 
@@ -96,7 +96,7 @@ public static partial class IsbnValidator
         }
 
         return IsbnValidationResult.Invalid(
-            $"'{raw}' is not a valid ISBN-10 or ISBN-13.");
+            $"„{raw}“ ist keine gültige ISBN-10 oder ISBN-13.");
     }
 }
 

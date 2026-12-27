@@ -1,3 +1,5 @@
+using Bookly.Contracts;
+
 namespace Bookly.Core.Entities;
 
 public class Book
@@ -6,7 +8,7 @@ public class Book
 
     public string? Isbn10 { get; set; }
     public string? Isbn13 { get; set; }
-    public required string NormalizedIsbn { get; set; }
+    public string? NormalizedIsbn { get; set; }
 
     public required string Title { get; set; }
     public string? Subtitle { get; set; }
@@ -21,6 +23,14 @@ public class Book
     public string? CoverLargeUrl { get; set; }
 
     public required string MetadataSource { get; set; }
+
+    public ReadingStatus Status { get; set; }
+    public int? Rating { get; set; }
+    public string? Notes { get; set; }
+    public DateOnly? StartedOn { get; set; }
+    public DateOnly? FinishedOn { get; set; }
+    public string? LentTo { get; set; }
+    public DateOnly? LentOn { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }

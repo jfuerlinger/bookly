@@ -1,0 +1,76 @@
+using System.Net;
+using System.Text;
+using Bookly.Contracts;
+using Bookly.Ui.Services;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Bookly.Ui.Tests;
+
+public class LibraryClientTests
+{
+    private static (LibraryClient Client, StubHandler Handler) Create(
+        HttpStatusCode status, string body = "{}", string mediaType = "application/problem+json")
+    {
+        var handler = new StubHandler(() => new HttpResponseMessage(status)
+        {
+            Content = new StringContent(body, Encoding.UTF8, mediaType),
+        });
+        return (Create(handler), handler);
+    }
+
+    private static LibraryClient Create(HttpMessageHandler handler) =>
+        new(new HttpClient(handler) { BaseAddress = new Uri("http://api") }, NullLogger<LibraryClient>.Instance);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task List_BuildsEscapedQuery()
+    {
+        var (client, handler) = Create(HttpStatusCode.OK, """{"items":[],"totalCount":0}""", "application/json");
+
+        var result = await client.ListAsync(new BookQuery { Search = "a&b", Status = ReadingStatus.Reading, LentOnly = true }, Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("?search=a%26b&status=Reading&lentOnly=true&sort=Newest&skip=0&take=24", handler.LastUri!.Query);
+    }
+
+    [Fact]
+    public async Task ValidationProblem_ExposesFieldErrors()
+    {
+        var (client, _) = Create(HttpStatusCode.BadRequest, """{"errors":{"title":["Bitte einen Titel eingeben."]}}""");
+
+        var result = await client.AddAsync(new AddBookManuallyRequest(), Ct);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Bitte einen Titel eingeben.", result.FieldErrors["title"][0]);
+    }
+
+    [Fact]
+    public async Task NotFound_ShowsDetailOfTheApi()
+    {
+        var (client, _) = Create(HttpStatusCode.NotFound, """{"detail":"Nichts gefunden."}""");
+
+        Assert.Equal("Nichts gefunden.", (await client.ScanAsync("9780306406157", ReadingStatus.Unread, Ct)).Error);
+    }
+
+    [Fact]
+    public async Task ServerErrorAndOutage_GiveFriendlyMessage()
+    {
+        var (client, _) = Create(HttpStatusCode.InternalServerError, "<html>stack trace</html>", "text/html");
+        Assert.DoesNotContain("stack", (await client.GetStatsAsync(Ct)).Error);
+
+        var offline = Create(new StubHandler(() => throw new HttpRequestException("refused")));
+        Assert.Contains("nicht erreichbar", (await offline.GetStatsAsync(Ct)).Error);
+    }
+
+    private sealed class StubHandler(Func<HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        public Uri? LastUri { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            LastUri = request.RequestUri;
+            return Task.FromResult(respond());
+        }
+    }
+}

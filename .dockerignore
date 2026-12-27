@@ -1,0 +1,11 @@
+**/bin
+**/obj
+**/appsettings.Development.json
+.git
+.github
+.claude
+artefacts
+docs
+prompts
+tests
+TestResults

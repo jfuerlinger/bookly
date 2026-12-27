@@ -1,0 +1,55 @@
+@page "/book/{Id:int}/edit"
+@inject LibraryClient Library
+@inject NavigationManager Navigation
+
+<PageTitle>Bearbeiten – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Buch bearbeiten</h1>
+</header>
+
+@if (_model is not null)
+{
+    <BookForm Model="_model" OnSubmit="SaveAsync" Errors="_errors" Error="@_error" Busy="_busy" CancelUrl="@($"book/{Id}")" />
+}
+else if (_error is not null)
+{
+    <Alert Text="@_error" />
+}
+else
+{
+    <Loading />
+}
+
+@code {
+    private BookDto? _book;
+    private BookFormModel? _model;
+    private IReadOnlyDictionary<string, string[]> _errors = new Dictionary<string, string[]>();
+    private string? _error;
+    private bool _busy;
+
+    [Parameter] public int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Library.GetAsync(Id);
+        _error = result.Error;
+        _book = result.Value;
+        _model = _book is null ? null : BookFormModel.From(_book);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        var result = await Library.UpdateAsync(Id, _model!.ApplyTo(BookInput.From(_book!)));
+        _busy = false;
+
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo($"book/{Id}", replace: true);
+            return;
+        }
+        _errors = result.FieldErrors;
+        _error = result.Error;
+    }
+}

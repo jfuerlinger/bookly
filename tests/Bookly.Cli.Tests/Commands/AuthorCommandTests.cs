@@ -11,7 +11,7 @@ public class AuthorCommandTests : IAsyncLifetime
     private BooklyDbContext _dbContext = null!;
     private AuthorRepository _repository = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var opts = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase($"author-test-{Guid.NewGuid()}")
@@ -90,7 +90,7 @@ public class AuthorCommandTests : IAsyncLifetime
         Assert.Null(deleted);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();

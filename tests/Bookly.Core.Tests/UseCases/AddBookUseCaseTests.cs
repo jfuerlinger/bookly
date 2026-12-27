@@ -16,7 +16,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
     private AuthorRepository _authorRepository = null!;
     private AddBookUseCase _useCase = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var options = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase(databaseName: $"bookly-usecase-{Guid.NewGuid()}")
@@ -38,7 +38,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator);
-        _useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext);
+        _useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, TimeProvider.System);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
         var metadataService = new IsbnMetadataService(orchestrator);
-        var useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext);
+        var useCase = new AddBookUseCase(_bookRepository, _authorRepository, metadataService, _dbContext, TimeProvider.System);
 
         var result = await useCase.ExecuteAsync(TestData.ValidIsbn13);
 
@@ -133,7 +133,7 @@ public class AddBookUseCaseTests : IAsyncLifetime
         Assert.Null(result.Book);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();

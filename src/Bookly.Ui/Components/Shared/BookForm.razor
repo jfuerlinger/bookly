@@ -1,0 +1,91 @@
+<EditForm Model="Model" OnValidSubmit="OnSubmit" class="card form" FormName="book">
+    <div class="field">
+        <label for="title">Titel</label>
+        <InputText id="title" class="input" @bind-Value="Model.Title" required maxlength="500" aria-describedby="title-error" />
+        <FieldError Name="title" Errors="Errors" />
+    </div>
+    <div class="field">
+        <label for="subtitle">Untertitel</label>
+        <InputText id="subtitle" class="input" @bind-Value="Model.Subtitle" maxlength="500" />
+    </div>
+    <div class="field">
+        <label for="authors">Autoren</label>
+        <InputText id="authors" class="input" @bind-Value="Model.Authors" placeholder="mehrere mit Strichpunkt trennen" aria-describedby="authors-error" />
+        <FieldError Name="authors" Errors="Errors" />
+    </div>
+
+    <div class="field-row">
+        @if (ShowIsbn)
+        {
+            <div class="field">
+                <label for="isbn">ISBN <span class="hint">(falls vorhanden)</span></label>
+                <InputText id="isbn" class="input" @bind-Value="Model.Isbn" inputmode="numeric" maxlength="20" aria-describedby="isbn-error" />
+                <FieldError Name="isbn" Errors="Errors" />
+            </div>
+        }
+        <div class="field">
+            <label for="status">Status</label>
+            <InputSelect id="status" class="input" @bind-Value="Model.Status">
+                @foreach (var status in Enum.GetValues<ReadingStatus>())
+                {
+                    <option value="@status">@status.Text()</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="field">
+            <label for="pageCount">Seiten</label>
+            <InputNumber id="pageCount" class="input" @bind-Value="Model.PageCount" min="1" aria-describedby="pageCount-error" />
+            <FieldError Name="pageCount" Errors="Errors" />
+        </div>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="publisher">Verlag</label>
+            <InputText id="publisher" class="input" @bind-Value="Model.Publisher" maxlength="300" />
+        </div>
+        <div class="field">
+            <label for="publishedOn">Erschienen am</label>
+            <InputDate id="publishedOn" class="input" @bind-Value="Model.PublishedOn" />
+        </div>
+        <div class="field">
+            <label for="language">Sprache</label>
+            <InputText id="language" class="input" @bind-Value="Model.Language" maxlength="10" placeholder="z. B. de" />
+        </div>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="startedOn">Begonnen am</label>
+            <InputDate id="startedOn" class="input" @bind-Value="Model.StartedOn" />
+        </div>
+        <div class="field">
+            <label for="finishedOn">Beendet am</label>
+            <InputDate id="finishedOn" class="input" @bind-Value="Model.FinishedOn" aria-describedby="finishedOn-error" />
+            <FieldError Name="finishedOn" Errors="Errors" />
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="description">Beschreibung</label>
+        <InputTextArea id="description" class="input" @bind-Value="Model.Description" rows="6" maxlength="4000" />
+    </div>
+
+    <Alert Text="@Error" />
+
+    <div class="actions">
+        <button type="submit" class="button button-primary" disabled="@Busy">@(Busy ? "Wird gespeichert …" : SubmitText)</button>
+        <a href="@CancelUrl" class="button button-ghost">Abbrechen</a>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public BookFormModel Model { get; set; } = default!;
+    [Parameter, EditorRequired] public EventCallback OnSubmit { get; set; }
+    [Parameter] public IReadOnlyDictionary<string, string[]> Errors { get; set; } = new Dictionary<string, string[]>();
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool ShowIsbn { get; set; }
+    [Parameter] public string SubmitText { get; set; } = "Speichern";
+    [Parameter] public string CancelUrl { get; set; } = "";
+}

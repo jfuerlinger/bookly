@@ -1,11 +1,11 @@
+using Bookly.Contracts;
 using Bookly.Core.Entities;
-using Bookly.Core.Models;
 
 namespace Bookly.Cli.Output;
 
-public sealed class BookTableFormatter : IFormatter<Book>
+public sealed class BookTableFormatter : IFormatter<BookDto>
 {
-    public string Format(IEnumerable<Book> items)
+    public string Format(IEnumerable<BookDto> items)
     {
         var books = items.ToList();
         if (books.Count == 0)
@@ -14,12 +14,13 @@ public sealed class BookTableFormatter : IFormatter<Book>
         var rows = books.Select(b => new[]
         {
             b.Id.ToString(),
-            b.NormalizedIsbn,
+            b.NormalizedIsbn ?? "",
             b.Title.Length > 40 ? b.Title[..37] + "..." : b.Title,
-            string.Join(", ", b.BookAuthors.Select(ba => ba.Author?.Name ?? ""))
+            string.Join(", ", b.Authors),
+            b.Status.ToString(),
         }).ToList();
 
-        return FormatTable(["Id", "ISBN", "Title", "Authors"], rows);
+        return FormatTable(["Id", "ISBN", "Title", "Authors", "Status"], rows);
     }
 
     internal static string FormatTable(string[] headers, List<string[]> rows)
@@ -40,26 +41,6 @@ public sealed class BookTableFormatter : IFormatter<Book>
             sb.AppendLine("│" + string.Join("│", row.Select((c, i) => $" {c.PadRight(colWidths[i])} ")) + "│");
         sb.Append(bot);
         return sb.ToString();
-    }
-}
-
-public sealed class BookDtoTableFormatter : IFormatter<BookDto>
-{
-    public string Format(IEnumerable<BookDto> items)
-    {
-        var books = items.ToList();
-        if (books.Count == 0)
-            return "No books found.";
-
-        var rows = books.Select(b => new[]
-        {
-            b.Id.ToString(),
-            b.NormalizedIsbn,
-            b.Title.Length > 40 ? b.Title[..37] + "..." : b.Title,
-            string.Join(", ", b.Authors)
-        }).ToList();
-
-        return BookTableFormatter.FormatTable(["Id", "ISBN", "Title", "Authors"], rows);
     }
 }
 

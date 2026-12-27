@@ -2,6 +2,7 @@ using Bookly.Cli.Commands.Books;
 using Bookly.Core.Data;
 using Bookly.Core.Entities;
 using Bookly.Core.Services;
+using Bookly.Core.UseCases;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Cli.Tests.Commands;
@@ -12,7 +13,7 @@ public class DeleteBookCommandTests : IAsyncLifetime
     private BookRepository _repository = null!;
     private DeleteBookCommand _command = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var opts = new DbContextOptionsBuilder<BooklyDbContext>()
             .UseInMemoryDatabase($"delete-test-{Guid.NewGuid()}")
@@ -20,7 +21,7 @@ public class DeleteBookCommandTests : IAsyncLifetime
         _dbContext = new BooklyDbContext(opts);
         await _dbContext.Database.EnsureCreatedAsync();
         _repository = new BookRepository(_dbContext);
-        _command = new DeleteBookCommand(_repository, _dbContext);
+        _command = new DeleteBookCommand(new GetBookUseCase(_repository), new DeleteBookUseCase(_repository, _dbContext));
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public class DeleteBookCommandTests : IAsyncLifetime
         Assert.Equal(1, exitCode);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _dbContext.Database.EnsureDeletedAsync();
         await _dbContext.DisposeAsync();

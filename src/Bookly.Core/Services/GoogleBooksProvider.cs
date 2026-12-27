@@ -1,19 +1,26 @@
 using System.Globalization;
 using System.Text.Json;
 using Bookly.Core.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Bookly.Core.Services;
 
 public sealed class GoogleBooksProvider(
     HttpClient httpClient,
-    ILogger<GoogleBooksProvider> logger) : IBookMetadataProvider
+    ILogger<GoogleBooksProvider> logger,
+    IConfiguration? configuration = null) : IBookMetadataProvider
 {
     public string SourceName => "GoogleBooks";
 
     public async Task<BookMetadata?> LookupAsync(string isbn, CancellationToken cancellationToken = default)
     {
         var url = $"https://www.googleapis.com/books/v1/volumes?q=isbn:{isbn}";
+        // Without a key Google applies a shared anonymous quota that is often exhausted.
+        var apiKey = configuration?["GoogleBooks:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            url += $"&key={Uri.EscapeDataString(apiKey)}";
+
         logger.LogInformation("GoogleBooks lookup for ISBN {Isbn}", isbn);
 
         var response = await httpClient.GetAsync(url, cancellationToken);
@@ -61,10 +68,10 @@ public sealed class GoogleBooksProvider(
         string? coverSmall = null, coverMedium = null, coverLarge = null;
         if (vol.TryGetProperty("imageLinks", out var images))
         {
-            coverSmall = images.GetPropertyOrDefault("smallThumbnail");
-            coverMedium = images.GetPropertyOrDefault("thumbnail");
-            coverLarge = images.GetPropertyOrDefault("large")
-                         ?? images.GetPropertyOrDefault("extraLarge");
+            coverSmall = CoverUrl.ToHttps(images.GetPropertyOrDefault("smallThumbnail"));
+            coverMedium = CoverUrl.ToHttps(images.GetPropertyOrDefault("thumbnail"));
+            coverLarge = CoverUrl.ToHttps(images.GetPropertyOrDefault("large")
+                                          ?? images.GetPropertyOrDefault("extraLarge"));
         }
 
         // Extract ISBNs from industry identifiers

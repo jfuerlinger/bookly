@@ -1,24 +1,12 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Microsoft.Playwright;
-using Microsoft.Playwright.NUnit;
 
 namespace Bookly.Ui.E2E;
 
 [TestFixture]
-public class ScalarDocsTests : PageTest
+public class ScalarDocsTests : BooklyPageTest
 {
-    private string ApiBaseUrl => Environment.GetEnvironmentVariable("BOOKLY_API_URL") ?? "http://localhost:5199";
-
-    public override BrowserNewContextOptions ContextOptions()
-    {
-        return new BrowserNewContextOptions
-        {
-            IgnoreHTTPSErrors = true,
-        };
-    }
-
     [Test]
     public async Task ScalarUI_ShouldBeReachable()
     {
@@ -40,17 +28,5 @@ public class ScalarDocsTests : PageTest
         var json = JsonDocument.Parse(body);
         Assert.That(json.RootElement.TryGetProperty("openapi", out _), Is.True);
         Assert.That(json.RootElement.TryGetProperty("paths", out _), Is.True);
-    }
-
-    [Test]
-    public async Task ApiEndpoint_ShouldBeCallableViaOpenApi()
-    {
-        var response = await Page.APIRequest.GetAsync($"{ApiBaseUrl}/api/add?a=10&b=20");
-
-        Assert.That(response.Status, Is.EqualTo((int)HttpStatusCode.OK));
-
-        var body = await response.TextAsync();
-        var json = JsonDocument.Parse(body);
-        Assert.That(json.RootElement.GetProperty("result").GetInt32(), Is.EqualTo(30));
     }
 }

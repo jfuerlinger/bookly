@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # The AppHost needs the Aspire CLI for building
+      - run: dotnet tool install --global aspire.cli --version 17.0.2
+      - run: dotnet build Bookly.slnx -c Release
+      - name: Test
+        run: |
+          for project in Core Api Api.Integration Cli Ui; do
+            dotnet test --project "tests/Bookly.$project.Tests" -c Release --no-build
+          done
+      - name: Install the E2E browser
+        run: pwsh tests/Bookly.Ui.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+      - name: E2E test
+        env:
+          ConnectionStrings__booklydb: Host=localhost;Database=bookly;Username=bookly
+          ApiBaseUrl: http://localhost:5199
+        run: |
+          docker run -d --name bookly-db -p 5432:5432 -e POSTGRES_USER=bookly -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
+          timeout 60 sh -c 'until docker exec bookly-db pg_isready -h localhost -U bookly; do sleep 1; done'
+          dotnet run --project src/Bookly.Api -c Release --no-build --launch-profile http > api.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://localhost:5199/health; do sleep 1; done'
+          dotnet run --project src/Bookly.Ui -c Release --no-build --launch-profile http > ui.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://localhost:5044/health; do sleep 1; done'
+          dotnet test --project tests/Bookly.Ui.E2E -c Release --no-build
+      - name: Show the application logs
+        if: failure()
+        run: tail -n 200 api.log ui.log
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        target: [api, ui]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/bookly-${{ matrix.target }}:latest
+            ghcr.io/${{ github.repository_owner }}/bookly-${{ matrix.target }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

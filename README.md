@@ -1,0 +1,71 @@
+# Bookly
+
+Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick über Gelesenes behalten und wissen, wer sich was ausgeborgt hat.
+
+## Funktionen
+
+- Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander, oder die ISBN eintippen
+- Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books
+- Bücher ohne ISBN von Hand anlegen
+- Lesestatus, Bewertung, Notizen und Merkliste
+- Verleih: wer hat welches Buch seit wann
+- Suche, Filter, Sortierung und Statistik
+- Export und Import der gesamten Bibliothek als JSON
+- Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
+- Kommandozeile für dieselben Funktionen
+
+## Aufbau
+
+| Projekt | Aufgabe |
+|---|---|
+| `Bookly.Ui` | Oberfläche (Blazor Server), prüft den Login |
+| `Bookly.Api` | HTTP-API, nur im internen Netz |
+| `Bookly.Cli` | Kommandozeile |
+| `Bookly.Core` | Fachlogik (Use Cases), Datenbank, Kataloge |
+| `Bookly.Contracts` | Gemeinsame Datentypen von API und UI |
+| `Bookly.AppHost` | Startet lokal alles zusammen (Aspire) |
+
+Technik: .NET 11, Aspire 17, EF Core 11, PostgreSQL. Entscheidungen stehen im [Design](docs/superpowers/specs/2026-12-27-bookly-neuaufbau-design.md).
+
+## Lokal starten
+
+Voraussetzungen: .NET SDK 11, Podman und die Aspire CLI.
+
+```bash
+dotnet tool install --global aspire.cli
+aspire start
+```
+
+Die Oberfläche läuft auf http://localhost:5044, die API-Dokumentation auf http://localhost:5199/docs.
+
+## Tests
+
+```bash
+dotnet test --project tests/Bookly.Core.Tests
+dotnet test --project tests/Bookly.Api.Tests
+dotnet test --project tests/Bookly.Api.Integration.Tests
+dotnet test --project tests/Bookly.Cli.Tests
+dotnet test --project tests/Bookly.Ui.Tests
+```
+
+Die Browser-Tests laufen in der CI mit und brauchen lokal eine laufende Anwendung, siehe [Anleitung](docs/e2e-tests.md).
+
+## Betrieb
+
+Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlinger/bookly-api` und `ghcr.io/jfuerlinger/bookly-ui`. Beide hören auf Port 8080 und melden ihren Zustand unter `/health`. Die API bringt das Datenbankschema beim Start selbst auf den aktuellen Stand.
+
+| Variable | Container | Bedeutung |
+|---|---|---|
+| `ConnectionStrings__booklydb` | api | PostgreSQL-Verbindung |
+| `InternalApi__Key` | api, ui | Gemeinsames Geheimnis, mindestens 32 Zeichen |
+| `ApiBaseUrl` | ui | Adresse der API, z. B. `http://bookly-api:8080` |
+| `CloudflareAccess__TeamDomain` | ui | z. B. `https://example.cloudflareaccess.com` |
+| `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
+| `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
+| `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
+
+Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
+
+### Bestehende Bücher übernehmen
+
+Lokal unter „Statistik“ exportieren und die Datei in der neuen Installation an derselben Stelle importieren. Vorhandene Bücher bleiben unverändert.
