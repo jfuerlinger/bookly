@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Bookly.Contracts;
+using Bookly.Ui.Security;
 using Microsoft.AspNetCore.WebUtilities;
 using Polly;
 
@@ -17,9 +18,18 @@ public sealed record ApiResult<T>
     public bool IsSuccess => Error is null;
 }
 
-public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger)
+public sealed class LibraryClient
 {
     private const string Books = "api/library/books";
+
+    private readonly HttpClient _http;
+    private readonly ILogger<LibraryClient> _logger;
+
+    public LibraryClient(HttpClient http, Visitor visitor, ILogger<LibraryClient> logger)
+    {
+        visitor.AddTo(http);
+        (_http, _logger) = (http, logger);
+    }
 
     public Task<ApiResult<PagedResult<BookDto>>> ListAsync(BookQuery query, CancellationToken ct = default)
     {
@@ -44,7 +54,7 @@ public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger
     {
         try
         {
-            using var response = await http.GetAsync($"{Books}/{id}/cover", ct);
+            using var response = await _http.GetAsync($"{Books}/{id}/cover", ct);
             return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } contentType
                 ? (await response.Content.ReadAsByteArrayAsync(ct), contentType)
                 : null;
@@ -53,7 +63,7 @@ public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger
             ex is HttpRequestException or ExecutionRejectedException
             || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
-            logger.LogWarning(ex, "Cover of book {Id} could not be loaded", id);
+            _logger.LogWarning(ex, "Cover of book {Id} could not be loaded", id);
             return null;
         }
     }
@@ -87,7 +97,7 @@ public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger
             if (body is not null)
                 request.Content = JsonContent.Create(body, body.GetType());
 
-            using var response = await http.SendAsync(request, ct);
+            using var response = await _http.SendAsync(request, ct);
 
             if (response.StatusCode == HttpStatusCode.NoContent)
                 return new ApiResult<T> { StatusCode = response.StatusCode };
@@ -107,7 +117,7 @@ public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger
             ex is HttpRequestException or JsonException or ExecutionRejectedException
             || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
-            logger.LogError(ex, "API call {Method} {Url} failed", method, url);
+            _logger.LogError(ex, "API call {Method} {Url} failed", method, url);
             return new ApiResult<T> { Error = "Die Bibliothek ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen." };
         }
     }

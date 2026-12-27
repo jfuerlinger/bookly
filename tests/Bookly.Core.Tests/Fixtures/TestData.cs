@@ -1,5 +1,6 @@
 using Bookly.Core.Entities;
 using Bookly.Core.Models;
+using Bookly.Core.Services;
 
 namespace Bookly.Core.Tests.Fixtures;
 
@@ -10,6 +11,13 @@ public static class TestData
     public const string ValidIsbn10 = "0306406152";
     public const string InvalidIsbn = "not-an-isbn";
     public const string AnotherValidIsbn13 = "9783161484100";
+
+    public static CurrentUser SignedIn(int id)
+    {
+        var user = new CurrentUser();
+        user.SignIn(id);
+        return user;
+    }
 
     public static Book SampleBook(string? normalizedIsbn = null) => new()
     {

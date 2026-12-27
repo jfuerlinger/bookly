@@ -7,24 +7,29 @@ namespace Bookly.Core.Services;
 public sealed class AuthorRepository : IAuthorRepository
 {
     private readonly BooklyDbContext _dbContext;
+    private readonly CurrentUser _user;
 
-    public AuthorRepository(BooklyDbContext dbContext)
+    public AuthorRepository(BooklyDbContext dbContext, CurrentUser user)
     {
         _dbContext = dbContext;
+        _user = user;
     }
 
+    private IQueryable<Author> Own => _dbContext.Authors.Where(a => a.OwnerId == _user.Id);
+
     public async Task<Author?> GetAuthorByIdAsync(int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Authors
+        await Own
             .Include(a => a.BookAuthors)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     public async Task<Author?> GetAuthorByNameAsync(string name, CancellationToken cancellationToken = default) =>
-        await _dbContext.Authors
+        await Own
             .Include(a => a.BookAuthors)
             .FirstOrDefaultAsync(a => a.Name == name, cancellationToken);
 
     public Task<Author> CreateAuthorAsync(Author author, CancellationToken cancellationToken = default)
     {
+        author.OwnerId = _user.Id;
         _dbContext.Authors.Add(author);
         return Task.FromResult(author);
     }
@@ -37,7 +42,7 @@ public sealed class AuthorRepository : IAuthorRepository
 
     public async Task<bool> DeleteAuthorAsync(int id, CancellationToken cancellationToken = default)
     {
-        var author = await _dbContext.Authors.FindAsync([id], cancellationToken);
+        var author = await Own.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (author is null)
             return false;
 

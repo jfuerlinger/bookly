@@ -17,7 +17,7 @@ public class AuthorRepositoryTests : IAsyncLifetime
             .Options;
         _dbContext = new BooklyDbContext(options);
         await _dbContext.Database.EnsureCreatedAsync();
-        _repository = new AuthorRepository(_dbContext);
+        _repository = new AuthorRepository(_dbContext, TestData.SignedIn(1));
     }
 
     [Fact]

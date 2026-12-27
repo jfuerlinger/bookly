@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 namespace Bookly.Core.UseCases;
 
 public sealed class LoadCoverUseCase(
-    IBookRepository bookRepository,
     CoverLookup coverLookup,
     ICoverDownloader downloader,
     BooklyDbContext dbContext,
@@ -25,7 +24,10 @@ public sealed class LoadCoverUseCase(
         if (stored is not null)
             return new CoverFile(stored.Content, stored.ContentType);
 
-        var book = await bookRepository.GetBookByIdAsync(bookId, cancellationToken);
+        var book = await dbContext.Books
+            .Include(b => b.BookAuthors)
+            .ThenInclude(ba => ba.Author)
+            .FirstOrDefaultAsync(b => b.Id == bookId, cancellationToken);
         var now = timeProvider.GetUtcNow().UtcDateTime;
         if (book is null || book.CoverRetryAtUtc > now)
             return null;

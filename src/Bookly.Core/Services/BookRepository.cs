@@ -9,20 +9,24 @@ namespace Bookly.Core.Services;
 public sealed class BookRepository : IBookRepository
 {
     private readonly BooklyDbContext _dbContext;
+    private readonly CurrentUser _user;
 
-    public BookRepository(BooklyDbContext dbContext)
+    public BookRepository(BooklyDbContext dbContext, CurrentUser user)
     {
         _dbContext = dbContext;
+        _user = user;
     }
 
+    private IQueryable<Book> Own => _dbContext.Books.Where(b => b.OwnerId == _user.Id);
+
     public async Task<Book?> GetBookByIdAsync(int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Books
+        await Own
             .Include(b => b.BookAuthors)
             .ThenInclude(ba => ba.Author)
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 
     public async Task<Book?> GetBookByIsbnAsync(string normalizedIsbn, CancellationToken cancellationToken = default) =>
-        await _dbContext.Books
+        await Own
             .Include(b => b.BookAuthors)
             .ThenInclude(ba => ba.Author)
             .FirstOrDefaultAsync(b => b.NormalizedIsbn == normalizedIsbn, cancellationToken);
@@ -30,7 +34,7 @@ public sealed class BookRepository : IBookRepository
     public async Task<(IReadOnlyList<Book> Items, int TotalCount)> QueryBooksAsync(
         BookQuery query, CancellationToken cancellationToken = default)
     {
-        var books = _dbContext.Books.AsNoTracking();
+        var books = Own.AsNoTracking();
 
         if (query.Status is { } status)
             books = books.Where(b => b.Status == status);
@@ -74,7 +78,7 @@ public sealed class BookRepository : IBookRepository
     }
 
     public async Task<IReadOnlyList<Book>> GetAllBooksAsync(CancellationToken cancellationToken = default) =>
-        await _dbContext.Books
+        await Own
             .AsNoTracking()
             .Include(b => b.BookAuthors)
             .ThenInclude(ba => ba.Author)
@@ -83,13 +87,14 @@ public sealed class BookRepository : IBookRepository
 
     public Task<bool> ExistsWithTitleAndAuthorAsync(
         string title, string? author, CancellationToken cancellationToken = default) =>
-        _dbContext.Books.AnyAsync(
+        Own.AnyAsync(
             b => b.Title == title
                 && (author == null ? !b.BookAuthors.Any() : b.BookAuthors.Any(ba => ba.Author.Name == author)),
             cancellationToken);
 
     public Task<Book> CreateBookAsync(Book book, CancellationToken cancellationToken = default)
     {
+        book.OwnerId = _user.Id;
         _dbContext.Books.Add(book);
         return Task.FromResult(book);
     }
@@ -102,7 +107,7 @@ public sealed class BookRepository : IBookRepository
 
     public async Task<bool> DeleteBookAsync(int id, CancellationToken cancellationToken = default)
     {
-        var book = await _dbContext.Books.FindAsync([id], cancellationToken);
+        var book = await Own.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
         if (book is null)
             return false;
 

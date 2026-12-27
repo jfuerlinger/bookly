@@ -13,13 +13,14 @@ namespace Bookly.Api.Integration.Tests.Infrastructure;
 /// The real API against the TestContainers PostgreSQL instance. Only the external metadata
 /// providers are stubbed, so tests run without network access. The API migrates itself at startup.
 /// </summary>
-public sealed class BooklyApiFactory(string connectionString, string? apiKey = null) : WebApplicationFactory<Program>
+public sealed class BooklyApiFactory(string connectionString, string? apiKey = null, string? firstOwner = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(apiKey is null ? "Development" : "Production");
         builder.UseSetting("ConnectionStrings:booklydb", connectionString);
         builder.UseSetting("InternalApi:Key", apiKey);
+        builder.UseSetting("Users:FirstOwner", firstOwner);
 
         builder.ConfigureServices(services =>
         {
@@ -38,8 +39,8 @@ public sealed class BooklyApiFactory(string connectionString, string? apiKey = n
         var (scope, db) = CreateDbScope();
         using (scope)
         {
-            await db.Books.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
-            await db.Authors.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+            // Takes everything that belongs to them along
+            await db.Users.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         }
     }
 

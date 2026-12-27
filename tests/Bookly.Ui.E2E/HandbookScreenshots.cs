@@ -49,15 +49,15 @@ public class HandbookScreenshots : BooklyPageTest
     public async Task Library()
     {
         var desktop = await OpenAsync(Desktop);
-        await ShowAsync(desktop, "/", "Unsere Bibliothek");
+        await ShowAsync(desktop, "/", "Meine Bibliothek");
         await SaveAsync(desktop, "bibliothek");
 
         var phone = await OpenAsync(Phone);
-        await ShowAsync(phone, "/", "Unsere Bibliothek");
+        await ShowAsync(phone, "/", "Meine Bibliothek");
         await SaveAsync(phone, "bibliothek-handy");
 
         var dark = await OpenAsync(Phone, ColorScheme.Dark);
-        await ShowAsync(dark, "/", "Unsere Bibliothek");
+        await ShowAsync(dark, "/", "Meine Bibliothek");
         await SaveAsync(dark, "bibliothek-dunkel");
     }
 
@@ -65,11 +65,11 @@ public class HandbookScreenshots : BooklyPageTest
     public async Task Search()
     {
         var page = await OpenAsync(DesktopWithHeight(620));
-        await ShowAsync(page, "/?q=kafka", "Unsere Bibliothek");
+        await ShowAsync(page, "/?q=kafka", "Meine Bibliothek");
         await Expect(page.GetByText("2 Bücher")).ToBeVisibleAsync();
         await SaveAsync(page, "suche");
 
-        await ShowAsync(page, "/?filter=Lent", "Unsere Bibliothek");
+        await ShowAsync(page, "/?filter=Lent", "Meine Bibliothek");
         await Expect(page.GetByText("2 Bücher")).ToBeVisibleAsync();
         await SaveAsync(page, "filter-verliehen");
     }
@@ -78,7 +78,7 @@ public class HandbookScreenshots : BooklyPageTest
     public async Task Book()
     {
         var page = await OpenAsync(DesktopWithHeight(1000));
-        await ShowAsync(page, "/?q=schachnovelle", "Unsere Bibliothek");
+        await ShowAsync(page, "/?q=schachnovelle", "Meine Bibliothek");
         await page.GetByRole(AriaRole.Link, new() { Name = "Schachnovelle" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Schachnovelle" })).ToBeVisibleAsync();
         await SaveAsync(page, "buch");
@@ -88,7 +88,7 @@ public class HandbookScreenshots : BooklyPageTest
         await Expect(confirm).ToContainTextAsync("Wirklich löschen?");
         await SaveAsync(confirm, "buch-loeschen");
 
-        await ShowAsync(page, "/?q=krambambuli", "Unsere Bibliothek");
+        await ShowAsync(page, "/?q=krambambuli", "Meine Bibliothek");
         await page.GetByRole(AriaRole.Link, new() { Name = "Krambambuli" }).ClickAsync();
         var lending = page.Locator("section.card").Filter(new() { HasText = "Verleih" });
         await Expect(lending).ToContainTextAsync("Verliehen an Anna");

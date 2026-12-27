@@ -16,7 +16,7 @@ public class CoverUseCaseTests : LibraryTestBase
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private LoadCoverUseCase LoadCover =>
-        new(Books, new CoverLookup([_source], NullLogger<CoverLookup>.Instance), _source, Db, Time);
+        new(new CoverLookup([_source], NullLogger<CoverLookup>.Instance), _source, Db, Time);
 
     [Fact]
     public async Task Load_FindsStoresAndThenServesFromTheDatabase()

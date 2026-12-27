@@ -1,6 +1,6 @@
 # Bookly Benutzerhandbuch
 
-Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bookly holt Titel, Autor und Cover aus den Katalogen, und ihr seht jederzeit, was im Regal steht, was gelesen ist und wer sich was ausgeborgt hat.
+Bookly ist deine Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bookly holt Titel, Autor und Cover aus den Katalogen, und du siehst jederzeit, was im Regal steht, was gelesen ist und wer sich was ausgeborgt hat.
 
 ![Die Bibliothek mit Suche, Filtern und den Büchern als Kacheln](bilder/bibliothek.png)
 
@@ -19,6 +19,7 @@ Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Boo
 | [Bücher finden](finden.md) | Suche, Filter, Sortierung |
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
+| [Mehrere Benutzer](benutzer.md) | Eigene Bibliothek für jeden, Bücher übergeben |
 | [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
 | [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 

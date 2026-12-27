@@ -83,8 +83,15 @@ public interface IDeleteAuthorUseCase
 
 /// <summary>
 /// Liefert das Cover aus dem eigenen Bestand. Fehlt es dort, wird es gesucht, geladen und gespeichert.
+/// Prüft nicht, wem das Buch gehört; Anfragen von Benutzern gehen über <see cref="IGetCoverUseCase"/>.
 /// </summary>
 public interface ILoadCoverUseCase
+{
+    Task<CoverFile?> ExecuteAsync(int bookId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Liefert das Cover eines Buchs, das der Benutzer sehen darf.</summary>
+public interface IGetCoverUseCase
 {
     Task<CoverFile?> ExecuteAsync(int bookId, CancellationToken cancellationToken = default);
 }
@@ -94,4 +101,17 @@ public interface IFillMissingCoversUseCase
 {
     /// <returns>Anzahl der neu gespeicherten Cover.</returns>
     Task<int> ExecuteAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>Findet das Konto zur geprüften E-Mail-Adresse und legt es beim ersten Mal an.</summary>
+public interface ISignInUseCase
+{
+    /// <returns>Nummer des Benutzers, null bei einer ungültigen Adresse.</returns>
+    Task<int?> ExecuteAsync(string? email, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Gibt der Bibliothek aus der Zeit vor den Benutzern ihren Besitzer.</summary>
+public interface IAssignFirstOwnerUseCase
+{
+    Task ExecuteAsync(string? email, CancellationToken cancellationToken = default);
 }

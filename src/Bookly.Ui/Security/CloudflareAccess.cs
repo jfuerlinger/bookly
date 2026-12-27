@@ -28,6 +28,7 @@ public sealed class CloudflareAccessOptions
 internal static class CloudflareAccess
 {
     public const string TokenHeader = "Cf-Access-Jwt-Assertion";
+    public const string EmailClaim = "email";
 
     public static void AddCloudflareAccess(this WebApplicationBuilder builder)
     {
@@ -63,7 +64,7 @@ internal static class CloudflareAccess
                     ValidIssuer = issuer,
                     ValidAudience = options.Audience,
                     ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
-                    NameClaimType = "email",
+                    NameClaimType = EmailClaim,
                 };
                 jwt.Events = new JwtBearerEvents
                 {
@@ -79,7 +80,11 @@ internal static class CloudflareAccess
             });
 
         builder.Services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                // Service tokens have no address and therefore no library
+                .RequireClaim(EmailClaim)
+                .Build());
     }
 
     /// <summary>Cloudflare publishes only a key set, not a full OpenID discovery document.</summary>

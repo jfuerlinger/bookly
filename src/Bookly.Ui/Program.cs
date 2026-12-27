@@ -4,6 +4,7 @@ using Bookly.Client;
 using Bookly.Ui.Components;
 using Bookly.Ui.Security;
 using Bookly.Ui.Services;
+using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -27,8 +28,16 @@ if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
         .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
 }
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Visitor>();
+builder.Services.AddScoped<CircuitHandler, Visitor.CircuitWatcher>();
+
 builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
-builder.Services.AddHttpClient<BooklyApi>(ConfigureApiClient);
+builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddTypedClient((client, services) =>
+{
+    services.GetRequiredService<Visitor>().AddTo(client);
+    return new BooklyApi(client);
+});
 builder.Services.AddLibraryMcp();
 builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 

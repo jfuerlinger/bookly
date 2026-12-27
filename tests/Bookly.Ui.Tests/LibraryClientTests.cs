@@ -19,7 +19,7 @@ public class LibraryClientTests
     }
 
     private static LibraryClient Create(HttpMessageHandler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://api") }, NullLogger<LibraryClient>.Instance);
+        new(new HttpClient(handler) { BaseAddress = new Uri("http://api") }, TestVisitor.Create(), NullLogger<LibraryClient>.Instance);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 

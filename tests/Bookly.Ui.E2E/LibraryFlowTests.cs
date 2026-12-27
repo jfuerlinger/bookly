@@ -31,7 +31,7 @@ public class LibraryFlowTests : BooklyPageTest
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Löschen" }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { Name = "Ja, löschen" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Unsere Bibliothek" })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Meine Bibliothek" })).ToBeVisibleAsync();
     }
 
     [Test]

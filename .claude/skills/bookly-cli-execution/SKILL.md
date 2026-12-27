@@ -11,7 +11,7 @@ Projekt: `src/Bookly.Cli`, Programmname `bookly`. Die CLI spricht nur mit der HT
 
 - .NET SDK laut `global.json`
 - Eine laufende API, z. B. lokal ueber `aspire start` auf `http://localhost:5199`
-- Adresse ueber `BOOKLY_SERVER` oder `bookly login <adresse>`; `BOOKLY_API_KEY` nur fuer direkten Zugriff auf eine geschuetzte API. Schluessel nie in Dateien im Repo schreiben.
+- Adresse ueber `BOOKLY_SERVER` oder `bookly login <adresse>`; `BOOKLY_API_KEY` und `BOOKLY_USER` (E-Mail-Adresse des Benutzers) nur fuer direkten Zugriff auf eine geschuetzte API. Schluessel nie in Dateien im Repo schreiben.
 - `BOOKLY_CONFIG_DIR` verlegt die gespeicherte Anmeldung, praktisch fuer Tests.
 
 ## Ausfuehren
@@ -51,6 +51,6 @@ Die Tests starten die echte API mit PostgreSQL und brauchen eine Container-Runti
 
 ## Fehlerbehebung
 
-- Exit-Code 3 trotz lokaler API: Die API laeuft mit `InternalApi:Key`, dann `BOOKLY_API_KEY` setzen.
+- Exit-Code 3 trotz lokaler API: Die API laeuft mit `InternalApi:Key`, dann `BOOKLY_API_KEY` und `BOOKLY_USER` setzen.
 - `Der Anmeldedienst hat die CLI nicht zugelassen`: In Cloudflare Access fehlt „Allow loopback clients“ bei Managed OAuth.
 - `book add-by-isbn` findet nichts: Die Kataloge kennen die ISBN nicht oder sind nicht erreichbar, dann `book add-manual --isbn`.

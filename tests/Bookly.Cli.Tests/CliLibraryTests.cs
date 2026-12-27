@@ -175,6 +175,8 @@ public sealed class CliLibraryTests(PostgresContainer postgres) : ApiTestBase(po
 
         Assert.Equal(3, (await cli.RunAsync("library", "stats")).ExitCode);
         cli.Variables["BOOKLY_API_KEY"] = key;
+        Assert.Contains("Benutzer fehlt", (await cli.RunAsync("library", "stats")).Error);
+        cli.Variables["BOOKLY_USER"] = "reader@example.com";
         Assert.Equal(0, (await cli.RunAsync("library", "stats")).ExitCode);
     }
 }

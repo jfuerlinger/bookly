@@ -1,6 +1,7 @@
 using System.Net;
 using Bookly.Api.Integration.Tests.Infrastructure;
 using Bookly.Api.Security;
+using Bookly.Contracts;
 using Microsoft.Extensions.Options;
 
 namespace Bookly.Api.Integration.Tests;
@@ -18,12 +19,30 @@ public sealed class ApiKeyIntegrationTests(PostgresContainer postgres)
     {
         await using var factory = new BooklyApiFactory(postgres.ConnectionString, Key);
         using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(UserHeader.Name, "reader@example.com");
         if (sent is not null)
             client.DefaultRequestHeaders.Add(ApiKeyOptions.HeaderName, sent);
 
         var response = await client.GetAsync("/api/library/books", TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("nobody")]
+    [InlineData("A B <a@example.com>")]
+    public async Task Production_RequiresAUser(string? user)
+    {
+        await using var factory = new BooklyApiFactory(postgres.ConnectionString, Key);
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(ApiKeyOptions.HeaderName, Key);
+        if (user is not null)
+            client.DefaultRequestHeaders.Add(UserHeader.Name, UserHeader.Encode(user));
+
+        var response = await client.GetAsync("/api/library/books", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

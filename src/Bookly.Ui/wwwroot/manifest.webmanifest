@@ -1,7 +1,7 @@
 {
   "name": "Bookly",
   "short_name": "Bookly",
-  "description": "Unsere Bibliothek",
+  "description": "Meine Bibliothek",
   "lang": "de-AT",
   "start_url": "/",
   "scope": "/",
