@@ -1,0 +1,17 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#f4d7d9' />
+<path d='M0 170 q200 50 400 0 V200 q-200 40 -400 0 z' fill='#6d8a5a' />
+<circle cx='20' cy='180' r='22' fill='#6d8a5a' />
+<circle cx='70' cy='205' r='22' fill='#6d8a5a' />
+<circle cx='130' cy='200' r='22' fill='#6d8a5a' />
+<circle cx='270' cy='205' r='22' fill='#6d8a5a' />
+<circle cx='330' cy='200' r='22' fill='#6d8a5a' />
+<circle cx='385' cy='185' r='22' fill='#6d8a5a' />
+<path d='M140 200 L170 440 M260 200 L230 440' fill='none' stroke='#7a5a3a' stroke-width='5'/>
+<rect x='150' y='438' width='100' height='12' fill='#7a5a3a' />
+<circle cx='200' cy='325' r='24' fill='#6b3f2a' />
+<path d='M178 352 h44 l34 100 h-112 z' fill='#b8405e' />
+<path d='M185 452 v50 M215 452 v50' fill='none' stroke='#3a2730' stroke-width='9' stroke-linecap='round'/>
+<text x='200' y='95' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='58' font-weight='bold' fill='#6b2237' text-anchor='middle' letter-spacing='0'>Effi Briest</text>
+<text x='200' y='140' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='25' font-weight='normal' fill='#6b2237' text-anchor='middle' letter-spacing='0'>Theodor Fontane</text>
+</svg>

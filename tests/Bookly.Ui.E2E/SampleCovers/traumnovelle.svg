@@ -1,0 +1,15 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#1b1f4b' />
+<circle cx='290' cy='190' r='70' fill='#f3e3a2' />
+<circle cx='262' cy='175' r='62' fill='#1b1f4b' />
+<circle cx='60' cy='200' r='3' fill='#fff' />
+<circle cx='110' cy='150' r='3' fill='#fff' />
+<circle cx='170' cy='220' r='3' fill='#fff' />
+<circle cx='50' cy='290' r='3' fill='#fff' />
+<circle cx='350' cy='300' r='3' fill='#fff' />
+<circle cx='210' cy='170' r='3' fill='#fff' />
+<path d='M70 370 q130 -60 260 0 q10 90 -60 90 q-45 0 -70 -40 q-25 40 -70 40 q-70 0 -60 -90 z' fill='#c23a5b' />
+<ellipse cx='140' cy='400' rx='30' ry='15' fill='#1b1f4b'/><ellipse cx='260' cy='400' rx='30' ry='15' fill='#1b1f4b'/>
+<text x='200' y='85' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='48' font-weight='bold' fill='#fff' text-anchor='middle' letter-spacing='0'>Traumnovelle</text>
+<text x='200' y='550' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='26' font-weight='normal' fill='#f3e3a2' text-anchor='middle' letter-spacing='0'>Arthur Schnitzler</text>
+</svg>

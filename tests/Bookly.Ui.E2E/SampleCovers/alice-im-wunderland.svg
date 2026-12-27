@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#8fd0c8' />
+<path d='M30 600 q10 -60 0 -110 q-12 60 0 110 z' fill='#3f8f78' /><path d='M70 600 q10 -60 0 -80 q-12 60 0 80 z' fill='#3f8f78' /><path d='M330 600 q10 -60 0 -90 q-12 60 0 90 z' fill='#3f8f78' /><path d='M370 600 q10 -60 0 -120 q-12 60 0 120 z' fill='#3f8f78' />
+<g transform='rotate(-14 150 370)'>
+<rect x='85' y='275' width='130' height='190' fill='#fff' rx='12'/>
+<path d='M150 410 l-36 -42 q-10 -28 16 -32 q14 0 20 16 q6 -16 20 -16 q26 4 16 32 z' fill='#d23c4e' />
+</g><g transform='rotate(12 260 390)'>
+<rect x='195' y='295' width='130' height='190' fill='#fff' rx='12'/>
+<path d='M260 350 q50 40 38 62 q-14 18 -32 2 l8 26 h-28 l8 -26 q-18 16 -32 -2 q-12 -22 38 -62 z' fill='#222' />
+</g>
+<text x='200' y='85' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='52' font-weight='bold' fill='#22405c' text-anchor='middle' letter-spacing='0'>Alice im</text>
+<text x='200' y='142' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='52' font-weight='bold' fill='#22405c' text-anchor='middle' letter-spacing='0'>Wunderland</text>
+<text x='200' y='190' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='25' font-weight='normal' fill='#22405c' text-anchor='middle' letter-spacing='0'>Lewis Carroll</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#f6f1e4' />
+<rect x='0' y='0' width='400' height='30' fill='#b3202c' />
+<rect x='0' y='570' width='400' height='30' fill='#b3202c' />
+<path d='M100 300 v150 q100 50 200 0 v-150 z' fill='#b3202c' />
+<ellipse cx='200' cy='300' rx='100' ry='34' fill='#fff' stroke='#d6a531' stroke-width='10'/>
+<path d='M100 330 l40 135 l40 -115 l40 120 l40 -120 l40 95' fill='none' stroke='#d6a531' stroke-width='6'/>
+<path d='M90 210 L210 300 M320 200 L215 300' fill='none' stroke='#5b3a22' stroke-width='11' stroke-linecap='round'/>
+<text x='200' y='105' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='44' font-weight='bold' fill='#222' text-anchor='middle' letter-spacing='0'>Radetzkymarsch</text>
+<text x='200' y='150' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='25' font-weight='normal' fill='#b3202c' text-anchor='middle' letter-spacing='0'>Joseph Roth</text>
+</svg>

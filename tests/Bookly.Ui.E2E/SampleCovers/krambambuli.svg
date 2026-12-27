@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#2f5d50' />
+<circle cx='200' cy='350' r='150' fill='#dfe8c8' />
+<path d='M110 480 q-10 -110 60 -130 l10 -50 q10 -40 55 -40 q30 0 40 25 l38 14 q6 22 -20 28 l-32 6 q-6 40 6 70 q10 40 6 77 h-30 l-6 -60 h-50 l-14 60 z' fill='#5b3a22' />
+<path d='M188 268 q-26 10 -22 70 q22 10 34 -14 z' fill='#3a2414' />
+<circle cx='246' cy='288' r='5' fill='#fff' />
+<text x='200' y='85' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='50' font-weight='bold' fill='#f4efd9' text-anchor='middle' letter-spacing='0'>Krambambuli</text>
+<text x='200' y='555' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='24' font-weight='normal' fill='#f4efd9' text-anchor='middle' letter-spacing='0'>M. von Ebner-Eschenbach</text>
+</svg>

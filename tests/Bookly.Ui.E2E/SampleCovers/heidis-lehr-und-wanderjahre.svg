@@ -1,0 +1,19 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600' viewBox='0 0 400 600'>
+<rect x='0' y='0' width='400' height='600' fill='#aee0f5' />
+<circle cx='320' cy='215' r='34' fill='#ffd34d' />
+<path d='M-20 420 L90 230 L170 350 L260 210 L430 430 z' fill='#7d93a8' />
+<path d='M90 230 l-30 52 l24 -8 l12 14 l14 -18 l14 4 z M260 210 l-38 60 l28 -10 l16 18 l16 -20 l26 6 z' fill='#fff' />
+<path d='M0 430 q100 -60 200 -10 t200 -10 V600 H0 z' fill='#67ad4b' />
+<rect x='235' y='400' width='90' height='55' fill='#8a5a33' />
+<path d='M222 404 l58 -44 l58 44 z' fill='#5a3519' />
+<rect x='268' y='425' width='22' height='30' fill='#f3d9a4' />
+<circle cx='40' cy='480' r='6' fill='#e4475b' />
+<circle cx='90' cy='520' r='6' fill='#e4475b' />
+<circle cx='150' cy='470' r='6' fill='#e4475b' />
+<circle cx='190' cy='540' r='6' fill='#e4475b' />
+<circle cx='340' cy='510' r='6' fill='#e4475b' />
+<circle cx='300' cy='560' r='6' fill='#e4475b' />
+<text x='200' y='70' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='40' font-weight='bold' fill='#1f3c57' text-anchor='middle' letter-spacing='0'>Heidis Lehr- und</text>
+<text x='200' y='118' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='40' font-weight='bold' fill='#1f3c57' text-anchor='middle' letter-spacing='0'>Wanderjahre</text>
+<text x='200' y='158' font-family='Georgia,Gelasio,Liberation Serif,serif' font-size='24' font-weight='normal' fill='#1f3c57' text-anchor='middle' letter-spacing='0'>Johanna Spyri</text>
+</svg>

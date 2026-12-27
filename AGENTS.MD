@@ -131,7 +131,7 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 ## Benutzerdokumentation (Nicht verhandelbar)
 1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.
 2. Neue Bereiche bekommen ein eigenes Kapitel, verlinkt in der Kapitel-Tabelle der README des Handbuchs.
-3. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder.
+3. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder: Jedes Beispielbuch hat ein selbst gestaltetes Cover in `tests/Bookly.Ui.E2E/SampleCovers`.
 4. Pull Requests mit sichtbaren Aenderungen ohne angepasstes Handbuch gelten als unvollstaendig.
 
 ## Benutzerdokumentation (Nicht verhandelbar)
