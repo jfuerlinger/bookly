@@ -32,7 +32,9 @@ Unter **Gerade gescannt** steht zu jedem Buch das Ergebnis:
 
 **Entfernen** räumt einen fehlgeschlagenen Eintrag aus der Liste. In der Bibliothek ändert sich dadurch nichts, denn gespeichert war davon noch nichts.
 
-Die Buchdaten kommen aus der Deutschen Nationalbibliothek, Open Library und Google Books. Welche Quelle es war, steht beim Buch unter **Details**.
+Die Buchdaten kommen aus der Deutschen Nationalbibliothek, Open Library und Google Books. Fehlt danach noch etwas, versucht Bookly es zusätzlich bei Amazon. Amazon sperrt solche Abfragen manchmal, dann bleibt die Lücke. Woher der Titel stammt, steht beim Buch unter **Details**.
+
+Hat kein Katalog ein Cover, sucht Bookly es über die ISBN zuerst bei Amazon, dann bei Google.
 
 Ein Buch von der Merkliste ist jetzt im Regal? Ein neuer Scan ändert den Status nicht. Öffne das Buch und tippe auf **Ungelesen**.
 

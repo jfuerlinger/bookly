@@ -28,6 +28,8 @@
     <!-- Model Context Protocol -->
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.5.0" />
+    <!-- HTML parsing (Amazon product pages) -->
+    <PackageVersion Include="AngleSharp" Version="1.11.4" />
     <!-- OpenTelemetry -->
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />

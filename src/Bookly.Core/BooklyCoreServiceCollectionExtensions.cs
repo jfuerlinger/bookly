@@ -21,15 +21,34 @@ public static class BooklyCoreServiceCollectionExtensions
         });
         services.AddHttpClient<DnbProvider>(client => client.Timeout = ProviderTimeout);
         services.AddHttpClient<GoogleBooksProvider>(client => client.Timeout = ProviderTimeout);
+        services.AddSingleton<AmazonAccess>();
+        services.AddHttpClient<AmazonProvider>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+            client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("de-DE,de;q=0.9");
+        })
+            // Without the host's automatic retries: after a block Amazon must not be asked again.
+            .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
 
         // Order = priority
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<DnbProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<OpenLibraryProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
+        services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<AmazonProvider>());
         services.AddScoped<BookLookupOrchestrator>();
 
-        // Cover sources for books whose catalog entry has none, order = priority
+        // Cover sources for books whose catalog entry has none, order = priority.
+        // Amazon first: Google's images are often only 128 pixels wide.
+        services.AddHttpClient<AmazonCoverFinder>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        })
+            .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
         services.AddHttpClient<GoogleBooksCoverFinder>(client => client.Timeout = ProviderTimeout);
+        services.AddTransient<ICoverFinder>(sp => sp.GetRequiredService<AmazonCoverFinder>());
         services.AddTransient<ICoverFinder>(sp => sp.GetRequiredService<GoogleBooksCoverFinder>());
         services.AddScoped<CoverLookup>();
         services.AddHttpClient<ICoverDownloader, CoverDownloader>(client =>
