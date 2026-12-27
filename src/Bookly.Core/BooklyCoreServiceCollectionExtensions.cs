@@ -27,6 +27,17 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<OpenLibraryProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
         services.AddScoped<BookLookupOrchestrator>();
+
+        // Cover sources for books whose catalog entry has none, order = priority
+        services.AddHttpClient<GoogleBooksCoverFinder>(client => client.Timeout = ProviderTimeout);
+        services.AddTransient<ICoverFinder>(sp => sp.GetRequiredService<GoogleBooksCoverFinder>());
+        services.AddScoped<CoverLookup>();
+        services.AddHttpClient<ICoverDownloader, CoverDownloader>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.MaxResponseContentBufferSize = CoverDownloader.MaxBytes;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        });
         services.AddScoped<IIsbnMetadataService, IsbnMetadataService>();
 
         services.AddScoped<IBookRepository, BookRepository>();
@@ -46,6 +57,8 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IAddAuthorUseCase, AddAuthorUseCase>();
         services.AddScoped<IUpdateAuthorUseCase, UpdateAuthorUseCase>();
         services.AddScoped<IDeleteAuthorUseCase, DeleteAuthorUseCase>();
+        services.AddScoped<ILoadCoverUseCase, LoadCoverUseCase>();
+        services.AddScoped<IFillMissingCoversUseCase, FillMissingCoversUseCase>();
 
         return services;
     }

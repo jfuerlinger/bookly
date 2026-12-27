@@ -102,7 +102,15 @@ internal sealed class CliApp(CliEnvironment environment)
                 throw new CliException("Nichts gelöscht.");
         }
 
-        var output = ResultWriter.Format(await verb.ExecuteAsync(api, input, ct), line.Format);
+        var result = await verb.ExecuteAsync(api, input, ct);
+        if (result is ImageFile image)
+        {
+            var path = line.File ?? throw new CliException("Ein Bild braucht einen Dateinamen, z. B. --file cover.jpg");
+            await File.WriteAllBytesAsync(path, image.Content, ct);
+            return ExitCode.Success;
+        }
+
+        var output = ResultWriter.Format(result, line.Format);
         if (line.File is { } file)
             await File.WriteAllTextAsync(file, output + "\n", ct);
         else

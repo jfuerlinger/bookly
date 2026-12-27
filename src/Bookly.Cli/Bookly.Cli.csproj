@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>bookly</AssemblyName>
     <Version>1.0.0</Version>
+    <!-- Runs on systems without ICU; the CLI does not sort or format by culture. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>

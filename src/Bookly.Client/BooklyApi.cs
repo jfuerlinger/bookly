@@ -4,6 +4,8 @@ using System.Text.Json;
 
 namespace Bookly.Client;
 
+public sealed record ImageFile(byte[] Content, string ContentType);
+
 /// <summary>The HTTP API under /api/library; the client's BaseAddress is the server.</summary>
 public sealed class BooklyApi(HttpClient http)
 {
@@ -16,6 +18,15 @@ public sealed class BooklyApi(HttpClient http)
 
     public Task<T> PutAsync<T>(string path, object body, CancellationToken ct) =>
         SendAsync<T>(HttpMethod.Put, path, body, ct);
+
+    public async Task<ImageFile> GetImageAsync(string path, CancellationToken ct)
+    {
+        using var response = await SendAsync(HttpMethod.Get, path, null, ct);
+        var contentType = response.Content.Headers.ContentType?.MediaType;
+        return contentType?.StartsWith("image/", StringComparison.Ordinal) == true
+            ? new ImageFile(await response.Content.ReadAsByteArrayAsync(ct), contentType)
+            : throw NotBookly();
+    }
 
     public async Task DeleteAsync(string path, CancellationToken ct)
     {
@@ -69,10 +80,12 @@ public sealed class BooklyApi(HttpClient http)
         }
         catch (JsonException ex)
         {
-            throw new BooklyApiException(
-                BooklyApiError.Unavailable, "Der Server hat nicht wie Bookly geantwortet. Stimmt die Adresse?", ex);
+            throw NotBookly(ex);
         }
     }
+
+    private static BooklyApiException NotBookly(Exception? inner = null) =>
+        new(BooklyApiError.Unavailable, "Der Server hat nicht wie Bookly geantwortet. Stimmt die Adresse?", inner);
 
     private static async Task<BooklyApiException> ToExceptionAsync(HttpResponseMessage response, CancellationToken ct)
     {

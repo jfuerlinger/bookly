@@ -37,6 +37,8 @@ public static class BooklyMcpServer
         try
         {
             var result = await verb.ExecuteAsync(api, VerbInput.FromJson(verb, arguments ?? []), ct);
+            if (result is ImageFile image)
+                return new CallToolResult { Content = [ImageContentBlock.FromBytes(image.Content, image.ContentType)] };
             return Text(JsonSerializer.Serialize(result, result.GetType(), BooklyJson.Options));
         }
         catch (Exception ex) when (ex is VerbInputException or BooklyApiException)

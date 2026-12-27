@@ -14,7 +14,7 @@ public class IsbnMetadataServiceTests
         var orchestrator = new BookLookupOrchestrator(
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
-        var service = new IsbnMetadataService(orchestrator);
+        var service = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
 
         var result = await service.ResolveIsbnAsync("9780306406157");
 
@@ -30,7 +30,7 @@ public class IsbnMetadataServiceTests
         var orchestrator = new BookLookupOrchestrator(
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
-        var service = new IsbnMetadataService(orchestrator);
+        var service = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
 
         var result = await service.ResolveIsbnAsync("9780306406157");
 
@@ -46,7 +46,7 @@ public class IsbnMetadataServiceTests
         var orchestrator = new BookLookupOrchestrator(
             [primary, secondary],
             NullLogger<BookLookupOrchestrator>.Instance);
-        var service = new IsbnMetadataService(orchestrator);
+        var service = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
 
         var result = await service.ResolveIsbnAsync("9780306406157");
 

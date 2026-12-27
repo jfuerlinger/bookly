@@ -35,7 +35,7 @@ export async function start(video, dotnet) {
     return 'Die Kamera steht nur über HTTPS zur Verfügung.';
   }
 
-  const current = { running: true, stream: null };
+  const current = { running: true, stream: null, audio: null, hintTimer: 0 };
   session = current;
 
   try {
@@ -52,6 +52,8 @@ export async function start(video, dotnet) {
     }
     video.srcObject = stream;
     await video.play();
+    // Safari allows sound without a direct tap only while the camera is running
+    if (!navigator.vibrate) current.audio = new AudioContext();
     scan(lib, video, dotnet, current);
     return null;
   } catch (error) {
@@ -72,6 +74,34 @@ export function stop() {
 
 function release(current) {
   current.stream?.getTracks().forEach((track) => track.stop());
+  current.audio?.close();
+  current.audio = null;
+}
+
+/** Confirms a recognized code at once, before the book is looked up. */
+function confirmScan(video, current) {
+  const camera = video.parentElement;
+  camera.classList.add('is-recognized');
+  clearTimeout(current.hintTimer);
+  current.hintTimer = setTimeout(() => camera.classList.remove('is-recognized'), 1500);
+
+  // Safari on the iPhone cannot vibrate, so it beeps instead
+  if (navigator.vibrate) navigator.vibrate(200);
+  else if (current.audio) beep(current.audio);
+}
+
+function beep(audio) {
+  // A blocked sound must not stop the scanner
+  audio.resume().catch(() => {});
+  const tone = audio.createOscillator();
+  const volume = audio.createGain();
+  const end = audio.currentTime + 0.15;
+  tone.frequency.value = 1000;
+  volume.gain.setValueAtTime(0.2, audio.currentTime);
+  volume.gain.exponentialRampToValueAtTime(0.001, end);
+  tone.connect(volume).connect(audio.destination);
+  tone.start();
+  tone.stop(end);
 }
 
 async function scan(lib, video, dotnet, current) {
@@ -91,7 +121,7 @@ async function scan(lib, video, dotnet, current) {
         // The same book usually stays in view for many frames
         if (code && code !== lastCode && current.running) {
           lastCode = code;
-          navigator.vibrate?.(60);
+          confirmScan(video, current);
           await dotnet.invokeMethodAsync('OnScannedAsync', code);
         }
       } catch (error) {

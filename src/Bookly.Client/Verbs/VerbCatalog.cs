@@ -101,6 +101,13 @@ public static class VerbCatalog
             Parameters = [Id],
             ExecuteAsync = async (api, input, ct) => await api.GetAsync<BookDto>($"books/{input.Id}", ct),
         },
+        new("book", "cover", "Coverbild eines Buchs holen")
+        {
+            Effect = VerbEffect.Read,
+            Endpoints = ["GetCover"],
+            Parameters = [Id],
+            ExecuteAsync = async (api, input, ct) => await api.GetImageAsync($"books/{input.Id}/cover", ct),
+        },
         new("book", "update", "Angaben eines Buchs ändern; nicht genannte bleiben, leere werden gelöscht")
         {
             Effect = VerbEffect.Change,

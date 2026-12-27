@@ -48,6 +48,7 @@ public sealed class CloudflareAccessTests : IDisposable
     [InlineData("/")]
     [InlineData("/stats")]
     [InlineData("/export")]
+    [InlineData("/mcp")]
     [InlineData("/_blazor/negotiate")]
     public async Task WithoutToken_IsRejected(string path) =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await GetAsync(path, null)).StatusCode);
