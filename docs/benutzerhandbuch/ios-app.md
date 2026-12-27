@@ -33,6 +33,8 @@ Die Anmeldung hält etwa 30 Tage. Abmelden kannst du dich in der **Bibliothek** 
 
 <img src="bilder/ios-scannen.png" alt="Scannen in der App mit einem aufgenommenen Buch und einer unbekannten ISBN" width="300">
 
+Das Bild stammt von einem Gerät ohne Kamera. Bei dir ist oben das Kamerabild zu sehen.
+
 Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeuten dasselbe wie auf der Website, siehe [Bücher scannen](scannen.md#was-nach-dem-scan-passiert). Einen fehlgeschlagenen Eintrag entfernst du, indem du ihn nach links wischst.
 
 ## Schnell scannen mit dem Widget

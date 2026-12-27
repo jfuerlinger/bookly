@@ -8,13 +8,13 @@ nonisolated final class BooklyUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor private func launch(demo: Bool = true) {
-        app.launchArguments = demo ? ["-demo"] : []
+    @MainActor private func launch(_ arguments: String...) {
+        app.launchArguments = arguments
         app.launch()
     }
 
     @MainActor func testBrowseSearchAndRead() {
-        launch()
+        launch("-demo")
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         capture("1-bibliothek")
 
@@ -32,7 +32,7 @@ nonisolated final class BooklyUITests: XCTestCase {
     }
 
     @MainActor func testScanByTyping() {
-        launch()
+        launch("-demo")
         app.tabBars.buttons["Scannen"].tap()
 
         let field = app.textFields["isbn"]
@@ -51,16 +51,14 @@ nonisolated final class BooklyUITests: XCTestCase {
     }
 
     @MainActor func testWidgetLinkOpensTheScanner() {
-        launch()
+        launch("-demo")
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         app.open(URL(string: "bookly://scan")!)
         XCTAssertTrue(app.textFields["isbn"].waitForExistence(timeout: 10))
     }
 
     @MainActor func testStatsInDarkMode() {
-        XCUIDevice.shared.appearance = .dark
-        addTeardownBlock { @MainActor in XCUIDevice.shared.appearance = .light }
-        launch()
+        launch("-demo", "-dark")
         XCTAssertTrue(app.staticTexts["7 Bücher"].waitForExistence(timeout: 20))
         capture("4-bibliothek-dunkel")
 
@@ -70,7 +68,7 @@ nonisolated final class BooklyUITests: XCTestCase {
     }
 
     @MainActor func testSignInIsTheFirstScreen() {
-        launch(demo: false)
+        launch()
         XCTAssertTrue(app.textFields["server"].waitForExistence(timeout: 20))
         capture("6-anmeldung")
     }

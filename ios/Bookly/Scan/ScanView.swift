@@ -199,6 +199,7 @@ private struct ScanRow: View {
                                 .lineLimit(1)
                         }
                         Label(isNew ? "Aufgenommen" : "War schon da (\(book.status.label))", systemImage: "checkmark.circle")
+                            .labelStyle(.inline)
                             .font(.caption)
                             .foregroundStyle(Color.success)
                     }

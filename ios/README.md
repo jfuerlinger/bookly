@@ -33,7 +33,7 @@ io.github.jfuerlinger.bookly:/oauth/callback
 
 ## Entwickeln
 
-Mit dem Startargument `-demo` (im Scheme vorbereitet, aber ausgeschaltet) läuft ein Debug-Build ohne Server mit einer Beispielbibliothek. Gegen den lokalen Server geht es mit der Adresse `http://localhost:5044`. Der Simulator hat keine Kamera, dort die ISBN eintippen.
+Mit dem Startargument `-demo` (im Scheme vorbereitet, aber ausgeschaltet) läuft ein Debug-Build ohne Server mit einer Beispielbibliothek, mit `-dark` dazu im dunklen Modus. Gegen den lokalen Server geht es mit der Adresse `http://localhost:5044`. Der Simulator hat keine Kamera, dort die ISBN eintippen.
 
 ```bash
 cd ios

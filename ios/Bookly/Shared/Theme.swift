@@ -64,6 +64,20 @@ struct Badge: View {
     }
 }
 
+/// Symbol direkt neben dem Text. In Listen rückt das System den Text sonst weit ein.
+struct InlineLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == InlineLabelStyle {
+    static var inline: InlineLabelStyle { InlineLabelStyle() }
+}
+
 struct ErrorText: View {
     let text: String
 
@@ -73,6 +87,7 @@ struct ErrorText: View {
 
     var body: some View {
         Label(text, systemImage: "exclamationmark.circle")
+            .labelStyle(.inline)
             .font(.callout)
             .foregroundStyle(Color.failure)
     }

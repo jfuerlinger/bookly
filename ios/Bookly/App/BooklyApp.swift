@@ -10,6 +10,7 @@ struct BooklyApp: App {
                 #if DEBUG
                 if CommandLine.arguments.contains("-demo") {
                     MainView(service: DemoLibrary(), signOut: nil)
+                        .preferredColorScheme(CommandLine.arguments.contains("-dark") ? .dark : nil)
                 } else {
                     content
                 }

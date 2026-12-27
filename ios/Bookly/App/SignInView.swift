@@ -31,7 +31,10 @@ struct SignInView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     TextField("books.example.com", text: $address)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.plain)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 50)
+                        .background(Color.neutralSoft, in: .rect(cornerRadius: 12))
                         .textContentType(.URL)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
