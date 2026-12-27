@@ -48,6 +48,7 @@ public sealed class CloudflareAccessTests : IDisposable
     [InlineData("/")]
     [InlineData("/stats")]
     [InlineData("/export")]
+    [InlineData("/mcp")]
     [InlineData("/hilfe")]
     [InlineData("/hilfe/bilder/buch.png")]
     [InlineData("/api/library/books")]

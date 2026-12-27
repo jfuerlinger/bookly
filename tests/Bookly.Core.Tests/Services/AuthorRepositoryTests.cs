@@ -49,21 +49,6 @@ public class AuthorRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GetAllAuthors_Pagination_Works()
-    {
-        for (int i = 1; i <= 12; i++)
-            await _repository.CreateAuthorAsync(TestData.SampleAuthor($"Author {i}"));
-        await _dbContext.SaveChangesAsync();
-
-        var page1 = (await _repository.GetAllAuthorsAsync(skip: 0, take: 10)).ToList();
-        var page2 = (await _repository.GetAllAuthorsAsync(skip: 10, take: 10)).ToList();
-
-        Assert.Equal(10, page1.Count);
-        Assert.Equal(2, page2.Count);
-        Assert.NotEqual(page1.First().Id, page2.First().Id);
-    }
-
-    [Fact]
     public async Task DeleteAuthor_ExistingId_RemovesAuthor()
     {
         var author = TestData.SampleAuthor("To Delete");

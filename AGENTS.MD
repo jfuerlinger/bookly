@@ -119,10 +119,20 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 6. Alle anderen Suiten laufen mit `dotnet test --project tests/<Projekt>` (Microsoft.Testing.Platform); die Integrationstests brauchen eine Container-Runtime.
 7. Anleitung zur Durchfuehrung der E2E-Tests (inkl. was zu starten ist): [docs/e2e-tests.md](docs/e2e-tests.md).
 
-## CLI Skill Synchronisation (Nicht verhandelbar)
-1. Bei jeder Aenderung an `Bookly.Cli` (Commands, Handler, Exit-Codes, Parameter, Output-Formate, Konfiguration oder Ausfuehrungsablauf) muss der zugehoerige CLI-Ausfuehrungs-Skill (`.claude/skills/bookly-cli-execution`, Kopie in `.github/skills`) im selben Change-Set mit aktualisiert werden.
-2. Pull Requests mit CLI-Aenderungen ohne aktualisierten CLI-Skill gelten als unvollstaendig.
-3. Der Skill muss die reale Ausfuehrung weiterhin korrekt abbilden (Build/Run/Verify/Troubleshooting) und darf keine veralteten Befehle enthalten.
+## CLI und MCP-Server (Nicht verhandelbar)
+1. Jede Erweiterung oder Anpassung der Anwendung erweitert im selben Change-Set auch die CLI (`Bookly.Cli`) und den MCP-Server (`Bookly.Mcp`). Jeder API-Endpoint hat ein Verb, jedes Feld einen Parameter.
+2. Der MCP-Server hat immer denselben Funktionsumfang wie die CLI. Beide entstehen aus `VerbCatalog` in `Bookly.Client`: Neue Funktionen dort eintragen, nie nur in einem der beiden. Ausgenommen sind nur Befehle, die das Geraet betreffen (`login`, `logout`, `mcp`).
+3. API-Endpoints brauchen einen Namen (`WithName`). `ParityTests` schlaegt fehl, solange ein Endpoint oder Feld in der CLI fehlt; den Test nicht aufweichen.
+4. Neue Ergebnistypen bekommen eine lesbare Darstellung in `ResultWriter`.
+5. CLI und MCP-Server sprechen nur mit der HTTP-API, nie mit der Datenbank.
+6. Bei jeder Aenderung an der CLI ist der Skill `.claude/skills/bookly-cli-execution` (Kopie in `.github/skills`) mit zu aktualisieren. Er darf keine veralteten Befehle enthalten.
+7. Pull Requests, die eine dieser Regeln verletzen, gelten als unvollstaendig.
+
+## Benutzerdokumentation (Nicht verhandelbar)
+1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.
+2. Neue Bereiche bekommen ein eigenes Kapitel, verlinkt in der Kapitel-Tabelle der README des Handbuchs.
+3. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder.
+4. Pull Requests mit sichtbaren Aenderungen ohne angepasstes Handbuch gelten als unvollstaendig.
 
 ## Benutzerdokumentation (Nicht verhandelbar)
 1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.

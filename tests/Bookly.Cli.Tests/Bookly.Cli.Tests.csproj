@@ -6,9 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-    <PackageReference Include="Moq" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
@@ -17,7 +15,13 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The CLI is tested against the real API, started the same way as in the API's own tests. -->
   <ItemGroup>
+    <Compile Include="..\Bookly.Api.Integration.Tests\Infrastructure\*.cs" LinkBase="Infrastructure" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bookly.Api\Bookly.Api.csproj" />
     <ProjectReference Include="..\..\src\Bookly.Cli\Bookly.Cli.csproj" />
     <ProjectReference Include="..\..\src\Bookly.Core\Bookly.Core.csproj" />
   </ItemGroup>

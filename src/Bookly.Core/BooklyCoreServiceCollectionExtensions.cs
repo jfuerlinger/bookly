@@ -71,6 +71,11 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IGetLibraryStatsUseCase, GetLibraryStatsUseCase>();
         services.AddScoped<IExportLibraryUseCase, ExportLibraryUseCase>();
         services.AddScoped<IImportLibraryUseCase, ImportLibraryUseCase>();
+        services.AddScoped<IListAuthorsUseCase, ListAuthorsUseCase>();
+        services.AddScoped<IGetAuthorUseCase, GetAuthorUseCase>();
+        services.AddScoped<IAddAuthorUseCase, AddAuthorUseCase>();
+        services.AddScoped<IUpdateAuthorUseCase, UpdateAuthorUseCase>();
+        services.AddScoped<IDeleteAuthorUseCase, DeleteAuthorUseCase>();
         services.AddScoped<ILoadCoverUseCase, LoadCoverUseCase>();
         services.AddScoped<IFillMissingCoversUseCase, FillMissingCoversUseCase>();
 

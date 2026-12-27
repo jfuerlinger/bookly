@@ -20,6 +20,7 @@ Bookly ist eure Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Boo
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
 | [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
+| [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
 ## Die fünf Bereiche
 
