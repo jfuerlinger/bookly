@@ -39,6 +39,58 @@ internal static class ResultWriter
             ["Id", "Name", "Bücher"],
             page.Items.Select(a => new[] { Text(a.Id), a.Name, Text(a.BookCount) }))
             + Count(page.Items.Count, page.TotalCount),
+        PagedResult<SharedBookDto> { Items.Count: 0 } => "Keine veröffentlichten Bücher gefunden.",
+        PagedResult<SharedBookDto> page => Grid(
+            ["Id", "Titel", "Autoren", "Von", "km", "Verliehen"],
+            page.Items.Select(b => new[]
+            {
+                Text(b.Id), b.Title, string.Join(", ", b.Authors), $"{b.OwnerName} ({b.OwnerId})", Text(b.DistanceKm), b.IsLent ? "ja" : "",
+            }))
+            + Count(page.Items.Count, page.TotalCount),
+        PagedResult<PersonDto> { Items.Count: 0 } => "Niemanden gefunden.",
+        PagedResult<PersonDto> page => People(page.Items) + Count(page.Items.Count, page.TotalCount),
+        List<PersonDto> { Count: 0 } => "Noch keine Freunde und keine offenen Anfragen.",
+        List<PersonDto> people => People(people),
+        List<BlockedPersonDto> { Count: 0 } => "Deine Sperrliste ist leer.",
+        List<BlockedPersonDto> blocked => Grid(
+            ["Id", "Name", "Gesperrt seit"], blocked.Select(b => new[] { Text(b.Id), b.Name, Time(b.BlockedAtUtc) })),
+        List<PlaceDto> { Count: 0 } => "Keinen Ort gefunden.",
+        List<PlaceDto> places => Grid(
+            ["Ort", "Region", "Land", "Breite", "Länge"],
+            places.Select(p => new[] { p.Name, p.Region ?? "", p.Country ?? "", Text(p.Latitude), Text(p.Longitude) })),
+        List<ConversationDto> { Count: 0 } => "Noch keine Chats.",
+        List<ConversationDto> chats => Grid(
+            ["Id", "Name", "Neu", "Zuletzt", "Nachricht"],
+            chats.Select(c => new[]
+            {
+                Text(c.PersonId), c.PersonName, c.UnreadCount == 0 ? "" : Text(c.UnreadCount), Time(c.LastMessage.SentAtUtc), c.LastMessage.Text,
+            })),
+        PagedResult<MessageDto> { Items.Count: 0 } => "Noch keine Nachrichten.",
+        PagedResult<MessageDto> page => string.Join('\n', page.Items.Select(Line)) + Count(page.Items.Count, page.TotalCount),
+        MessageDto message => Line(message),
+        MarkedAsRead read => $"Als gelesen markiert: {read.Count}",
+        VisibilityResult visibility => $"Geänderte Bücher: {visibility.Changed}",
+        BlockedPersonDto blocked => $"{blocked.Name} ({blocked.Id}) ist gesperrt.",
+        PersonDto person => Fields(
+        [
+            ("Id", person.Id), ("Name", person.Name), ("Beziehung", Label(person.Relationship)),
+            ("Entfernung km", person.DistanceKm), ("Bücher", person.PublishedBooks),
+        ]),
+        ProfileDto profile => Fields(
+        [
+            ("Id", profile.Id),
+            ("Name", profile.Name ?? "(keiner, für andere unsichtbar)"),
+            ("Standort", profile.Location is { } l ? $"{l.Place} ({Text(l.Latitude)}, {Text(l.Longitude)})".Trim() : "(keiner)"),
+            ("Ungelesen", profile.UnreadMessages),
+            ("Anfragen", profile.FriendRequests),
+        ]),
+        SharedBookDto book => Fields(
+        [
+            ("Id", book.Id), ("Titel", book.Title), ("Untertitel", book.Subtitle), ("Autoren", string.Join("; ", book.Authors)),
+            ("ISBN", book.Isbn), ("Verlag", book.Publisher), ("Erschienen", book.PublishedOn), ("Sprache", book.Language),
+            ("Seiten", book.PageCount), ("Von", $"{book.OwnerName} ({book.OwnerId})"), ("Entfernung km", book.DistanceKm),
+            ("Verliehen", book.IsLent ? "ja" : "nein"), ("Beschreibung", book.Description),
+        ]),
         AddedBook added => (added.AlreadyExisted ? "Schon in der Bibliothek:\n" : "") + Table(added.Book),
         BookDto book => Fields(BookFields(book)),
         AuthorDto author => Fields([("Id", author.Id), ("Name", author.Name), ("Bücher", author.BookCount)]),
@@ -79,6 +131,7 @@ internal static class ResultWriter
         ("Fertig", book.FinishedOn),
         ("Verliehen an", book.LentTo),
         ("Verliehen am", book.LentOn),
+        ("Veröffentlicht", book.IsPublished ? "ja" : "nein"),
         ("Notizen", book.Notes),
         ("Beschreibung", book.Description),
         ("Quelle", book.MetadataSource),
@@ -99,6 +152,28 @@ internal static class ResultWriter
         ("Gelesen pro Monat", string.Join(", ", stats.FinishedPerMonth.Where(m => m.Count > 0).Select(m => $"{m.Month:00}/{m.Year}: {m.Count}"))),
     ];
 
+    private static string People(IReadOnlyList<PersonDto> people) => Grid(
+        ["Id", "Name", "Beziehung", "km", "Bücher"],
+        people.Select(p => new[] { Text(p.Id), p.Name, Label(p.Relationship), Text(p.DistanceKm), Text(p.PublishedBooks) }));
+
+    private static string Label(Relationship relationship) => relationship switch
+    {
+        Relationship.Friend => "Freund",
+        Relationship.RequestSent => "angefragt",
+        Relationship.RequestReceived => "möchte dein Freund sein",
+        _ => "",
+    };
+
+    private static string Line(MessageDto message) =>
+        $"{Time(message.SentAtUtc)}  {(message.FromMe ? "Ich" : "Antwort")}: {Printable(message.Text)}";
+
+    private static string Time(DateTime utc) =>
+        DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Texts of others must not control the terminal.</summary>
+    private static string Printable(string value) =>
+        string.Concat(value.Where(c => c == '\n' || !char.IsControl(c)));
+
     private static string Count(int shown, int total) =>
         shown == total ? $"\nGesamt: {total}" : $"\n{shown} von {total}, weiter mit --skip und --take";
 
@@ -106,7 +181,7 @@ internal static class ResultWriter
     {
         var filled = fields.Select(f => (f.Name, Value: Text(f.Value))).Where(f => f.Value.Length > 0).ToList();
         var width = filled.Max(f => f.Name.Length);
-        return string.Join('\n', filled.Select(f => $"{f.Name.PadRight(width)}  {f.Value}"));
+        return string.Join('\n', filled.Select(f => $"{f.Name.PadRight(width)}  {Printable(f.Value)}"));
     }
 
     private static string Grid(string[] headers, IEnumerable<string[]> items)
@@ -121,7 +196,7 @@ internal static class ResultWriter
 
     private static string Shorten(string value)
     {
-        var line = value.ReplaceLineEndings(" ");
+        var line = Printable(value.ReplaceLineEndings(" "));
         return line.Length > MaxColumnWidth ? line[..(MaxColumnWidth - 1)] + "…" : line;
     }
 

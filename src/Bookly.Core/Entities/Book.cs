@@ -6,6 +6,7 @@ public class Book
 {
     public int Id { get; set; }
     public int OwnerId { get; set; }
+    public User? Owner { get; set; }
 
     public string? Isbn10 { get; set; }
     public string? Isbn13 { get; set; }
@@ -34,6 +35,8 @@ public class Book
     public DateOnly? FinishedOn { get; set; }
     public string? LentTo { get; set; }
     public DateOnly? LentOn { get; set; }
+
+    public bool IsPublished { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }

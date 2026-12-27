@@ -22,5 +22,18 @@ internal static class Labels
         _ => sort.ToString(),
     };
 
+    /// <summary>Catalogs often know only the year and then deliver 1 January.</summary>
+    public static string Text(this DateOnly publishedOn) =>
+        publishedOn is { Day: 1, Month: 1 } ? $"{publishedOn.Year}" : $"{publishedOn:d. MMMM yyyy}";
+
+    private static readonly TimeZoneInfo Vienna = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna");
+
+    /// <summary>The server's clock runs in UTC, readers expect the local time.</summary>
+    public static DateTime ToViennaTime(this DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Vienna);
+
+    /// <summary>Everything within a kilometre is "nearby", as locations are only that precise.</summary>
+    public static string Distance(int km) => km <= 1 ? "in deiner Nähe" : $"{km:N0} km entfernt";
+
     public static string CssClass(this ReadingStatus status) => $"badge-{status.ToString().ToLowerInvariant()}";
 }

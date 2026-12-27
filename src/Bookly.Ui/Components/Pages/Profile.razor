@@ -1,0 +1,239 @@
+@page "/profil"
+@inject LibraryClient Library
+@inject IJSRuntime Js
+
+<PageTitle>Profil – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Profil</h1>
+</header>
+
+<Alert Text="@_error" />
+
+@if (_profile is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+}
+else
+{
+    <form class="card form" @onsubmit="SaveNameAsync">
+        <h2>Dein Name</h2>
+        <p class="muted">
+            @if (_profile.Name is null)
+            {
+                <span>Ohne Namen bist du für andere unsichtbar. Wähle einen, wenn du Bücher anbieten, Freunde finden oder schreiben möchtest.</span>
+            }
+            else
+            {
+                <span>So finden und sehen dich andere. Deine E-Mail-Adresse zeigt Bookly niemandem.</span>
+            }
+        </p>
+        <div class="isbn-row">
+            <div class="field">
+                <label for="name">Name <span class="hint">(leer: unsichtbar)</span></label>
+                <input id="name" class="input" maxlength="40" autocomplete="nickname" @bind="_name" />
+            </div>
+            <button type="submit" class="button button-primary" disabled="@_busy">Speichern</button>
+        </div>
+        <Alert Text="@_nameError" />
+        <Alert Text="@_nameSaved" Success />
+    </form>
+
+    <section class="card form">
+        <h2>Dein Standort</h2>
+        <p class="muted">Damit findest du Bücher in der Nähe. Bookly speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung.</p>
+        @if (_profile.Location is { } location)
+        {
+            <p><Icon Name="map-pin" /> <strong>@(location.Place ?? $"Breite {location.Latitude:0.00}°, Länge {location.Longitude:0.00}°")</strong></p>
+        }
+        else
+        {
+            <p>Noch kein Standort festgelegt.</p>
+        }
+        <div class="actions">
+            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="LocateAsync"><Icon Name="map-pin" /> @(_locating ? "Wird ermittelt …" : "Aktuellen Standort verwenden")</button>
+            @if (_profile.Location is not null)
+            {
+                <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="ClearLocationAsync"><Icon Name="trash-2" /> Standort löschen</button>
+            }
+        </div>
+        <form class="isbn-row" @onsubmit="FindPlacesAsync">
+            <div class="field">
+                <label for="place">Oder Ort suchen</label>
+                <input id="place" class="input" maxlength="100" placeholder="z. B. Marchtrenk" autocomplete="off" @bind="_placeSearch" />
+            </div>
+            <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="search" /> Suchen</button>
+        </form>
+        <Alert Text="@_locationError" />
+        @if (_places is { Count: 0 })
+        {
+            <p class="muted" role="status">Keinen Ort gefunden.</p>
+        }
+        else if (_places is not null)
+        {
+            <ul class="places" aria-label="Gefundene Orte">
+                @foreach (var place in _places)
+                {
+                    <li>
+                        <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => ChooseAsync(place)">
+                            @place.Name <span class="hint">@string.Join(", ", new[] { place.Region, place.Country }.OfType<string>())</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+        <p class="hint">Ortsdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</p>
+    </section>
+
+    <section class="card form">
+        <h2>Deine Bücher</h2>
+        <p class="muted">Neue Bücher sind privat. Du kannst jedes Buch einzeln auf seiner Seite veröffentlichen oder hier alle auf einmal ändern. Notizen, Bewertungen und an wen du verleihst, bleiben immer privat.</p>
+        <div class="actions">
+            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(true)"><Icon Name="globe" /> Alle veröffentlichen</button>
+            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(false)"><Icon Name="lock" /> Alle auf privat setzen</button>
+        </div>
+        <Alert Text="@_published" Success />
+    </section>
+
+    <section class="card form" id="sperrliste">
+        <h2>Sperrliste</h2>
+        <p class="muted">Gesperrte Benutzer können dir nicht schreiben und sehen dich und deine Bücher nicht. Sperren kannst du auf der Seite der jeweiligen Person.</p>
+        @if (_blocks.Count == 0)
+        {
+            <p>Du hast niemanden gesperrt.</p>
+        }
+        <ul class="people">
+            @foreach (var blocked in _blocks)
+            {
+                <li @key="blocked.Id">
+                    <span class="person">
+                        <Avatar Id="blocked.Id" Name="@blocked.Name" />
+                        <span class="person-text"><strong>@blocked.Name</strong><span class="muted">seit @($"{blocked.BlockedAtUtc.ToViennaTime():d. MMMM yyyy}")</span></span>
+                    </span>
+                    <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Sperre von @blocked.Name aufheben" @onclick="() => UnblockAsync(blocked.Id)">Aufheben</button>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    private ProfileDto? _profile;
+    private List<BlockedPersonDto> _blocks = [];
+    private List<PlaceDto>? _places;
+    private string? _name;
+    private string? _placeSearch;
+    private string? _error;
+    private string? _nameError;
+    private string? _nameSaved;
+    private string? _locationError;
+    private string? _published;
+    private bool _busy;
+    private bool _locating;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var profile = await Library.GetProfileAsync();
+        (_profile, _name, _error) = (profile.Value, profile.Value?.Name, profile.Error);
+        await LoadBlocksAsync();
+    }
+
+    private async Task LoadBlocksAsync()
+    {
+        var blocks = await Library.ListBlocksAsync();
+        _blocks = blocks.Value ?? _blocks;
+        _error ??= blocks.Error;
+    }
+
+    private Task SaveNameAsync() => DoAsync(async () =>
+    {
+        var result = await Library.UpdateProfileAsync(new ProfileInput { Name = _name });
+        (_nameError, _nameSaved) = (result.Error, null);
+        if (result.Value is not { } profile)
+            return;
+        (_profile, _name) = (profile, profile.Name);
+        _nameSaved = profile.Name is null ? "Du bist jetzt für andere unsichtbar." : "Gespeichert.";
+    });
+
+    private Task FindPlacesAsync() => DoAsync(async () =>
+    {
+        var result = await Library.FindPlacesAsync(_placeSearch);
+        (_places, _locationError) = (result.Value, result.Error);
+    });
+
+    private Task ChooseAsync(PlaceDto place) => DoAsync(() =>
+        SetLocationAsync(new LocationInput { Place = place.Name, Latitude = place.Latitude, Longitude = place.Longitude }));
+
+    private Task LocateAsync() => DoAsync(async () =>
+    {
+        _locating = true;
+        try
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["location.js"]}");
+            // The permission prompt can stay open for a while, so no timeout
+            var position = await module.InvokeAsync<Position>("locate", Timeout.InfiniteTimeSpan);
+            _locationError = position.Error switch
+            {
+                null => null,
+                "denied" => "Der Browser darf deinen Standort nicht verwenden. Erlaube es in den Einstellungen oder such unten nach deinem Ort.",
+                _ => "Der Standort ließ sich nicht ermitteln. Such stattdessen unten nach deinem Ort.",
+            };
+            if (position.Error is null)
+                await SetLocationAsync(new LocationInput { Latitude = position.Latitude, Longitude = position.Longitude });
+        }
+        catch (JSException)
+        {
+            _locationError = "Der Standort ließ sich nicht ermitteln. Such stattdessen unten nach deinem Ort.";
+        }
+        finally
+        {
+            _locating = false;
+        }
+    });
+
+    private async Task SetLocationAsync(LocationInput input)
+    {
+        var result = await Library.SetLocationAsync(input);
+        _locationError = result.Error;
+        if (result.Value is not null)
+            (_profile, _places, _placeSearch) = (result.Value, null, null);
+    }
+
+    private Task ClearLocationAsync() => DoAsync(async () =>
+    {
+        var result = await Library.ClearLocationAsync();
+        _locationError = result.Error;
+        if (result.IsSuccess)
+            _profile = _profile! with { Location = null };
+    });
+
+    private Task PublishAllAsync(bool isPublished) => DoAsync(async () =>
+    {
+        var result = await Library.PublishAllAsync(isPublished);
+        _error = result.Error;
+        _published = result.Value switch
+        {
+            null => null,
+            { Changed: 0 } => isPublished ? "Alle Bücher waren schon veröffentlicht." : "Alle Bücher waren schon privat.",
+            { Changed: var n } => $"{(n == 1 ? "1 Buch" : $"{n:N0} Bücher")} {(isPublished ? "veröffentlicht" : "auf privat gesetzt")}.",
+        };
+    });
+
+    private Task UnblockAsync(int id) => DoAsync(async () =>
+    {
+        _error = (await Library.RemoveBlockAsync(id)).Error;
+        await LoadBlocksAsync();
+    });
+
+    private async Task DoAsync(Func<Task> action)
+    {
+        _busy = true;
+        await action();
+        _busy = false;
+    }
+
+    private sealed record Position(double? Latitude, double? Longitude, string? Error);
+}

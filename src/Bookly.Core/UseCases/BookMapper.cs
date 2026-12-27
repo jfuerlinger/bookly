@@ -30,6 +30,7 @@ public static class BookMapper
         FinishedOn = book.FinishedOn,
         LentTo = book.LentTo,
         LentOn = book.LentOn,
+        IsPublished = book.IsPublished,
         CreatedAtUtc = book.CreatedAtUtc,
         UpdatedAtUtc = book.UpdatedAtUtc,
     };
@@ -51,6 +52,7 @@ public static class BookMapper
         book.FinishedOn = input.FinishedOn;
         book.LentTo = Clean(input.LentTo);
         book.LentOn = book.LentTo is null ? null : input.LentOn;
+        book.IsPublished = input.IsPublished ?? book.IsPublished;
     }
 
     internal static string? Clean(string? value) =>

@@ -18,7 +18,7 @@ public sealed record ApiResult<T>
     public bool IsSuccess => Error is null;
 }
 
-public sealed class LibraryClient
+public sealed partial class LibraryClient
 {
     private const string Books = "api/library/books";
 
@@ -38,6 +38,7 @@ public sealed class LibraryClient
             ["search"] = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search,
             ["status"] = query.Status?.ToString(),
             ["lentOnly"] = query.LentOnly ? "true" : null,
+            ["publishedOnly"] = query.PublishedOnly ? "true" : null,
             ["sort"] = query.Sort.ToString(),
             ["skip"] = query.Skip.ToString(),
             ["take"] = query.Take.ToString(),
@@ -111,7 +112,10 @@ public sealed class LibraryClient
                 };
             }
 
-            return await ReadProblemAsync<T>(response, ct);
+            var result = await ReadProblemAsync<T>(response, ct);
+            return result.StatusCode == HttpStatusCode.NotFound && IsAboutPeople(url)
+                ? result with { Error = "Dieser Benutzer ist nicht (mehr) zu finden." }
+                : result;
         }
         catch (Exception ex) when (
             ex is HttpRequestException or JsonException or ExecutionRejectedException

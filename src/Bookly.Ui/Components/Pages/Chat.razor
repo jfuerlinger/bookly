@@ -1,0 +1,171 @@
+@page "/nachrichten/{Id:int}"
+@implements IDisposable
+@inject LibraryClient Library
+@inject Inbox Inbox
+
+<PageTitle>@(_person is null ? "Nachrichten" : $"Chat mit {_person.Name}") – Bookly</PageTitle>
+
+@if (_person is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+    else
+    {
+        <Alert Text="@_error" />
+        <a href="nachrichten" class="button button-ghost"><Icon Name="arrow-left" /> Zu den Nachrichten</a>
+    }
+}
+else
+{
+    <section class="chat">
+        <header class="chat-head">
+            <a href="nachrichten" class="button button-ghost" aria-label="Zurück zu den Nachrichten"><Icon Name="arrow-left" /></a>
+            <h1><a href="person/@Id">@_person.Name</a></h1>
+        </header>
+
+        @* The outer box is reversed, so the browser keeps it scrolled to the newest message *@
+        <div class="chat-scroll" tabindex="0" role="log" aria-label="Nachrichten">
+            <div class="chat-messages">
+                @if (_messages.Count < _total)
+                {
+                    <button type="button" class="button button-ghost" @onclick="LoadOlderAsync">Ältere anzeigen</button>
+                }
+                @if (_messages.Count == 0)
+                {
+                    <p class="muted">Schreib die erste Nachricht.</p>
+                }
+                @foreach (var day in _messages.Values.GroupBy(m => DateOnly.FromDateTime(m.SentAtUtc.ToViennaTime())))
+                {
+                    <p class="chat-day" @key="day.Key">@($"{day.Key:dddd, d. MMMM yyyy}")</p>
+                    @foreach (var message in day)
+                    {
+                        <div class="bubble @(message.FromMe ? "bubble-mine" : "")" @key="message.Id">
+                            <span class="visually-hidden">@(message.FromMe ? "Du" : _person.Name): </span>
+                            <span class="bubble-text">@message.Text</span>
+                            <span class="bubble-time">@($"{message.SentAtUtc.ToViennaTime():HH:mm}")@(message is { FromMe: true, ReadAtUtc: not null } ? " · gelesen" : "")</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <Alert Text="@_error" />
+        <form class="chat-form" @onsubmit="SendAsync">
+            <input class="input" aria-label="Nachricht an @_person.Name" placeholder="Nachricht" maxlength="2000" autocomplete="off" @bind="_text" />
+            <button type="submit" class="button button-primary" disabled="@_sending" aria-label="Senden"><Icon Name="send" /></button>
+        </form>
+    </section>
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private readonly CancellationTokenSource _closed = new();
+    private SortedDictionary<int, MessageDto> _messages = [];
+    private PersonDto? _person;
+    private int _total;
+    private string? _text;
+    private string? _error;
+    private bool _sending;
+
+    [Parameter] public int Id { get; set; }
+    /// <summary>A book the message is about.</summary>
+    [SupplyParameterFromQuery(Name = "buch")] private int? BookId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        (_messages, _total, _text) = ([], 0, null);
+        var result = await Library.GetPersonAsync(Id);
+        (_person, _error) = (result.Value, result.Error);
+        if (_person is null)
+            return;
+
+        await LoadNewestAsync();
+        if (BookId is { } bookId && (await Library.GetSharedAsync(bookId)).Value is { } book && book.OwnerId == Id)
+            _text ??= $"Hallo {_person.Name}, würdest du mir „{book.Title}“ borgen?";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(4));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+            {
+                if (_person is null)
+                    continue;
+                await LoadNewestAsync();
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was closed
+        }
+    }
+
+    private async Task LoadNewestAsync()
+    {
+        var id = Id;
+        var result = await Library.ReadChatAsync(id, 0, PageSize, _closed.Token);
+        if (id != Id)
+            return;
+        if (result.StatusCode == HttpStatusCode.NotFound)
+        {
+            // Blocked or gone meanwhile
+            (_person, _error) = (null, result.Error);
+            return;
+        }
+        if (result.Value is null)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        Add(result.Value);
+        if (result.Value.Items.Any(m => m is { FromMe: false, ReadAtUtc: null }))
+        {
+            await Library.MarkChatAsReadAsync(id, _closed.Token);
+            await Inbox.RefreshAsync(_closed.Token);
+        }
+    }
+
+    private async Task LoadOlderAsync()
+    {
+        var result = await Library.ReadChatAsync(Id, _messages.Count, PageSize, _closed.Token);
+        _error = result.Error;
+        if (result.Value is not null)
+            Add(result.Value);
+    }
+
+    private void Add(PagedResult<MessageDto> page)
+    {
+        foreach (var message in page.Items)
+            _messages[message.Id] = message;
+        _total = page.TotalCount;
+    }
+
+    private async Task SendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_text))
+            return;
+
+        _sending = true;
+        var result = await Library.SendMessageAsync(Id, _text);
+        _sending = false;
+        _error = result.Error;
+        if (result.Value is { } message)
+        {
+            _messages[message.Id] = message;
+            _total++;
+            _text = null;
+        }
+    }
+
+    public void Dispose() => _closed.Cancel();
+}

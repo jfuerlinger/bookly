@@ -55,6 +55,37 @@ public sealed class CliLibraryTests(PostgresContainer postgres) : ApiTestBase(po
     }
 
     [Fact]
+    public async Task People_CanBeFound_Befriended_Written_AndBlocked()
+    {
+        using var other = new CliRunner(() => Factory.Server.CreateHandler())
+        {
+            Variables = { ["BOOKLY_SERVER"] = "http://localhost", ["BOOKLY_API_KEY"] = "unused", ["BOOKLY_USER"] = "anna@example.com" },
+        };
+        await other.RunAsync("profile", "update", "--name", "Anna");
+        await other.RunAsync("profile", "set-location", "--latitude", "48.306", "--longitude", "14.286");
+        await other.RunAsync("book", "add-manual", "Momo");
+        Assert.Equal("Geänderte Bücher: 1", (await other.RunAsync("library", "set-visibility", "--published")).Out);
+
+        await JsonAsync("profile", "update", "--name", "Bert");
+        var location = (await JsonAsync("profile", "set-location", "--latitude", "48.234", "--longitude=14.106")).GetProperty("location");
+        Assert.Equal(48.23, location.GetProperty("latitude").GetDouble());
+        var book = Assert.Single((await JsonAsync("shared", "nearby", "--radius-km", "20")).GetProperty("items").EnumerateArray());
+        Assert.Matches("Von +Anna", (await Cli.RunAsync("shared", "get", book.GetProperty("id").ToString())).Out);
+        var anna = book.GetProperty("ownerId").ToString();
+
+        Assert.Contains("angefragt", (await Cli.RunAsync("friend", "add", anna)).Out);
+        Assert.Contains("angefragt", (await Cli.RunAsync("friend", "list")).Out);
+        await Cli.RunAsync("chat", "send", anna, "Borgst du mir \u001b[31mMomo?");
+        Assert.DoesNotContain('\u001b', (await other.RunAsync("chat", "list")).Out);
+        Assert.Contains("Momo?", (await other.RunAsync("chat", "list")).Out);
+
+        Assert.Contains("gesperrt", (await Cli.RunAsync("block", "add", anna)).Out);
+        Assert.NotEqual(0, (await Cli.RunAsync("person", "get", anna)).ExitCode);
+        Assert.Equal(0, (await Cli.RunAsync("block", "remove", anna, "--force")).ExitCode);
+        Assert.Equal("Deine Sperrliste ist leer.", (await Cli.RunAsync("block", "list")).Out);
+    }
+
+    [Fact]
     public async Task List_FiltersAndFormats()
     {
         await AddAsync("Momo, die Schildkröte", "--author", "Michael Ende", "--status", "Finished");

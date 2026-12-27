@@ -1,0 +1,9 @@
+@if (Value > 0)
+{
+    <span class="counter">@(Value > 99 ? "99+" : Value)<span class="visually-hidden"> @Label</span></span>
+}
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public string Label { get; set; } = "";
+}

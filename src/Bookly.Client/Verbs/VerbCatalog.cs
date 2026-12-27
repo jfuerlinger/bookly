@@ -11,7 +11,7 @@ public sealed record DeletedEntry(int DeletedId);
 /// <summary>
 /// Every function of the API as a verb. New endpoints belong here; a test fails until they are covered.
 /// </summary>
-public static class VerbCatalog
+public static partial class VerbCatalog
 {
     private static readonly VerbParameter Id =
         new("id", "Nummer des Eintrags", VerbValueKind.Integer) { Required = true, Positional = true };
@@ -45,9 +45,10 @@ public static class VerbCatalog
         new("finishedOn", "Fertig gelesen am", VerbValueKind.Date) { Clearable = true },
         new("lentTo", "Verliehen an; leer heißt zurückbekommen") { Clearable = true },
         new("lentOn", "Verliehen am", VerbValueKind.Date) { Clearable = true },
+        new("isPublished", "Für andere Benutzer sichtbar; privat mit --published=false", VerbValueKind.Flag) { OptionName = "published" },
     ];
 
-    public static IReadOnlyList<Verb> All { get; } =
+    public static IReadOnlyList<Verb> All => field ??=
     [
         new("book", "add-by-isbn", "Buch per ISBN anlegen, die Buchdaten kommen aus den Katalogen")
         {
@@ -87,6 +88,7 @@ public static class VerbCatalog
                 new("search", "Suchtext für Titel, Autor oder ISBN"),
                 Status,
                 new("lentOnly", "Nur verliehene Bücher", VerbValueKind.Flag) { OptionName = "lent" },
+                new("publishedOnly", "Nur veröffentlichte Bücher", VerbValueKind.Flag) { OptionName = "published" },
                 Choice<BookSort>("sort", "Sortierung"),
                 Skip,
                 Take,
@@ -201,6 +203,7 @@ public static class VerbCatalog
             ExecuteAsync = async (api, input, ct) =>
                 await api.PostAsync<ImportResult>("import", input["library"]!, ct),
         },
+        .. CommunityVerbs,
     ];
 
     private static async Task<object> DeleteAsync(BooklyApi api, string collection, int id, CancellationToken ct)

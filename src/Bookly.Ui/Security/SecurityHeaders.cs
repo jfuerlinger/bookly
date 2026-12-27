@@ -16,7 +16,7 @@ internal static class SecurityHeaders
             headers.ContentSecurityPolicy = ContentSecurityPolicy;
             headers.XContentTypeOptions = "nosniff";
             headers["Referrer-Policy"] = "no-referrer";
-            headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()";
+            headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=(self)";
             return next(context);
         });
     }

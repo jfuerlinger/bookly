@@ -63,10 +63,12 @@ public sealed class VerbInput
         return target;
     }
 
+    /// <summary>The stated values as query, except those that belong in the path.</summary>
     public string ToQueryString() =>
-        _values.Count == 0
+        _values.Keys.All(k => k == "id")
             ? ""
-            : "?" + string.Join("&", _values.Select(v => $"{v.Key}={Uri.EscapeDataString(v.Value?.ToString() ?? "")}"));
+            : "?" + string.Join("&", _values.Where(v => v.Key != "id")
+                .Select(v => $"{v.Key}={Uri.EscapeDataString(v.Value?.ToString() ?? "")}"));
 
     private static string Text(JsonElement value) => value.ValueKind switch
     {
@@ -97,6 +99,10 @@ public sealed class VerbInput
             VerbValueKind.Integer => int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
                 ? number
                 : throw new VerbInputException($"{label} muss eine ganze Zahl sein."),
+            VerbValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                && double.IsFinite(number)
+                ? number
+                : throw new VerbInputException($"{label} muss eine Zahl sein, z. B. 48.23."),
             VerbValueKind.Date => DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
                 ? value
                 : throw new VerbInputException($"{label} muss ein Datum wie 2026-12-24 sein."),

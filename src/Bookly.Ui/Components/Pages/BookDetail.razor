@@ -70,6 +70,38 @@ else
             </section>
 
             <section class="card">
+                <h2>Sichtbarkeit</h2>
+                <p>
+                    <Icon Name="@(_book.IsPublished ? "globe" : "lock")" />
+                    @if (!_book.IsPublished)
+                    {
+                        <span><strong>Privat.</strong> Nur du siehst dieses Buch.</span>
+                    }
+                    else if (_book.Status == ReadingStatus.Wishlist)
+                    {
+                        <span><strong>Veröffentlicht</strong>, aber noch auf der Merkliste. Andere sehen es erst, wenn du es hast.</span>
+                    }
+                    else
+                    {
+                        <span><strong>Veröffentlicht.</strong> Andere sehen das Buch, aber nie Notizen, Bewertung oder an wen es verliehen ist.</span>
+                    }
+                </p>
+                <div class="actions">
+                    <button type="button" class="button button-ghost" disabled="@_busy"
+                            @onclick="() => SaveAsync(b => b with { IsPublished = !_book.IsPublished })">
+                        @if (_book.IsPublished)
+                        {
+                            <Icon Name="lock" /><span>Auf privat setzen</span>
+                        }
+                        else
+                        {
+                            <Icon Name="globe" /><span>Veröffentlichen</span>
+                        }
+                    </button>
+                </div>
+            </section>
+
+            <section class="card">
                 <h2><label for="notes">Notizen</label></h2>
                 <textarea id="notes" class="input" rows="4" maxlength="4000" placeholder="Was soll in Erinnerung bleiben?" @bind="_notes"></textarea>
                 <div class="actions">
@@ -140,8 +172,7 @@ else
         ("ISBN", _book!.NormalizedIsbn),
         ("Seiten", _book.PageCount?.ToString("N0")),
         ("Verlag", _book.Publisher),
-        // Catalogs often know only the year and then deliver 1 January
-        ("Erschienen", _book.PublishedOn is { } date ? (date is { Day: 1, Month: 1 } ? $"{date.Year}" : $"{date:d. MMMM yyyy}") : null),
+        ("Erschienen", _book.PublishedOn?.Text()),
         ("Sprache", _book.Language),
         ("Aufgenommen", $"{_book.CreatedAtUtc.ToLocalTime():d. MMMM yyyy}"),
         ("Quelle", _book.MetadataSource switch { "manual" => "Von Hand", "DNB" => "Deutsche Nationalbibliothek", "OpenLibrary" => "Open Library", "GoogleBooks" => "Google Books", var s => s }),

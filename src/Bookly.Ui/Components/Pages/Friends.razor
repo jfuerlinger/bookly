@@ -1,0 +1,155 @@
+@page "/freunde"
+@implements IDisposable
+@inject LibraryClient Library
+@inject Inbox Inbox
+
+<PageTitle>Freunde – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Freunde</h1>
+</header>
+
+<form class="toolbar" role="search" @onsubmit="SearchAsync">
+    <div class="search">
+        <Icon Name="search" />
+        <input type="search" class="input" placeholder="Nach Namen suchen" aria-label="Benutzer nach Namen suchen" @bind="_search" />
+    </div>
+    <button type="submit" class="button button-primary">Suchen</button>
+</form>
+
+<Alert Text="@_error" />
+
+@if (_found is not null)
+{
+    <section class="card">
+        <h2>Suchergebnis</h2>
+        @if (_found.Items.Count == 0)
+        {
+            <p class="muted" role="status">Niemand mit diesem Namen gefunden.</p>
+        }
+        <ul class="people">
+            @foreach (var person in _found.Items)
+            {
+                <li @key="person.Id"><PersonLink Person="person" /></li>
+            }
+        </ul>
+        @if (_found.TotalCount > _found.Items.Count)
+        {
+            <p class="muted">Es gibt noch mehr Treffer. Gib mehr vom Namen ein.</p>
+        }
+    </section>
+}
+
+@if (_people is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+}
+else
+{
+    @if (With(Relationship.RequestReceived) is { Count: > 0 } received)
+    {
+        <section class="card">
+            <h2>Möchten mit dir befreundet sein</h2>
+            <ul class="people">
+                @foreach (var person in received)
+                {
+                    <li @key="person.Id">
+                        <PersonLink Person="person" />
+                        <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Anfrage von @person.Name annehmen"
+                                @onclick="() => AnswerAsync(() => Library.AddFriendAsync(person.Id))"><Icon Name="check" /> Annehmen</button>
+                        <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Anfrage von @person.Name ablehnen"
+                                @onclick="() => AnswerAsync(() => Library.RemoveFriendAsync(person.Id))"><Icon Name="x" /> Ablehnen</button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (With(Relationship.Friend) is { Count: > 0 } friends)
+    {
+        <section class="card">
+            <h2>Deine Freunde</h2>
+            <ul class="people">
+                @foreach (var person in friends)
+                {
+                    <li @key="person.Id">
+                        <PersonLink Person="person" />
+                        <a href="nachrichten/@person.Id" class="button button-ghost" aria-label="Nachricht an @person.Name"><Icon Name="message-circle" /> Nachricht</a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (With(Relationship.RequestSent) is { Count: > 0 } sent)
+    {
+        <section class="card">
+            <h2>Warten auf Antwort</h2>
+            <ul class="people">
+                @foreach (var person in sent)
+                {
+                    <li @key="person.Id"><PersonLink Person="person" /></li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (_people.Count == 0 && _found is null)
+    {
+        <div class="state">
+            <Icon Name="users" Class="icon-large" />
+            <h2>Noch keine Freunde</h2>
+            <p>Such oben nach dem Namen, den die andere Person in ihrem Profil gewählt hat.</p>
+        </div>
+    }
+}
+
+@code {
+    private List<PersonDto>? _people;
+    private PagedResult<PersonDto>? _found;
+    private string? _search;
+    private string? _error;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Inbox.Changed += OnInboxChanged;
+        await LoadAsync();
+    }
+
+    private List<PersonDto> With(Relationship relationship) => [.. _people!.Where(p => p.Relationship == relationship)];
+
+    private async Task LoadAsync()
+    {
+        var result = await Library.ListFriendsAsync();
+        _error = result.Error;
+        _people = result.Value ?? _people;
+    }
+
+    private async Task SearchAsync()
+    {
+        var result = await Library.FindPeopleAsync(_search);
+        (_found, _error) = (result.Value, result.Error);
+    }
+
+    private async Task AnswerAsync<T>(Func<Task<ApiResult<T>>> action)
+    {
+        _busy = true;
+        var result = await action();
+        await LoadAsync();
+        _error = result.Error ?? _error;
+        _busy = false;
+        await Inbox.RefreshAsync();
+    }
+
+    private void OnInboxChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Inbox.Changed -= OnInboxChanged;
+}

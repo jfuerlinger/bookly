@@ -1,9 +1,6 @@
-using System.Security.Cryptography;
-using System.Text;
-
 namespace Bookly.Contracts;
 
-public sealed record BookDto
+public sealed record BookDto : IHasCover
 {
     public int Id { get; init; }
     public string? Isbn10 { get; init; }
@@ -22,13 +19,7 @@ public sealed record BookDto
     public string? CoverMediumUrl { get; init; }
     public string? CoverLargeUrl { get; init; }
 
-    /// <summary>
-    /// Adresse des gespeicherten Covers in Bookly selbst, null ohne Cover. Die Version ändert sich mit
-    /// dem Bild, daher darf ein Browser es unbegrenzt behalten.
-    /// </summary>
-    public string? CoverPath => (CoverLargeUrl ?? CoverMediumUrl ?? CoverSmallUrl) is { } source
-        ? $"/covers/{Id}?v={Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source)))[..12]}"
-        : null;
+    public string? CoverPath => IHasCover.PathFor(Id, CoverLargeUrl ?? CoverMediumUrl ?? CoverSmallUrl);
 
     public required string MetadataSource { get; init; }
     public ReadingStatus Status { get; init; }
@@ -38,6 +29,8 @@ public sealed record BookDto
     public DateOnly? FinishedOn { get; init; }
     public string? LentTo { get; init; }
     public DateOnly? LentOn { get; init; }
+    /// <summary>Andere Benutzer sehen das Buch, ohne Notizen, Bewertung, Lesestatus und Ausborger.</summary>
+    public bool IsPublished { get; init; }
     public DateTime CreatedAtUtc { get; init; }
     public DateTime UpdatedAtUtc { get; init; }
 }

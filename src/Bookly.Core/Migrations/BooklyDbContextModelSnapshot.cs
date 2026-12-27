@@ -16,7 +16,7 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227210200_AddUsers";
+    public override string LastMigrationId => "20261227211239_AddCommunity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -48,6 +48,24 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerId", "Name");
 
                 b.ToTable("Authors");
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Block", b =>
+            {
+                b.Property<int>("BlockerId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("BlockedId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("BlockerId", "BlockedId");
+
+                b.HasIndex("BlockedId");
+
+                b.ToTable("Blocks");
             });
 
         modelBuilder.Entity("Bookly.Core.Entities.Book", b =>
@@ -82,6 +100,9 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateOnly?>("FinishedOn")
                     .HasColumnType("date");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Isbn10")
                     .HasMaxLength(10)
@@ -207,6 +228,67 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CoverImages");
             });
 
+        modelBuilder.Entity("Bookly.Core.Entities.Friendship", b =>
+            {
+                b.Property<int>("LowerId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("HigherId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("AcceptedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("RequestedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("RequestedById")
+                    .HasColumnType("integer");
+
+                b.HasKey("LowerId", "HigherId");
+
+                b.HasIndex("HigherId");
+
+                b.ToTable("Friendships", t =>
+                    {
+                        t.HasCheckConstraint("CK_Friendships_Order", "\"LowerId\" < \"HigherId\"");
+                    });
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Message", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("ReadAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("RecipientId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("SenderId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("SentAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RecipientId", "ReadAtUtc");
+
+                b.HasIndex("SenderId", "RecipientId", "Id");
+
+                b.ToTable("Messages");
+            });
+
         modelBuilder.Entity("Bookly.Core.Entities.User", b =>
             {
                 var id = b.Property<int>("Id")
@@ -222,9 +304,30 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(254)
                     .HasColumnType("character varying(254)");
 
+                b.Property<double?>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("NameKey")
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<string>("Place")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.HasKey("Id");
 
                 b.HasIndex("Email")
+                    .IsUnique();
+
+                b.HasIndex("NameKey")
                     .IsUnique();
 
                 b.ToTable("Users");
@@ -239,13 +342,32 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Bookly.Core.Entities.Block", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", "Blocked")
+                    .WithMany()
+                    .HasForeignKey("BlockedId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Bookly.Core.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("BlockerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Blocked");
+            });
+
         modelBuilder.Entity("Bookly.Core.Entities.Book", b =>
             {
-                b.HasOne("Bookly.Core.Entities.User", null)
+                b.HasOne("Bookly.Core.Entities.User", "Owner")
                     .WithMany()
                     .HasForeignKey("OwnerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Owner");
             });
 
         modelBuilder.Entity("Bookly.Core.Entities.BookAuthor", b =>
@@ -272,6 +394,40 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Bookly.Core.Entities.Book", null)
                     .WithOne()
                     .HasForeignKey("Bookly.Core.Entities.BookCoverImage", "BookId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Friendship", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", "Higher")
+                    .WithMany()
+                    .HasForeignKey("HigherId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Bookly.Core.Entities.User", "Lower")
+                    .WithMany()
+                    .HasForeignKey("LowerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Higher");
+
+                b.Navigation("Lower");
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.Message", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("RecipientId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Bookly.Core.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("SenderId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

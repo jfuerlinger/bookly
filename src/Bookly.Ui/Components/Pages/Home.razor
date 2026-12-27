@@ -34,6 +34,7 @@
         <button type="button" class="chip" aria-pressed="@Pressed(Filter == status.ToString())" @onclick="() => Navigate(filter: status.ToString())">@status.Text()</button>
     }
     <button type="button" class="chip" aria-pressed="@Pressed(Filter == LentFilter)" @onclick="() => Navigate(filter: LentFilter)">Verliehen</button>
+    <button type="button" class="chip" aria-pressed="@Pressed(Filter == PublishedFilter)" @onclick="() => Navigate(filter: PublishedFilter)">Veröffentlicht</button>
 </div>
 
 <Alert Text="@_error" />
@@ -82,6 +83,10 @@ else
                         {
                             <span class="badge badge-lent">bei @book.LentTo</span>
                         }
+                        @if (book.IsPublished)
+                        {
+                            <span class="badge badge-published" title="Für andere sichtbar"><Icon Name="globe" /><span class="visually-hidden">Veröffentlicht</span></span>
+                        }
                         <StarRating Value="book.Rating" />
                     </span>
                 </a>
@@ -100,6 +105,7 @@ else
 
 @code {
     private const string LentFilter = "Lent";
+    private const string PublishedFilter = "Published";
     private const int PageSize = 24;
 
     private List<BookDto>? _books;
@@ -173,6 +179,7 @@ else
         Search = Q,
         Status = Enum.TryParse<ReadingStatus>(Filter, out var status) && Enum.IsDefined(status) ? status : null,
         LentOnly = Filter == LentFilter,
+        PublishedOnly = Filter == PublishedFilter,
         Sort = Sort,
         Skip = skip,
         Take = PageSize,

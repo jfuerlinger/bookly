@@ -21,7 +21,7 @@ Tippe in der Bibliothek auf ein Buch, um es zu öffnen.
 
 ![Buchseite mit Cover, Lesestatus, Bewertung, Verleih und Notizen](bilder/buch.png)
 
-Lesestatus, Sterne und Verleih speichert Bookly sofort. Nur bei den Notizen braucht es **Notizen speichern**. Mehr dazu unter [Lesen und verleihen](lesen-und-verleihen.md).
+Lesestatus, Sterne, Verleih und [Sichtbarkeit](entdecken.md#bücher-veröffentlichen) speichert Bookly sofort. Nur bei den Notizen braucht es **Notizen speichern**. Mehr dazu unter [Lesen und verleihen](lesen-und-verleihen.md).
 
 Fehlt das Coverbild, zeigt Bookly den Titel auf einem farbigen Buchdeckel. Im Hintergrund sucht Bookly weiter nach einem Cover, auch bei älteren Einträgen, und zeigt es an, sobald eines gefunden ist. Du musst dafür nichts tun.
 

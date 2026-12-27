@@ -11,6 +11,9 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Lesestatus, Bewertung, Notizen und Merkliste
 - Verleih: wer hat welches Buch seit wann
 - Eigene Bibliothek für jeden angemeldeten Benutzer
+- Bücher einzeln oder alle veröffentlichen, sonst bleiben sie privat
+- Veröffentlichte Bücher anderer Benutzer im Umkreis des eigenen Standorts finden
+- Freunde, Chat und persönliche Sperrliste
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar

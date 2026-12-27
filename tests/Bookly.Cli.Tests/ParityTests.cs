@@ -38,6 +38,12 @@ public sealed class ParityTests
     [InlineData("book list", typeof(BookQuery))]
     [InlineData("author add", typeof(AuthorInput))]
     [InlineData("author update", typeof(AuthorInput))]
+    [InlineData("library set-visibility", typeof(VisibilityInput))]
+    [InlineData("profile update", typeof(ProfileInput))]
+    [InlineData("profile set-location", typeof(LocationInput))]
+    [InlineData("shared nearby", typeof(NearbyQuery))]
+    [InlineData("person books", typeof(SharedBookQuery))]
+    [InlineData("chat send", typeof(MessageInput))]
     public void EveryApiField_IsAParameter(string command, Type request)
     {
         var fields = request.GetProperties().Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name)).Order();

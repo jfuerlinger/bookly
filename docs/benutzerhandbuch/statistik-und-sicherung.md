@@ -27,4 +27,4 @@ Fehlt ein gelesenes Buch in der Jahreszahl, prüfe unter **Bearbeiten** das Feld
 1. Wähle **Importieren** und dann die Exportdatei (höchstens 20 MB).
 2. Bookly zeigt, wie viele Bücher neu, schon vorhanden oder ungültig waren.
 
-Der Import ergänzt nur fehlende Bücher. Vorhandene bleiben, wie sie sind, auch wenn in der Datei etwas anderes steht. Bücher ohne ISBN erkennt Bookly an Titel und Autor.
+Der Import ergänzt nur fehlende Bücher. Vorhandene bleiben, wie sie sind, auch wenn in der Datei etwas anderes steht. Bücher ohne ISBN erkennt Bookly an Titel und Autor. Importierte Bücher sind immer privat, auch wenn sie vorher veröffentlicht waren.

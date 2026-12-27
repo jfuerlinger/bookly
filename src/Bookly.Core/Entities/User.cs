@@ -10,5 +10,15 @@ public class User
     /// </summary>
     public string? Email { get; set; }
 
+    /// <summary>Chosen by the user and the only thing others see. Null hides the user from everybody.</summary>
+    public string? Name { get; set; }
+    /// <summary>Name without upper case and look-alike forms, so that no two users can share one.</summary>
+    public string? NameKey { get; set; }
+
+    public string? Place { get; set; }
+    /// <summary>Rounded before saving, see <see cref="Services.Geo.Round"/>.</summary>
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 }

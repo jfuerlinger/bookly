@@ -60,6 +60,12 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IIsbnMetadataService, IsbnMetadataService>();
 
         services.AddScoped<CurrentUser>();
+        services.AddScoped<Community>();
+        services.AddHttpClient<IPlaceFinder, OpenMeteoPlaceFinder>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        });
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IAuthorRepository, AuthorRepository>();
 
@@ -77,6 +83,12 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IAddAuthorUseCase, AddAuthorUseCase>();
         services.AddScoped<IUpdateAuthorUseCase, UpdateAuthorUseCase>();
         services.AddScoped<IDeleteAuthorUseCase, DeleteAuthorUseCase>();
+        services.AddScoped<IProfileUseCase, ProfileUseCase>();
+        services.AddScoped<ISharedBooksUseCase, SharedBooksUseCase>();
+        services.AddScoped<IPeopleUseCase, PeopleUseCase>();
+        services.AddScoped<IFriendsUseCase, FriendsUseCase>();
+        services.AddScoped<IBlocksUseCase, BlocksUseCase>();
+        services.AddScoped<IChatUseCase, ChatUseCase>();
         services.AddScoped<ISignInUseCase, SignInUseCase>();
         services.AddScoped<IAssignFirstOwnerUseCase, AssignFirstOwnerUseCase>();
         services.AddScoped<IGetCoverUseCase, GetCoverUseCase>();

@@ -1,0 +1,83 @@
+@page "/nachrichten"
+@implements IDisposable
+@inject LibraryClient Library
+@inject Inbox Inbox
+
+<PageTitle>Nachrichten – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Nachrichten</h1>
+</header>
+
+<Alert Text="@_error" />
+
+@if (_chats is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+}
+else if (_chats.Count == 0)
+{
+    <div class="state">
+        <Icon Name="message-circle" Class="icon-large" />
+        <h2>Noch keine Nachrichten</h2>
+        <p>Frag jemanden nach einem Buch in der Nähe oder schreib deinen Freunden.</p>
+        <a href="entdecken" class="button button-primary"><Icon Name="compass" /> Bücher entdecken</a>
+        <a href="freunde" class="button button-ghost"><Icon Name="users" /> Zu den Freunden</a>
+    </div>
+}
+else
+{
+    <ul class="people card">
+        @foreach (var chat in _chats)
+        {
+            <li @key="chat.PersonId">
+                <a href="nachrichten/@chat.PersonId" class="person">
+                    <Avatar Id="chat.PersonId" Name="@chat.PersonName" />
+                    <span class="person-text">
+                        <strong>@chat.PersonName</strong>
+                        <span class="muted person-line">@(chat.LastMessage.FromMe ? "Du: " : "")@chat.LastMessage.Text</span>
+                    </span>
+                    <span class="person-side">
+                        <time class="muted" datetime="@chat.LastMessage.SentAtUtc.ToString("s")Z">@When(chat.LastMessage.SentAtUtc)</time>
+                        <Counter Value="chat.UnreadCount" Label="ungelesen" />
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<ConversationDto>? _chats;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Inbox.Changed += OnInboxChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Library.ListChatsAsync();
+        _error = result.Error;
+        _chats = result.Value ?? _chats;
+    }
+
+    private static string When(DateTime utc)
+    {
+        var time = utc.ToViennaTime();
+        return time.Date == DateTime.UtcNow.ToViennaTime().Date ? $"{time:HH:mm}" : $"{time:d. M. yyyy}";
+    }
+
+    private void OnInboxChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Inbox.Changed -= OnInboxChanged;
+}

@@ -1,0 +1,141 @@
+@page "/person/{Id:int}"
+@inject LibraryClient Library
+@inject NavigationManager Navigation
+@inject Inbox Inbox
+
+<PageTitle>@(_person?.Name ?? "Benutzer") – Bookly</PageTitle>
+
+@if (_person is null)
+{
+    @if (_error is null)
+    {
+        <Loading />
+    }
+    else
+    {
+        <Alert Text="@_error" />
+        <a href="freunde" class="button button-ghost"><Icon Name="arrow-left" /> Zu den Freunden</a>
+    }
+}
+else
+{
+    <header class="page-head person-head">
+        <Avatar Id="_person.Id" Name="@_person.Name" />
+        <div>
+            <h1>@_person.Name</h1>
+            @if (_person.DistanceKm is { } km)
+            {
+                <p class="muted">@Labels.Distance(km)</p>
+            }
+        </div>
+    </header>
+
+    <div class="actions">
+        <a href="nachrichten/@Id" class="button button-primary"><Icon Name="message-circle" /> Nachricht</a>
+        @switch (_person.Relationship)
+        {
+            case Relationship.None:
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="AddFriendAsync"><Icon Name="user-plus" /> Als Freund hinzufügen</button>
+                break;
+            case Relationship.RequestSent:
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="RemoveFriendAsync"><Icon Name="undo-2" /> Anfrage zurückziehen</button>
+                break;
+            case Relationship.RequestReceived:
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="AddFriendAsync"><Icon Name="check" /> Anfrage annehmen</button>
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="RemoveFriendAsync"><Icon Name="x" /> Ablehnen</button>
+                break;
+            case Relationship.Friend:
+                <span class="badge badge-finished">Ihr seid Freunde</span>
+                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="RemoveFriendAsync"><Icon Name="user-x" /> Freundschaft beenden</button>
+                break;
+        }
+        @if (!_confirmBlock)
+        {
+            <button type="button" class="button button-ghost button-delete" @onclick="() => _confirmBlock = true"><Icon Name="ban" /> Sperren</button>
+        }
+    </div>
+    @if (_confirmBlock)
+    {
+        <section class="card form" role="alert">
+            <h2>@_person.Name sperren?</h2>
+            <p>Ihr könnt einander nicht mehr schreiben und seht keine Bücher des anderen. Eine Freundschaft endet. @_person.Name erfährt nichts davon, und du kannst die Sperre im Profil wieder aufheben.</p>
+            <div class="actions">
+                <button type="button" class="button button-danger" disabled="@_busy" @onclick="BlockAsync">Ja, sperren</button>
+                <button type="button" class="button button-ghost" @onclick="() => _confirmBlock = false">Nein</button>
+            </div>
+        </section>
+    }
+    <Alert Text="@_error" />
+
+    <h2>Veröffentlichte Bücher</h2>
+    @if (_books.Count == 0)
+    {
+        <p class="muted">@_person.Name hat noch keine Bücher veröffentlicht.</p>
+    }
+    else
+    {
+        <SharedBookGrid Books="_books" Total="_total" OnMore="LoadBooksAsync" />
+    }
+}
+
+@code {
+    private PersonDto? _person;
+    private List<SharedBookDto> _books = [];
+    private int _total;
+    private string? _error;
+    private bool _busy;
+    private bool _confirmBlock;
+
+    [Parameter] public int Id { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        (_books, _confirmBlock) = ([], false);
+        var result = await Library.GetPersonAsync(Id);
+        (_person, _error) = (result.Value, result.Error);
+        if (_person is not null)
+            await LoadBooksAsync();
+    }
+
+    private async Task LoadBooksAsync()
+    {
+        var result = await Library.ListBooksOfPersonAsync(Id, new SharedBookQuery { Skip = _books.Count });
+        _error = result.Error;
+        if (result.Value is { } page)
+        {
+            _books.AddRange(page.Items.ExceptBy(_books.Select(b => b.Id), b => b.Id));
+            _total = page.TotalCount;
+        }
+    }
+
+    private Task AddFriendAsync() => DoAsync(async () =>
+    {
+        var result = await Library.AddFriendAsync(Id);
+        _person = result.Value ?? _person;
+        return result.Error;
+    });
+
+    private Task RemoveFriendAsync() => DoAsync(async () =>
+    {
+        var result = await Library.RemoveFriendAsync(Id);
+        if (result.IsSuccess)
+            _person = _person! with { Relationship = Relationship.None };
+        return result.Error;
+    });
+
+    private Task BlockAsync() => DoAsync(async () =>
+    {
+        var result = await Library.AddBlockAsync(Id);
+        if (result.IsSuccess)
+            Navigation.NavigateTo("profil#sperrliste", replace: true);
+        return result.Error;
+    });
+
+    private async Task DoAsync(Func<Task<string?>> action)
+    {
+        _busy = true;
+        _error = await action();
+        _busy = false;
+        await Inbox.RefreshAsync();
+    }
+}

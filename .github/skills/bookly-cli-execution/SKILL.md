@@ -26,11 +26,16 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --stat
 |---|---|
 | `book add-by-isbn <isbn>` | Anlegen mit Daten aus den Katalogen; `--status`, `--title`, `--author` |
 | `book add-manual <title>` | Von Hand anlegen, alle Felder als Optionen |
-| `book list` | `--search`, `--status`, `--lent`, `--sort`, `--skip`, `--take` |
+| `book list` | `--search`, `--status`, `--lent`, `--published`, `--sort`, `--skip`, `--take` |
 | `book get <id>`, `book delete <id>` | Anzeigen, loeschen |
 | `book cover <id> --file <datei>` | Coverbild speichern |
 | `book update <id>` | Nur genannte Felder aendern, `--lent-to ""` leert ein Feld |
 | `author add <name>`, `author list`, `author get <id>`, `author update <id> --name <name>`, `author delete <id>` | Autoren |
+| `library set-visibility --published` | Alle Buecher veroeffentlichen, `--published=false` macht alle privat; einzeln ueber `book update` |
+| `profile get`, `profile update --name`, `profile set-location`, `profile clear-location`, `place find <ort>` | Eigenes Profil und Standort |
+| `shared nearby`, `shared get <id>`, `person find <name>`, `person get <id>`, `person books <id>` | Andere Benutzer und ihre veroeffentlichten Buecher |
+| `friend list`, `friend add <id>`, `friend remove <id>`, `block list`, `block add <id>`, `block remove <id>` | Freunde und Sperrliste |
+| `chat list`, `chat read <id>`, `chat send <id> <text>`, `chat mark-read <id>` | Nachrichten; vor dem Senden nachfragen |
 | `library stats`, `library export`, `library import <datei>` | Kennzahlen, Sicherung (`-` liest von der Standardeingabe) |
 | `login <adresse>`, `logout`, `mcp` | Anmeldung per Browser, MCP-Server ueber stdio |
 
