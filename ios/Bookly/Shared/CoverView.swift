@@ -16,9 +16,18 @@ struct CoverView: View {
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay {
                 if let image = image ?? book.coverPath.flatMap(covers.cached) {
+                    // Ganz zeigen. Den Rand füllt eine unscharfe Kopie, wenn das Cover nicht im Format 2:3 ist.
                     Image(uiImage: image)
                         .resizable()
-                        .scaledToFill()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .blur(radius: 16, opaque: true)
+                                .brightness(-0.1)
+                        }
                 } else {
                     placeholder
                 }
