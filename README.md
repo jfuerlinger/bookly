@@ -14,6 +14,8 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
 - Kommandozeile für dieselben Funktionen
 
+Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md).
+
 ## Aufbau
 
 | Projekt | Aufgabe |
