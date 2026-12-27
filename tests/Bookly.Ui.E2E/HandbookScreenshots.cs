@@ -126,9 +126,6 @@ public class HandbookScreenshots : BooklyPageTest
         await SaveAsync(phone, "scannen-kamera");
 
         var page = await OpenAsync(Desktop);
-        // Covers from the catalogs are protected by copyright; without them the title is shown
-        await page.RouteAsync("**/*", route =>
-            route.Request.ResourceType == "image" ? route.AbortAsync() : route.ContinueAsync());
         await ShowAsync(page, "/scan", "Bücher scannen");
         foreach (var (isbn, outcome) in new[]
                  {
@@ -160,6 +157,12 @@ public class HandbookScreenshots : BooklyPageTest
             ReducedMotion = ReducedMotion.Reduce,
             Locale = "de-AT",
         });
+        // Covers from the catalogs are protected by copyright; behind an empty picture the title shows through
+        await context.RouteAsync("**/covers/**", route => route.FulfillAsync(new()
+        {
+            ContentType = "image/svg+xml",
+            Body = "<svg xmlns='http://www.w3.org/2000/svg'/>",
+        }));
         return await context.NewPageAsync();
     }
 
