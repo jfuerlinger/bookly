@@ -21,10 +21,10 @@ public class PlaceTests
     {
         var (finder, handler) = Create("""{"results":[{"name":"Marchtrenk","admin1":"Oberösterreich","country":"Österreich","latitude":48.19,"longitude":14.11}]}""");
 
-        var place = Assert.Single(await finder.FindAsync("4614 & mehr", Ct));
+        var place = Assert.Single(await finder.FindAsync("Bad Hall & Co", Ct));
 
         Assert.Equal(new PlaceDto("Marchtrenk", "Oberösterreich", "Österreich", 48.19, 14.11), place);
-        Assert.Contains("name=4614%20%26%20mehr&", handler.LastUri!.Query);
+        Assert.Contains("name=Bad%20Hall%20%26%20Co&", handler.LastUri!.Query);
     }
 
     [Fact]

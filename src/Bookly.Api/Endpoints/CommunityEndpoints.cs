@@ -48,7 +48,7 @@ public static class CommunityEndpoints
                 ToResult(await profile.FindPlacesAsync(search, ct)))
             .WithName("FindPlaces")
             .Produces<IReadOnlyList<PlaceDto>>()
-            .WithSummary("Orte nach Name oder Postleitzahl suchen");
+            .WithSummary("Orte nach Namen suchen");
     }
 
     private static void MapSharedBooks(RouteGroupBuilder group)

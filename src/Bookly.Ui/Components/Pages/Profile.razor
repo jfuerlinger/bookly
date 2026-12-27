@@ -63,7 +63,7 @@ else
         <form class="isbn-row" @onsubmit="FindPlacesAsync">
             <div class="field">
                 <label for="place">Oder Ort suchen</label>
-                <input id="place" class="input" maxlength="100" placeholder="Ort oder Postleitzahl" autocomplete="off" @bind="_placeSearch" />
+                <input id="place" class="input" maxlength="100" placeholder="z. B. Marchtrenk" autocomplete="off" @bind="_placeSearch" />
             </div>
             <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="search" /> Suchen</button>
         </form>

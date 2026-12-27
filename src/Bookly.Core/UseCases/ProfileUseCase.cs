@@ -87,7 +87,7 @@ public sealed class ProfileUseCase(
         string? search, CancellationToken cancellationToken = default)
     {
         if (BookMapper.Clean(search) is not { Length: >= 2 and <= 100 } text)
-            return Invalid<IReadOnlyList<PlaceDto>>("search", "Bitte einen Ort oder eine Postleitzahl eingeben.");
+            return Invalid<IReadOnlyList<PlaceDto>>("search", "Bitte einen Ort eingeben.");
         try
         {
             return UseCaseResult.Success(await places.FindAsync(text, cancellationToken));

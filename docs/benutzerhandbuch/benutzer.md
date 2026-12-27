@@ -16,7 +16,7 @@ Das Symbol rechts oben mit der Person öffnet dein **Profil**.
 
 **Name:** So finden und sehen dich andere. Er darf 2 bis 40 Zeichen haben und muss nicht dein echter Name sein. Jeden Namen gibt es nur einmal. Ohne Namen bist du für andere unsichtbar und kannst auch niemandem schreiben.
 
-**Standort:** Damit findest du [Bücher in der Nähe](entdecken.md#bücher-in-der-nähe-finden). Wähle **Aktuellen Standort verwenden** oder suche deinen Ort nach Name oder Postleitzahl. **Standort löschen** entfernt ihn wieder. Ohne Standort tauchen deine Bücher in der Umkreissuche nicht auf.
+**Standort:** Damit findest du [Bücher in der Nähe](entdecken.md#bücher-in-der-nähe-finden). Wähle **Aktuellen Standort verwenden** oder suche deinen Ort nach dem Namen (Postleitzahlen kennt die Suche nur teilweise). **Standort löschen** entfernt ihn wieder. Ohne Standort tauchen deine Bücher in der Umkreissuche nicht auf.
 
 ## Wer was sieht
 

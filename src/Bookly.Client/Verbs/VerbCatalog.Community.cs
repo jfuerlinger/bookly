@@ -65,7 +65,7 @@ public static partial class VerbCatalog
         {
             Effect = VerbEffect.Read,
             Endpoints = ["FindPlaces"],
-            Parameters = [new("search", "Ort oder Postleitzahl") { Required = true, Positional = true }],
+            Parameters = [new("search", "Name des Orts") { Required = true, Positional = true }],
             ExecuteAsync = async (api, input, ct) =>
                 await api.GetAsync<List<PlaceDto>>("places" + input.ToQueryString(), ct),
         },
