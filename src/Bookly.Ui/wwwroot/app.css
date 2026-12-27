@@ -411,6 +411,7 @@ section:has(> .scan-list) { display: grid; gap: 1rem; max-width: 48rem; }
 .scan-list { display: grid; gap: 0.75rem; }
 .scan-item { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 1rem 1.25rem; border-radius: var(--radius-m); }
 .scan-item .cover { width: 3.5rem; }
+.scan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.5rem; }
 .scan-result { color: var(--success); font-weight: 600; font-size: 0.875rem; }
 
 /* --- Statistics --- */
