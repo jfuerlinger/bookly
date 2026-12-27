@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,10 +33,14 @@ public static class Extensions
             // Turn on resilience by default
             http.AddStandardResilienceHandler(options =>
             {
+                // A used-up quota does not recover within seconds; retrying only keeps the person at the scanner waiting.
+                options.Retry.ShouldHandle = args => ValueTask.FromResult(
+                    args.Outcome.Result?.StatusCode != HttpStatusCode.TooManyRequests
+                    && HttpClientResiliencePredicates.IsTransient(args.Outcome));
                 // A repeated POST could create a book twice.
                 options.Retry.DisableForUnsafeHttpMethods();
-                // An ISBN lookup asks up to two slow external catalogs in a row.
-                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(25);
+                // An ISBN lookup asks up to three slow external catalogs and a cover source in a row.
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(30);
                 options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(60);
                 options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
             });

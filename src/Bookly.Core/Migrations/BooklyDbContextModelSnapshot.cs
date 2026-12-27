@@ -16,7 +16,7 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227093205_AddReadingAndLending";
+    public override string LastMigrationId => "20261227192121_AddCoverImages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -62,6 +62,9 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("CoverMediumUrl")
                     .HasMaxLength(2048)
                     .HasColumnType("character varying(2048)");
+
+                b.Property<DateTime?>("CoverRetryAtUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("CoverSmallUrl")
                     .HasMaxLength(2048)
@@ -174,6 +177,30 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("BookAuthors");
             });
 
+        modelBuilder.Entity("Bookly.Core.Entities.BookCoverImage", b =>
+            {
+                b.Property<int>("BookId")
+                    .HasColumnType("integer");
+
+                b.Property<byte[]>("Content")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("SourceUrl")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("BookId");
+
+                b.ToTable("CoverImages");
+            });
+
         modelBuilder.Entity("Bookly.Core.Entities.BookAuthor", b =>
             {
                 b.HasOne("Bookly.Core.Entities.Author", "Author")
@@ -191,6 +218,15 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Author");
 
                 b.Navigation("Book");
+            });
+
+        modelBuilder.Entity("Bookly.Core.Entities.BookCoverImage", b =>
+            {
+                b.HasOne("Bookly.Core.Entities.Book", null)
+                    .WithOne()
+                    .HasForeignKey("Bookly.Core.Entities.BookCoverImage", "BookId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Bookly.Core.Entities.Author", b =>
