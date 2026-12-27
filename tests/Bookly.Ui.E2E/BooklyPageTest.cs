@@ -16,6 +16,7 @@ public abstract class BooklyPageTest : PageTest
     /// <summary>Replaces the camera by a canvas that shows the ISBN as an EAN-13 barcode, and counts beeps.</summary>
     protected static Task ShowBarcodeToCameraAsync(IPage page, string isbn) => page.AddInitScriptAsync($$"""
         window.beeps = 0;
+        window.cameraRequests = 0;
         const startOscillator = OscillatorNode.prototype.start;
         OscillatorNode.prototype.start = function (...args) {
           window.beeps++;
@@ -38,7 +39,10 @@ public abstract class BooklyPageTest : PageTest
             context.fillStyle = '#000';
             [...bars].forEach((bar, i) => bar === '1' && context.fillRect(130 + i * 4, 180, 4, 120));
           }, 50);
-          return canvas.captureStream();
+          const stream = canvas.captureStream();
+          window.cameraRequests++;
+          window.cameraTrack = stream.getVideoTracks()[0];
+          return stream;
         };
         """);
 }

@@ -27,6 +27,10 @@
     <button type="button" class="button @(_cameraOn ? "button-ghost" : "button-primary")" disabled="@_cameraStarting" @onclick="ToggleCameraAsync">
         <Icon Name="@(_cameraOn ? "camera-off" : "camera")" /> @(_cameraOn ? "Kamera beenden" : "Kamera starten")
     </button>
+    @if (_cameraReserved)
+    {
+        <p class="muted">Die Kamera bleibt noch bis zu 5 Minuten bereit, damit nicht erneut nach der Erlaubnis gefragt wird.</p>
+    }
     <Alert Text="@_cameraError" />
 
     <form class="isbn-row" @onsubmit="SubmitAsync">
@@ -96,6 +100,7 @@
     private string? _cameraError;
     private bool _cameraOn;
     private bool _cameraStarting;
+    private bool _cameraReserved;
 
     private async Task ToggleCameraAsync()
     {
@@ -107,6 +112,7 @@
             return;
         }
 
+        _cameraReserved = false;
         _cameraStarting = true;
         _cameraOn = true;
         try
@@ -169,7 +175,7 @@
 
         try
         {
-            await _scanner.InvokeVoidAsync("stop");
+            _cameraReserved = await _scanner.InvokeAsync<bool>("stop");
             await _scanner.DisposeAsync();
         }
         catch (JSException)
