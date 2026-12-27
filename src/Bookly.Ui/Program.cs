@@ -26,12 +26,8 @@ if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
         .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
 }
 
-builder.Services.AddHttpClient<LibraryClient>(client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https+http://bookly-api");
-    if (builder.Configuration["InternalApi:Key"] is { Length: > 0 } key)
-        client.DefaultRequestHeaders.Add("X-Bookly-Key", key);
-});
+builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
+builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 
 var app = builder.Build();
 
@@ -51,6 +47,8 @@ app.MapDefaultEndpoints();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+app.MapLibraryGateway();
 
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>
@@ -78,3 +76,10 @@ app.MapGet("/export", async (LibraryClient library, CancellationToken cancellati
 });
 
 app.Run();
+
+void ConfigureApiClient(HttpClient client)
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https+http://bookly-api");
+    if (builder.Configuration["InternalApi:Key"] is { Length: > 0 } key)
+        client.DefaultRequestHeaders.Add("X-Bookly-Key", key);
+}
