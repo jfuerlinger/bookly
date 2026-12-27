@@ -65,6 +65,16 @@ dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~LibraryFl
 dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~ScalarDocsTests"
 ```
 
+## 6) Bilder des Benutzerhandbuchs erneuern
+
+Die Bilder in `docs/benutzerhandbuch/bilder` erzeugt `HandbookScreenshots` mit erfundenen Beispieldaten. Der Lauf braucht eine **leere** Bibliothek und Internetzugang fuer die Kataloge. Er bricht ab, sobald schon Buecher vorhanden sind, damit keine privaten Daten in die Bilder geraten, und loescht seine Beispielbuecher am Ende wieder.
+
+```bash
+dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~HandbookScreenshots"
+```
+
+Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bilder committen, deren Inhalt sich geaendert hat. Fuer neue Funktionen einen Test in `HandbookScreenshots` ergaenzen.
+
 ## Troubleshooting
 
 - Browser fehlt: Playwright-Installskript erneut ausfuehren.

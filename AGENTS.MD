@@ -128,6 +128,12 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 6. Bei jeder Aenderung an der CLI ist der Skill `.claude/skills/bookly-cli-execution` (Kopie in `.github/skills`) mit zu aktualisieren. Er darf keine veralteten Befehle enthalten.
 7. Pull Requests, die eine dieser Regeln verletzen, gelten als unvollstaendig.
 
+## Benutzerdokumentation (Nicht verhandelbar)
+1. Jede Erweiterung oder Anpassung, die Benutzer bemerken (Oberflaeche, CLI, MCP-Server, Apps, Meldungen, Datenquellen), aktualisiert im selben Change-Set das [Benutzerhandbuch](docs/benutzerhandbuch/README.md): Erklaerungen **und** Screenshots.
+2. Neue Bereiche bekommen ein eigenes Kapitel, verlinkt in der Kapitel-Tabelle der README des Handbuchs.
+3. Screenshots entstehen ausschliesslich ueber `HandbookScreenshots` ([Anleitung](docs/e2e-tests.md#6-bilder-des-benutzerhandbuchs-erneuern)) mit erfundenen Beispieldaten. Keine privaten Daten, Secrets, internen Adressen oder fremden Coverbilder.
+4. Pull Requests mit sichtbaren Aenderungen ohne angepasstes Handbuch gelten als unvollstaendig.
+
 ## Observability und Betrieb
 1. Jeder Service emittiert:
 - Strukturierte Logs mit Severity und Kontext.
@@ -178,7 +184,8 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 5. Observability fuer neue Pfade vorhanden.
 6. Performance-Risiken bewertet und bei Bedarf gemessen.
 7. UX/A11y fuer UI-Aenderungen geprueft.
-8. Rollback- oder Mitigationsstrategie vorhanden.
+8. Benutzerhandbuch samt Screenshots angepasst.
+9. Rollback- oder Mitigationsstrategie vorhanden.
 
 ## Definition of Done
 Eine Aenderung ist erst fertig, wenn:
