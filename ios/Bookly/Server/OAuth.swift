@@ -156,9 +156,6 @@ struct OAuth {
     }
 
     private func answer<T: Decodable>(_ type: T.Type, to request: URLRequest) async throws -> T {
-        struct Failure: Decodable {
-            var error: String?
-        }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
 
@@ -173,6 +170,10 @@ struct OAuth {
         } catch {
             throw Rejected(code: "invalid_response")
         }
+    }
+
+    private struct Failure: Decodable {
+        var error: String?
     }
 
     private struct ProtectedResource: Decodable {

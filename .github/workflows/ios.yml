@@ -33,19 +33,13 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project Bookly.xcodeproj -scheme Bookly \
             -destination "id=$SIMULATOR" -derivedDataPath build \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES | grep -E "error:|warning:|BUILD|\*\*"
+            -continueBuildingAfterErrors SWIFT_TREAT_WARNINGS_AS_ERRORS=YES | grep -E "error:|warning:|BUILD|\*\*"
       - name: Test
         run: |
           set -o pipefail
           xcodebuild test-without-building -project Bookly.xcodeproj -scheme Bookly \
             -destination "id=$SIMULATOR" -derivedDataPath build -resultBundlePath result.xcresult \
             | grep -E "error:|✘|failed|passed|Executed|\*\*"
-      - name: Build for a device
-        run: |
-          set -o pipefail
-          xcodebuild build -project Bookly.xcodeproj -scheme Bookly -configuration Release \
-            -destination "generic/platform=iOS" -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO | grep -E "error:|warning:|\*\*"
       - name: Export the screenshots
         if: always()
         run: |
@@ -58,3 +52,18 @@ jobs:
           path: ios/screenshots
           if-no-files-found: ignore
           retention-days: 14
+
+  device-build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build for a device
+        run: |
+          set -o pipefail
+          xcodebuild build -project Bookly.xcodeproj -scheme Bookly -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO | grep -E "error:|warning:|\*\*"
