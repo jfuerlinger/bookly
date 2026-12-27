@@ -25,12 +25,8 @@ if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
         .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
 }
 
-builder.Services.AddHttpClient<LibraryClient>(client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https+http://bookly-api");
-    if (builder.Configuration["InternalApi:Key"] is { Length: > 0 } key)
-        client.DefaultRequestHeaders.Add("X-Bookly-Key", key);
-});
+builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
+builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 
 var app = builder.Build();
 
@@ -51,6 +47,8 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapLibraryGateway();
+
 app.MapGet("/export", async (LibraryClient library, CancellationToken cancellationToken) =>
 {
     var result = await library.ExportAsync(cancellationToken);
@@ -63,3 +61,10 @@ app.MapGet("/export", async (LibraryClient library, CancellationToken cancellati
 });
 
 app.Run();
+
+void ConfigureApiClient(HttpClient client)
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https+http://bookly-api");
+    if (builder.Configuration["InternalApi:Key"] is { Length: > 0 } key)
+        client.DefaultRequestHeaders.Add("X-Bookly-Key", key);
+}
