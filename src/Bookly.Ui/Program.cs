@@ -30,6 +30,7 @@ if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
 builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
 builder.Services.AddHttpClient<BooklyApi>(ConfigureApiClient);
 builder.Services.AddLibraryMcp();
+builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
 
 var app = builder.Build();
 
@@ -51,6 +52,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapLibraryMcp();
+app.MapLibraryGateway();
 
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>
