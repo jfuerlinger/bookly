@@ -85,5 +85,5 @@ Andere Programme, die MCP unterstützen, starten den Server mit dem Befehl `book
 |---|---|
 | „Kein Server bekannt“ | Melde dich mit `bookly login` und der Adresse an. |
 | „Die Anmeldung ist abgelaufen“ | Rufe `bookly login` noch einmal auf, die Adresse ist gemerkt. |
-| „Der Anmeldedienst hat die CLI nicht zugelassen“ | Am Server ist die Anmeldung für Programme nicht eingeschaltet, siehe [README](../../README.md#kommandozeile). |
+| „Der Anmeldedienst hat die CLI nicht zugelassen“ | Am Server ist die Anmeldung für Programme nicht eingeschaltet, siehe [README](https://github.com/jfuerlinger/bookly#kommandozeile). |
 | „Bookly ist unter … nicht erreichbar“ | Prüfe Internetverbindung und Adresse. |
