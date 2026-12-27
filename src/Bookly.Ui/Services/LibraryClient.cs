@@ -39,6 +39,25 @@ public sealed class LibraryClient(HttpClient http, ILogger<LibraryClient> logger
     public Task<ApiResult<BookDto>> GetAsync(int id, CancellationToken ct = default) =>
         SendAsync<BookDto>(HttpMethod.Get, $"{Books}/{id}", null, ct);
 
+    /// <summary>Null if there is no cover; the page then shows the title instead.</summary>
+    public async Task<(byte[] Content, string ContentType)?> GetCoverAsync(int id, CancellationToken ct = default)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"{Books}/{id}/cover", ct);
+            return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } contentType
+                ? (await response.Content.ReadAsByteArrayAsync(ct), contentType)
+                : null;
+        }
+        catch (Exception ex) when (
+            ex is HttpRequestException or ExecutionRejectedException
+            || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            logger.LogWarning(ex, "Cover of book {Id} could not be loaded", id);
+            return null;
+        }
+    }
+
     public Task<ApiResult<BookDto>> ScanAsync(string isbn, ReadingStatus status, CancellationToken ct = default) =>
         SendAsync<BookDto>(HttpMethod.Post, "api/library/isbn-scan", new IsbnScanRequest { Isbn = isbn, Status = status }, ct);
 

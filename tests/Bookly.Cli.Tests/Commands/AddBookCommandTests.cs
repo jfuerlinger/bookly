@@ -34,7 +34,7 @@ public class AddBookCommandTests_InMemory : IAsyncLifetime
         var orchestrator = new BookLookupOrchestrator(
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
-        var metadataService = new IsbnMetadataService(orchestrator);
+        var metadataService = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
         var useCase = new AddBookUseCase(_bookRepository, authorRepository, metadataService, _dbContext, TimeProvider.System);
         _command = new AddBookByIsbnCommand(useCase);
     }
@@ -121,7 +121,7 @@ public class AddBookCommandTests_Postgres : IAsyncLifetime
         var orchestrator = new BookLookupOrchestrator(
             [provider],
             NullLogger<BookLookupOrchestrator>.Instance);
-        var metadataService = new IsbnMetadataService(orchestrator);
+        var metadataService = new IsbnMetadataService(orchestrator, new CoverLookup([], NullLogger<CoverLookup>.Instance));
         var useCase = new AddBookUseCase(bookRepository, authorRepository, metadataService, _dbContext, TimeProvider.System);
         var command = new AddBookByIsbnCommand(useCase);
 

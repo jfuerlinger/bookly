@@ -6,6 +6,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 
 - Strichcode mit der Kamera scannen, auch mehrere Bücher hintereinander, oder die ISBN eintippen
 - Buchdaten automatisch aus der Deutschen Nationalbibliothek, Open Library und Google Books
+- Cover werden gesucht, gespeichert und aus dem eigenen Bestand angezeigt
 - Bücher ohne ISBN von Hand anlegen
 - Lesestatus, Bewertung, Notizen und Merkliste
 - Verleih: wer hat welches Buch seit wann
