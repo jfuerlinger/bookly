@@ -115,7 +115,7 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 2. Neue Features und Bugfixes ohne Tests sind unvollstaendig.
 3. Flaky Tests sind sofort zu stabilisieren oder temporaer zu quarantainen mit Ticket.
 4. Sicherheitskritische und performancekritische Pfade explizit testen.
-5. Führe E2E-Tests nur nach meiner expliziten Aufforderung durch!
+5. E2E-Tests duerfen automatisch ausgefuehrt werden; die CI fuehrt sie bei jedem Pull Request und auf `main` aus.
 6. Alle anderen Suiten laufen mit `dotnet test --project tests/<Projekt>` (Microsoft.Testing.Platform); die Integrationstests brauchen eine Container-Runtime.
 7. Anleitung zur Durchfuehrung der E2E-Tests (inkl. was zu starten ist): [docs/e2e-tests.md](docs/e2e-tests.md).
 

@@ -48,7 +48,7 @@ dotnet test --project tests/Bookly.Cli.Tests
 dotnet test --project tests/Bookly.Ui.Tests
 ```
 
-Die Browser-Tests brauchen eine laufende Anwendung, siehe [Anleitung](docs/e2e-tests.md).
+Die Browser-Tests laufen in der CI mit und brauchen lokal eine laufende Anwendung, siehe [Anleitung](docs/e2e-tests.md).
 
 ## Betrieb
 
