@@ -47,6 +47,10 @@ final class ScanModel {
         }
     }
 
+    func remove(_ entry: Entry) {
+        entries.removeAll { $0.id == entry.id }
+    }
+
     /// Nach dem Eintragen von Hand.
     func resolve(isbn: String, with book: Book) {
         guard let entry = entries.first(where: { $0.isbn == isbn }) else { return }

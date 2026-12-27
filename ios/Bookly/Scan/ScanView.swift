@@ -52,6 +52,11 @@ struct ScanView: View {
                     Section("Gerade gescannt") {
                         ForEach(scans.entries) { entry in
                             ScanRow(entry: entry) { manualISBN = ManualEntry(id: entry.isbn) }
+                                .swipeActions {
+                                    if case .failed = entry.state {
+                                        Button("Entfernen", role: .destructive) { scans.remove(entry) }
+                                    }
+                                }
                         }
                     }
                 }

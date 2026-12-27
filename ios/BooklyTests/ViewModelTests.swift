@@ -74,6 +74,9 @@ struct ViewModelTests {
 
         await scans.add(isbn, to: library)
         #expect(scans.entries.count == 1)
+
+        scans.remove(scans.entries[0])
+        #expect(scans.entries.isEmpty)
     }
 
     @Test func coversAreLoadedOnce() async throws {

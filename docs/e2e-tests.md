@@ -75,6 +75,10 @@ dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~HandbookS
 
 Die Farben der Buchdeckel haengen von der laufenden Nummer der Buecher ab und wechseln daher von Lauf zu Lauf. Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bilder committen, deren Inhalt sich geaendert hat. Fuer neue Funktionen einen Test in `HandbookScreenshots` ergaenzen.
 
+### Bilder der iOS-App
+
+Die Bilder `ios-*.png` stammen aus den Tests der App mit der eingebauten Beispielbibliothek. Der Workflow `iOS` legt sie als Artefakt `ios-screenshots` ab, siehe [ios/README.md](../ios/README.md#entwickeln).
+
 ## Troubleshooting
 
 - Browser fehlt: Playwright-Installskript erneut ausfuehren.
