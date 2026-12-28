@@ -2,13 +2,17 @@
 @inject LibraryClient Library
 @inject IJSRuntime Js
 @inject NavigationManager Navigation
-@inject IHostEnvironment Environment
+@inject LoginMode Login
 @inject LegalOptions Legal
 
 <PageTitle>Profil – Bookly</PageTitle>
 
 <header class="page-head">
     <h1>Profil</h1>
+    @if (Login.SignOutUrl is not null)
+    {
+        <a href="@Login.SignOutUrl" class="button button-ghost" data-enhance-nav="false">Abmelden</a>
+    }
 </header>
 
 <Alert Text="@_error" />
@@ -267,9 +271,8 @@ else
     {
         var result = await Library.DeleteAccountAsync();
         _deleteError = result.Error;
-        // Without the login in front there is nothing to sign out of
         if (result.IsSuccess)
-            Navigation.NavigateTo(Environment.IsDevelopment() ? "" : "cdn-cgi/access/logout", forceLoad: true);
+            Navigation.NavigateTo(Login.SignOutUrl ?? "", forceLoad: true);
     });
 
     private async Task DoAsync(Func<Task> action)

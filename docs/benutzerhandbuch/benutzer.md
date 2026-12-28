@@ -8,6 +8,16 @@ Jeder, der sich bei Bookly anmeldet, hat eine eigene Bibliothek. Sie entsteht be
 - **Überall dieselbe Bibliothek:** Website, iPhone-App, Kommandozeile und KI-Assistenten zeigen die Bibliothek des Kontos, mit dem du dort angemeldet bist.
 - **Dasselbe Buch bei mehreren:** Jeder kann es bei sich aufnehmen, mit eigenem Lesestatus und eigener Bewertung.
 
+## Anmelden und abmelden
+
+Wähle **Mit Google anmelden** und dann dein Google-Konto. Beim ersten Mal entsteht dabei dein Konto bei Bookly. Bookly erfährt von Google nur deine E-Mail-Adresse, kein Passwort, und zeigt sie anderen nie.
+
+<img src="bilder/anmelden.png" alt="Anmeldeseite mit der Schaltfläche „Mit Google anmelden“" width="300">
+
+Du bleibst auf dem Gerät angemeldet, solange du Bookly mindestens alle 30 Tage öffnest. **Abmelden** findest du oben im **Profil**. Das gilt nur für diesen Browser, die iPhone-App und andere Programme meldest du dort ab.
+
+Manche Betreiber schalten eine eigene Anmeldeseite vor Bookly. Dann siehst du diese statt der hier gezeigten.
+
 ## Dein Profil
 
 Das Symbol rechts oben mit der Person öffnet dein **Profil**.

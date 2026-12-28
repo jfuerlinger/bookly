@@ -21,6 +21,8 @@ Alles, was Bookly kann, geht auch im Terminal mit dem Programm `bookly` und übe
    bookly login https://bookly.example.com
    ```
 
+4. Fragt Bookly, ob das Programm auf deine Bibliothek zugreifen darf, wähle **Erlauben**.
+
 Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly logout` aufrufst.
 
 ## Bücher im Terminal verwalten
@@ -92,7 +94,7 @@ bookly book list `
 
 Danach kannst du zum Beispiel fragen: „Welche Bücher habe ich Anna geborgt?“ oder „Trag die Schachnovelle als gelesen ein.“ Claude kann dabei dasselbe wie die Kommandozeile, also auch Bücher ändern und löschen, Bücher veröffentlichen und Nachrichten schicken. Lass dir Nachrichten vor dem Senden zeigen.
 
-**In claude.ai, auch am Handy:** Füge in den Einstellungen unter den Connectors einen eigenen Connector mit der Adresse `https://bookly.example.com/mcp` hinzu und melde dich an.
+**In claude.ai, auch am Handy:** Füge in den Einstellungen unter den Connectors einen eigenen Connector mit der Adresse `https://bookly.example.com/mcp` hinzu und melde dich an. Bookly fragt dabei, ob Claude auf deine Bibliothek zugreifen darf. Stimm nur zu, wenn dort **claude.ai** oder **claude.com** steht und du die Verbindung selbst gestartet hast.
 
 **In Claude Code am PC:** Richte zuerst das Programm `bookly` samt Anmeldung ein, dann:
 

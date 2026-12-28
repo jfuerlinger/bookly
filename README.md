@@ -62,14 +62,14 @@ bookly library export --file backup.json
 
 `bookly help` zeigt alle Befehle, `--help` hinter einem Befehl seine Optionen. Gegen eine lokal gestartete API läuft die CLI mit `BOOKLY_SERVER=http://localhost:5199`. Für den direkten Zugriff auf eine geschützte API im internen Netz gibt es `BOOKLY_API_KEY` (Wert von `InternalApi__Key`) zusammen mit `BOOKLY_USER` (E-Mail-Adresse des Benutzers).
 
-`bookly login` öffnet den Browser und meldet sich per OAuth an. Dafür braucht die Access-Anwendung in Cloudflare „Managed OAuth“ mit „Allow loopback clients“. Die Anmeldung liegt danach im Benutzerprofil, lesbar nur für den eigenen Benutzer.
+`bookly login` öffnet den Browser und meldet sich per OAuth an. Mit der [Google-Anmeldung](#anmeldung) ist dafür nichts einzurichten, hinter Cloudflare Access braucht die Anwendung „Managed OAuth“ mit „Allow loopback clients“. Die Anmeldung liegt danach im Benutzerprofil, lesbar nur für den eigenen Benutzer.
 
 ## MCP-Server
 
 Jedes Verb der CLI ist auch ein Werkzeug für KI-Assistenten, z. B. `book_list` oder `book_add_by_isbn`.
 
 - **Lokal:** `bookly mcp` als stdio-Server eintragen, die Anmeldung der CLI gilt mit. Für Claude Code: `claude mcp add bookly -- bookly mcp`
-- **Über das Netz:** `https://<adresse>/mcp`, hinter derselben Anmeldung wie die Oberfläche. Für Connectors in claude.ai muss `https://claude.ai/api/mcp/auth_callback` in Cloudflare unter „Allowed redirect URIs“ stehen.
+- **Über das Netz:** `https://<adresse>/mcp`, hinter derselben Anmeldung wie die Oberfläche. Hinter Cloudflare Access muss für Connectors in claude.ai `https://claude.ai/api/mcp/auth_callback` unter „Allowed redirect URIs“ stehen.
 
 ## Tests
 
@@ -93,15 +93,32 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `InternalApi__Key` | api, ui | Gemeinsames Geheimnis, mindestens 32 Zeichen |
 | `Users__FirstOwner` | api | Betreiber, Pflicht beim Umstieg von einer Version ohne Benutzer: E-Mail-Adresse, der die vorhandenen Bücher gehören. Fehlt sie, startet die API nicht. Dieser Benutzer bearbeitet auch Meldungen und Kontosperren |
 | `ApiBaseUrl` | ui | Adresse der API, z. B. `http://bookly-api:8080` |
-| `CloudflareAccess__TeamDomain` | ui | z. B. `https://example.cloudflareaccess.com` |
+| `Login__PublicUrl` | ui | Adresse im Browser, z. B. `https://bookly.example.com`, siehe [Anmeldung](#anmeldung) |
+| `Login__GoogleClientId`, `Login__GoogleClientSecret` | ui | OAuth-Client aus der Google Cloud Console |
+| `CloudflareAccess__TeamDomain` | ui | Statt der Google-Anmeldung, z. B. `https://example.cloudflareaccess.com` |
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
+| `DataProtection__KeyPath` | ui | Ordner für Sitzungsschlüssel und Anmeldungen von Programmen, im Image `/keys` |
 | `Legal__Name`, `Legal__Place`, `Legal__Email` | ui | Angaben für Impressum und Datenschutzerklärung. Fehlt eine, gibt es beide Seiten nicht |
 | `Legal__BackupWeeks` | ui | Nach wie vielen Wochen auch die letzte Sicherung gelöschte Daten nicht mehr enthält, sonst 4 |
 | `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
 | `Amazon__Enabled` | api | `false` schaltet Amazon als Zusatzquelle ab, siehe unten |
 
-Das Volume `/keys` der UI hält Sitzungsschlüssel und soll Updates überleben. Wer angemeldet ist, erfährt die UI von Cloudflare Access und gibt es an die API weiter; jede E-Mail-Adresse bekommt ihre eigene Bibliothek. Ohne `CloudflareAccess` startet die UI außerhalb der Entwicklung nicht, damit die Bibliothek nie versehentlich offen im Netz steht.
+Das Volume `/keys` der UI hält Sitzungsschlüssel und Anmeldungen und soll Updates überleben. Geht es verloren, müssen sich alle neu anmelden, Bücher gehen dabei keine verloren.
+
+### Anmeldung
+
+Die UI stellt fest, wer angemeldet ist, und gibt es an die API weiter. Jede E-Mail-Adresse bekommt ihre eigene Bibliothek. Es gibt zwei Wege, ohne einen davon startet die UI außerhalb der Entwicklung nicht. So steht die Bibliothek nie versehentlich offen im Netz.
+
+**Google-Anmeldung:** Jeder mit einem Google-Konto kann ein Konto anlegen.
+
+1. In der [Google Cloud Console](https://console.cloud.google.com/auth/clients) einen OAuth-Client vom Typ „Webanwendung“ anlegen, mit der Weiterleitungs-URI `https://<adresse>/signin-google`.
+2. Unter „Zielgruppe“ den Typ „Extern“ wählen und die App veröffentlichen. Bookly fragt nur nach der E-Mail-Adresse, dafür verlangt Google keine Prüfung.
+3. `Login__PublicUrl`, `Login__GoogleClientId` und `Login__GoogleClientSecret` setzen.
+
+Für iOS-App, CLI und MCP-Server ist die UI dabei selbst der OAuth-Server. Programme registrieren sich von allein, und jeder Benutzer bestätigt im Browser, dass sie auf seine Bibliothek zugreifen dürfen. Die UI darf nur über den Reverse Proxy erreichbar sein. Grenzen je IP-Adresse richten sich nach dem Header `CF-Connecting-IP` von Cloudflare.
+
+**Cloudflare Access:** Nur wer in der Richtlinie der Access-Anwendung steht, kommt überhaupt bis zu Bookly. Ist `CloudflareAccess__*` gesetzt, gilt es vor der Google-Anmeldung.
 
 ### Amazon als Zusatzquelle
 

@@ -9,11 +9,12 @@ Die App gibt es nicht im App Store. Wie sie auf das iPhone kommt, steht in der [
 ## Anmelden
 
 1. Gib beim ersten Start die Adresse deiner Bibliothek ein, dieselbe wie im Browser.
-2. Tippe auf **Anmelden** und melde dich mit deinem gewohnten Konto an.
+2. Tippe auf **Anmelden** und melde dich mit demselben Konto an wie im Browser.
+3. Fragt Bookly, ob die App auf deine Bibliothek zugreifen darf, wähle **Erlauben**.
 
 <img src="bilder/ios-anmeldung.png" alt="Erster Start der App mit dem Feld für die Adresse der Bibliothek" width="300">
 
-Die Anmeldung hält etwa 30 Tage. Abmelden kannst du dich in der **Bibliothek** im Menü mit den drei Punkten.
+Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kannst du dich in der **Bibliothek** im Menü mit den drei Punkten.
 
 ## Bibliothek und Bücher
 

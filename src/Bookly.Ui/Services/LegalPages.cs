@@ -59,33 +59,6 @@ internal static class LegalPages
             .Replace("{Email}", WebUtility.HtmlEncode(options.Email), StringComparison.Ordinal)
             .Replace("{BackupWeeks}", $"{options.BackupWeeks}", StringComparison.Ordinal);
 
-        return $$"""
-            <!DOCTYPE html>
-            <html lang="de-AT">
-            <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>{{title}} – Bookly</title>
-                <style>
-                    :root { color-scheme: light dark; }
-                    body { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; font: 1rem/1.6 system-ui, sans-serif;
-                           color: light-dark(#2c2f31, #e6e9eb); background: light-dark(#f5f7f9, #101416); overflow-wrap: break-word; }
-                    h1, h2 { line-height: 1.2; }
-                    h2 { margin-top: 2.5rem; }
-                    a { color: light-dark(#4a40e0, #a5a3ff); }
-                    li + li { margin-top: .5rem; }
-                    table { width: 100%; border-collapse: collapse; }
-                    th, td { padding: .6rem .75rem .6rem 0; border-bottom: 1px solid light-dark(#d9dde0, #2c3437); text-align: left; vertical-align: top;
-                             overflow-wrap: anywhere; hyphens: auto; }
-                </style>
-            </head>
-            <body>
-            <p><a href="./">Zu Bookly</a></p>
-            <main>
-            {{Markdown.ToHtml(markdown, Pipeline)}}
-            </main>
-            </body>
-            </html>
-            """;
+        return PlainPage.Render(title, $"<p><a href=\"./\">Zu Bookly</a></p>\n{Markdown.ToHtml(markdown, Pipeline)}");
     }
 }

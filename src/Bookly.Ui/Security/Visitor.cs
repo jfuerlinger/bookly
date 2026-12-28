@@ -19,7 +19,12 @@ public sealed class Visitor(IHttpContextAccessor http, IHostEnvironment environm
             ? UserHeader.DevelopmentUser
             : throw new InvalidOperationException("Nobody is signed in."));
 
-    public void AddTo(HttpClient client) => client.DefaultRequestHeaders.Add(UserHeader.Name, UserHeader.Encode(Email));
+    public void AddTo(HttpClient client)
+    {
+        client.DefaultRequestHeaders.Add(UserHeader.Name, UserHeader.Encode(Email));
+        if ((_openedCircuit ?? http.HttpContext?.User)?.FindFirstValue(OwnLogin.OwnLogin.SignedInAtClaim) is { } signedInAt)
+            client.DefaultRequestHeaders.Add(UserHeader.SignedInAt, signedInAt);
+    }
 
     internal sealed class CircuitWatcher(Visitor visitor, AuthenticationStateProvider authentication) : CircuitHandler
     {

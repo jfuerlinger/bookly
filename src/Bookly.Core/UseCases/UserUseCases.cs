@@ -8,13 +8,16 @@ namespace Bookly.Core.UseCases;
 
 public sealed class SignInUseCase(BooklyDbContext dbContext, TimeProvider timeProvider) : ISignInUseCase
 {
-    public async Task<SignedInUser?> ExecuteAsync(string? email, CancellationToken cancellationToken = default)
+    public async Task<SignedInUser?> ExecuteAsync(
+        string? email, bool createIfMissing = true, CancellationToken cancellationToken = default)
     {
         if (UserEmail.Normalize(email) is not { } normalized)
             return null;
 
         if (await FindAsync(normalized, cancellationToken) is { } known)
             return known;
+        if (!createIfMissing)
+            return null;
 
         var user = new User { Email = normalized, CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime };
         dbContext.Users.Add(user);

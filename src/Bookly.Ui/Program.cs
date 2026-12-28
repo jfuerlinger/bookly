@@ -3,6 +3,7 @@ using System.Text.Json;
 using Bookly.Client;
 using Bookly.Ui.Components;
 using Bookly.Ui.Security;
+using Bookly.Ui.Security.OwnLogin;
 using Bookly.Ui.Services;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.DataProtection;
@@ -15,7 +16,7 @@ CultureInfo.DefaultThreadCurrentUICulture = culture;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddCloudflareAccess();
+LoginMode.Add(builder);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -55,9 +56,11 @@ if (!app.Environment.IsDevelopment())
 
 app.UseSecurityHeaders();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+OwnLogin.Use(app);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
+OwnLogin.UseLimits(app);
 
 app.MapDefaultEndpoints();
 app.MapStaticAssets();
@@ -68,6 +71,7 @@ app.MapLibraryMcp();
 app.MapLibraryGateway();
 app.MapHandbookPictures();
 app.MapLegalPages(legal);
+OwnLogin.Map(app);
 
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>

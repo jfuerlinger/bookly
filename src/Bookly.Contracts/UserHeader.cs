@@ -8,6 +8,12 @@ public static class UserHeader
 {
     public const string Name = "X-Bookly-User";
 
+    /// <summary>
+    /// Wann sich der Benutzer angemeldet hat, in Sekunden seit 1970. Nur kurz danach darf ein Konto entstehen,
+    /// sonst brächte eine alte Anmeldung ein gelöschtes Konto zurück. Fehlt bei Anmeldungen ohne diese Angabe.
+    /// </summary>
+    public const string SignedInAt = "X-Bookly-Signed-In-At";
+
     /// <summary>In der Entwicklungsumgebung gibt es keine Anmeldung, dort gehört alles diesem Benutzer.</summary>
     public const string DevelopmentUser = "entwicklung@bookly.local";
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bookly.Contracts;
 using Bookly.Core.Services;
 using Bookly.Core.UseCases;
@@ -12,7 +13,9 @@ internal sealed class UserMiddleware(RequestDelegate next, IConfiguration config
 {
     private readonly string? _operator = OperatorAccount.GetEmail(configuration, environment);
 
-    public async Task InvokeAsync(HttpContext context, ISignInUseCase signIn, CurrentUser currentUser, DeletedAccounts deleted)
+    private static readonly TimeSpan NewAccountTime = TimeSpan.FromMinutes(10);
+
+    public async Task InvokeAsync(HttpContext context, ISignInUseCase signIn, CurrentUser currentUser, DeletedAccounts deleted, TimeProvider time)
     {
         if (!context.Request.Path.StartsWithSegments("/api"))
         {
@@ -32,8 +35,18 @@ internal sealed class UserMiddleware(RequestDelegate next, IConfiguration config
             return;
         }
 
-        if (await signIn.ExecuteAsync(email, context.RequestAborted) is not { } user)
+        var signedInAt = context.Request.Headers[UserHeader.SignedInAt].FirstOrDefault();
+        var isFresh = signedInAt is null
+            || (long.TryParse(signedInAt, CultureInfo.InvariantCulture, out var seconds)
+                && seconds > time.GetUtcNow().Subtract(NewAccountTime).ToUnixTimeSeconds());
+        if (await signIn.ExecuteAsync(email, isFresh, context.RequestAborted) is not { } user)
         {
+            if (normalized is not null)
+            {
+                await RefuseAsync(context, "Dieses Konto gibt es nicht mehr. Melde dich im Profil ab und dann neu an.");
+                return;
+            }
+
             await Results.Problem(
                     detail: $"Der Benutzer fehlt oder ist ungültig ({UserHeader.Name}).",
                     statusCode: StatusCodes.Status400BadRequest)
