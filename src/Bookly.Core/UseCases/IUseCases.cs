@@ -108,8 +108,9 @@ public readonly record struct SignedInUser(int Id, bool IsSuspended);
 /// <summary>Findet das Konto zur geprüften E-Mail-Adresse und legt es beim ersten Mal an.</summary>
 public interface ISignInUseCase
 {
-    /// <returns>Null bei einer ungültigen Adresse.</returns>
-    Task<SignedInUser?> ExecuteAsync(string? email, CancellationToken cancellationToken = default);
+    /// <param name="createIfMissing">Darf ein neues Konto entstehen?</param>
+    /// <returns>Null bei einer ungültigen Adresse oder wenn es kein Konto gibt und keines entstehen darf.</returns>
+    Task<SignedInUser?> ExecuteAsync(string? email, bool createIfMissing = true, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Löscht das eigene Konto mit allem, was dazugehört.</summary>

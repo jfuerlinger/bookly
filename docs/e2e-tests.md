@@ -75,6 +75,20 @@ dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~HandbookS
 
 Bei normalen Testlaeufen und in der CI wird diese Klasse uebersprungen. Nur Bilder committen, deren Inhalt sich geaendert hat. Fuer neue Funktionen einen Test in `HandbookScreenshots` ergaenzen. Ein neues Beispielbuch braucht ein selbst gestaltetes Cover in `tests/Bookly.Ui.E2E/SampleCovers`, benannt nach dem Titel (`Der Prozess` wird `der-prozess.svg`).
 
+Das Bild `anmelden` braucht eine zweite UI mit eingeschalteter Google-Anmeldung. Die Werte duerfen erfunden sein, Google wird dafuer nicht gefragt:
+
+```powershell
+$env:Login__PublicUrl = "http://localhost:5045"
+$env:Login__GoogleClientId = "beispiel"
+$env:Login__GoogleClientSecret = "beispiel"
+$env:Legal__Name = "Anna Beispiel"
+$env:Legal__Place = "Linz"
+$env:Legal__Email = "anna@example.com"
+dotnet run --project src/Bookly.Ui --no-launch-profile -- --environment Development --urls http://localhost:5045
+```
+
+Der Testlauf bekommt dazu `BOOKLY_LOGIN_UI_URL=http://localhost:5045`.
+
 ### Bilder der iOS-App
 
 Die Bilder `ios-*.png` stammen aus den Tests der App mit der eingebauten Beispielbibliothek. Der Workflow `iOS` legt sie als Artefakt `ios-screenshots` ab, siehe [ios/README.md](../ios/README.md#entwickeln). Die Cover unter `ios/Bookly/DemoCovers` sind dieselben wie in `SampleCovers`, als JPEG mit 400x600 Pixeln.

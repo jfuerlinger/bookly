@@ -22,7 +22,7 @@ public sealed class CloudflareAccessOptions
 }
 
 /// <summary>
-/// Cloudflare Access handles the login. The app verifies the signed token itself, so that
+/// Cloudflare Access in front of Bookly handles the login. The app verifies the signed token itself, so that
 /// requests reaching the container without passing Cloudflare (e.g. from the LAN) are rejected.
 /// </summary>
 internal static class CloudflareAccess
@@ -30,27 +30,9 @@ internal static class CloudflareAccess
     public const string TokenHeader = "Cf-Access-Jwt-Assertion";
     public const string EmailClaim = "email";
 
-    public static void AddCloudflareAccess(this WebApplicationBuilder builder)
+    public static void Add(WebApplicationBuilder builder, CloudflareAccessOptions options)
     {
-        var options = builder.Configuration.GetSection(CloudflareAccessOptions.SectionName).Get<CloudflareAccessOptions>()
-            ?? new CloudflareAccessOptions();
-
-        if (!options.IsConfigured)
-        {
-            if (!builder.Environment.IsDevelopment())
-            {
-                throw new InvalidOperationException(
-                    $"{CloudflareAccessOptions.SectionName}:TeamDomain und :Audience müssen gesetzt sein. "
-                    + "Ohne sie wäre die Bibliothek für jeden offen.");
-            }
-
-            // Local development without a login
-            builder.Services.AddAuthentication();
-            builder.Services.AddAuthorization();
-            return;
-        }
-
-        var issuer = options.TeamDomain.TrimEnd('/');
+        var issuer = options.TeamDomain!.TrimEnd('/');
 
         builder.Services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

@@ -25,7 +25,7 @@ Mit einer kostenlosen Apple-ID läuft die App sieben Tage, dann muss sie neu auf
 
 ## Server vorbereiten
 
-Hinter Cloudflare Access braucht die Anwendung einmalig **Managed OAuth** (Zero Trust > Access controls > Applications > Advanced settings) mit dieser erlaubten Redirect-Adresse:
+Mit der [Google-Anmeldung von Bookly](../README.md#anmeldung) ist nichts zu tun. Hinter Cloudflare Access braucht die Anwendung einmalig **Managed OAuth** (Zero Trust > Access controls > Applications > Advanced settings) mit dieser erlaubten Redirect-Adresse:
 
 ```
 io.github.jfuerlinger.bookly:/oauth/callback

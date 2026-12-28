@@ -30,7 +30,7 @@ Geliefert wird in Etappen mit eigenen Pull Requests:
 
 ### Benutzer
 
-- Die UI prüft das Token von Cloudflare und schickt die E-Mail-Adresse im Header `X-Bookly-User` an die API. Die API glaubt dem Header nur zusammen mit dem internen Schlüssel. Beim ersten Aufruf entsteht das Konto von selbst.
+- Die UI prüft die Anmeldung und schickt die E-Mail-Adresse im Header `X-Bookly-User` an die API. Die API glaubt dem Header nur zusammen mit dem internen Schlüssel. Beim ersten Aufruf entsteht das Konto von selbst.
 - Die E-Mail-Adresse sehen andere Benutzer nie. Sichtbar ist nur ein selbst gewählter Name. Ohne Namen ist man für andere nicht zu finden und kann niemanden anschreiben.
 - Bücher **und Autoren** gehören genau einem Benutzer. Sonst würde das Umbenennen oder Löschen eines Autors fremde Bibliotheken ändern.
 - Zugriffe laufen über `CurrentUser`. Ist kein Benutzer gesetzt, schlägt der Zugriff fehl, statt alles zu zeigen. Fremde Einträge antworten mit „nicht gefunden“, damit niemand erkennt, dass es sie gibt.
@@ -64,6 +64,16 @@ Geliefert wird in Etappen mit eigenen Pull Requests:
 - Grenzen gelten je Benutzer im Speicher der API. Es gibt nur eine Instanz, ein gemeinsamer Zähler ist nicht nötig.
 - Konten entstehen beim ersten Aufruf. Offene Seiten fragen aber laufend nach und würden ein gelöschtes Konto sofort neu anlegen. Darum bleibt die Adresse gesperrt, bis zwei Minuten lang nichts mehr kommt.
 - Impressum und Datenschutzerklärung sind ohne Anmeldung lesbar. Die Angaben zur Person kommen aus der Konfiguration, weil das Repository öffentlich ist.
+
+### Anmeldung
+
+- Die Anmeldung mit Google steckt in der UI, denn sie ist der einzige Teil, der aus dem Netz erreichbar ist. Google muss die E-Mail-Adresse bestätigt haben, sonst könnte jemand eine fremde angeben.
+- App, CLI und claude.ai finden den Anmeldeserver über die Standards (RFC 9728, 8414, 7591, PKCE). Weil die UI dieselben anbietet wie Cloudflare, ändert sich an den Clients nichts.
+- OAuth selbst kommt von OpenIddict, nicht aus eigener Hand. Eigene Teile sind nur die Registrierung von Programmen und die Seite für die Zustimmung.
+- Jeder darf ein Programm unter jedem Namen registrieren. Darum fragt Bookly bei jeder Anmeldung nach und zeigt, wohin der Zugriff geht.
+- Die Tokens werden bei jedem Aufruf nachgeschlagen, ein Widerruf wirkt sofort. Sie liegen in einer SQLite-Datei beim Sitzungsschlüssel, damit die UI keinen Zugang zur Datenbank mit den Büchern braucht.
+- Ein Konto entsteht nur, wenn die Anmeldung keine zehn Minuten alt ist. Sonst würde eine alte Anmeldung auf einem zweiten Gerät ein gelöschtes Konto wieder anlegen.
+- Cloudflare Access bleibt als zweiter Weg für alle, die Bookly nur für einen festen Kreis betreiben.
 
 ## Rückweg
 

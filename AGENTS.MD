@@ -111,6 +111,7 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 8. Aufrufe an fremde Dienste und Aufrufe ueber die ganze Bibliothek bekommen eine Grenze (`UserLimiter`).
 9. Neue personenbezogene Daten gehoeren in die Datenschutzerklaerung (`src/Bookly.Ui/Legal`) und verschwinden mit dem Konto.
 10. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
+11. Die Anmeldung steht in `src/Bookly.Ui/Security`. OAuth-Protokoll nie selbst bauen, dafuer gibt es OpenIddict. Seiten ohne Anmeldung nur mit ausdruecklichem `AllowAnonymous` und Test.
 
 ## Daten und Persistenz
 1. Migrationen sind deterministisch und rollback-faehig.

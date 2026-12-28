@@ -120,6 +120,22 @@ public sealed class ModerationTests(PostgresContainer postgres) : ApiTestBase(po
     }
 
     [Fact]
+    public async Task OldLogin_DoesNotCreateAnAccount()
+    {
+        using var client = CreateClientFor("anna@example.com");
+        async Task<HttpStatusCode> CallAsync(TimeSpan age)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{Api}/profile");
+            request.Headers.Add(UserHeader.SignedInAt, $"{(DateTimeOffset.UtcNow - age).ToUnixTimeSeconds()}");
+            return (await client.SendAsync(request, Ct)).StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.Forbidden, await CallAsync(TimeSpan.FromHours(1)));
+        Assert.Equal(HttpStatusCode.OK, await CallAsync(TimeSpan.FromMinutes(1)));
+        Assert.Equal(HttpStatusCode.OK, await CallAsync(TimeSpan.FromHours(1)));
+    }
+
+    [Fact]
     public async Task TooManyCalls_AreRefused_ForThisUserOnly()
     {
         using var anna = await JoinAsync("Anna");

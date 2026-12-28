@@ -22,8 +22,8 @@ Bookly zeigt keine Werbung, wertet dein Verhalten nicht aus und verkauft keine D
 
 ## Wer sonst noch Daten bekommt
 
-- **Cloudflare** leitet alle Aufrufe an den Server weiter und wickelt die Anmeldung ab. Dabei verarbeitet Cloudflare IP-Adresse, E-Mail-Adresse und Zeitpunkt, auch in den USA. [Datenschutz bei Cloudflare](https://www.cloudflare.com/privacypolicy/)
-- **Der Anbieter deines Anmeldekontos**, zum Beispiel Google, erfährt, dass du dich bei Bookly anmeldest. [Datenschutz bei Google](https://policies.google.com/privacy)
+- **Cloudflare** leitet alle Aufrufe an den Server weiter und schützt ihn vor Angriffen. Dabei verarbeitet Cloudflare IP-Adresse, Zeitpunkt und den Inhalt der Aufrufe, auch in den USA. [Datenschutz bei Cloudflare](https://www.cloudflare.com/privacypolicy/)
+- **Google** wickelt die Anmeldung ab und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Google nur deine E-Mail-Adresse. [Datenschutz bei Google](https://policies.google.com/privacy)
 - **Open-Meteo** bekommt den Ortsnamen, wenn du im Profil nach einem Ort suchst. Die Anfrage kommt vom Server, deine IP-Adresse geht nicht mit.
 - **Buchkataloge** wie die Deutsche Nationalbibliothek, Google Books, Open Library und Amazon bekommen die ISBN, wenn du ein Buch aufnimmst. Auch diese Anfragen kommen vom Server und enthalten nichts über dich.
 
