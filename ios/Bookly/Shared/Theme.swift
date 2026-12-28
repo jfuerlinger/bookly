@@ -33,7 +33,7 @@ private extension UIColor {
     }
 }
 
-extension LinearGradient {
+@MainActor extension LinearGradient {
     private static let identities: [(UInt32, UInt32)] = [
         (0x4A40E0, 0x221A99), (0x933880, 0x511244), (0x1D6F6A, 0x0C3B3F), (0x9A5418, 0x552A07), (0x44556B, 0x1F2A3A),
     ]
