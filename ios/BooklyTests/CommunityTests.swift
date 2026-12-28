@@ -12,14 +12,14 @@ struct CommunityTests {
 
     private static let message = #"{"id":5,"fromMe":false,"text":"Hallo","sentAtUtc":"2026-12-27T10:15:30.1234567Z","readAtUtc":null}"#
     private static let sharedBook = """
-        {"id":3,"title":"Momo","subtitle":null,"authors":["Michael Ende"],"isbn":"9783522202602","publisher":null,\\
-        "publishedOn":"2013-01-01","language":"de","pageCount":304,"description":null,"coverPath":"/covers/3?v=1",\\
+        {"id":3,"title":"Momo","subtitle":null,"authors":["Michael Ende"],"isbn":"9783522202602","publisher":null,\
+        "publishedOn":"2013-01-01","language":"de","pageCount":304,"description":null,"coverPath":"/covers/3?v=1",\
         "isLent":true,"ownerId":7,"ownerName":"Anna","distanceKm":3}
         """
 
     @Test func profileIsRead() async throws {
         let (library, _) = make { _ in (200, """
-            {"id":1,"name":"Lena","location":{"place":"Linz","latitude":48.31,"longitude":14.29},"unreadMessages":2,\\
+            {"id":1,"name":"Lena","location":{"place":"Linz","latitude":48.31,"longitude":14.29},"unreadMessages":2,\
             "friendRequests":1,"isOperator":false,"openReports":0}
             """) }
 
