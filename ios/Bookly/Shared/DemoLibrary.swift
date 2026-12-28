@@ -4,6 +4,7 @@ import Foundation
 /// Beispielbibliothek im Speicher, für Oberflächentests und zum Ausprobieren ohne Server (Startargument `-demo`).
 final class DemoLibrary: LibraryService {
     private var books: [Book]
+    let community = DemoCommunity()
     /// Diese ISBN "findet" der Demo-Katalog, alle anderen nicht.
     private let catalog = ["9783596215225": ("Schachnovelle", ["Stefan Zweig"], "schachnovelle")]
 
@@ -120,6 +121,16 @@ final class DemoLibrary: LibraryService {
         return try Data(contentsOf: file)
     }
 
+    /// - Returns: wie viele Bücher sich geändert haben.
+    func setPublished(_ isPublished: Bool) -> Int {
+        var changed = 0
+        for index in books.indices where books[index].isPublished ?? false != isPublished {
+            books[index].isPublished = isPublished
+            changed += 1
+        }
+        return changed
+    }
+
     private func apply(_ input: BookInput, to original: Book) -> Book {
         var book = original
         book.title = input.title
@@ -136,6 +147,7 @@ final class DemoLibrary: LibraryService {
         book.startedOn = input.startedOn
         book.finishedOn = input.finishedOn
         book.lentTo = input.lentTo
+        book.isPublished = input.isPublished ?? book.isPublished
         book.lentOn = input.lentTo == nil ? nil : input.lentOn ?? Day(.now)
         return book
     }

@@ -401,6 +401,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Bookly liest damit den Strichcode deiner Bücher.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bookly findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -420,6 +421,7 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Bookly liest damit den Strichcode deiner Bücher.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bookly findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

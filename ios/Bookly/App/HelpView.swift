@@ -2,7 +2,7 @@ import SafariServices
 import SwiftUI
 
 /// Das Benutzerhandbuch der Web-App, ohne Bookly zu verlassen.
-/// Safari teilt seine Anmeldung nicht mit der App, daher fragt Cloudflare beim ersten Öffnen einmal nach.
+/// Safari teilt seine Anmeldung nicht mit der App, daher ist beim ersten Öffnen noch einmal eine Anmeldung nötig.
 private struct HelpView: UIViewControllerRepresentable {
     let url: URL
 

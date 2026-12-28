@@ -33,6 +33,19 @@ private extension UIColor {
     }
 }
 
+extension LinearGradient {
+    private static let identities: [(UInt32, UInt32)] = [
+        (0x4A40E0, 0x221A99), (0x933880, 0x511244), (0x1D6F6A, 0x0C3B3F), (0x9A5418, 0x552A07), (0x44556B, 0x1F2A3A),
+    ]
+
+    /// Dasselbe Buch und dieselbe Person bekommen immer dieselbe Farbe.
+    static func identity(_ id: Int) -> LinearGradient {
+        let colors = identities[abs(id) % identities.count]
+        return LinearGradient(
+            colors: [Color(hex: colors.0), Color(hex: colors.1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
 struct Badge: View {
     let text: String
     let foreground: Color
@@ -51,6 +64,15 @@ struct Badge: View {
     init(lentTo name: String) {
         text = "bei \(name)"
         (foreground, background) = (.warning, .warningSoft)
+    }
+
+    /// Bei Büchern anderer erfährt niemand, wer es gerade hat.
+    static let lent = Badge(text: "verliehen", foreground: .warning, background: .warningSoft)
+
+    private init(text: String, foreground: Color, background: Color) {
+        self.text = text
+        self.foreground = foreground
+        self.background = background
     }
 
     var body: some View {

@@ -26,7 +26,7 @@ Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kann
 - **Neu laden:** Ziehe die Liste nach unten.
 - **Von Hand anlegen:** Tippe auf **+**.
 - **Bewerten:** Tippe auf einen Stern. Ein zweiter Tipp auf denselben Stern nimmt die Bewertung zurück.
-- **Status, Verleih und Notizen** änderst du direkt beim Buch, alles andere über **Bearbeiten**.
+- **Status, Verleih, Sichtbarkeit und Notizen** änderst du direkt beim Buch, alles andere über **Bearbeiten**.
 
 ## Scannen
 
@@ -37,6 +37,34 @@ Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kann
 Das Bild stammt von einem Gerät ohne Kamera. Bei dir ist oben das Kamerabild zu sehen.
 
 Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeuten dasselbe wie auf der Website, siehe [Bücher scannen](scannen.md#was-nach-dem-scan-passiert). Einen fehlgeschlagenen Eintrag entfernst du, indem du ihn nach links wischst.
+
+## Bücher in der Nähe
+
+| Entdecken | Buch einer anderen Person |
+|---|---|
+| <img src="bilder/ios-entdecken.png" alt="Bücher anderer Benutzer in der Nähe mit Name und Entfernung" width="300"> | <img src="bilder/ios-angebot.png" alt="Das Buch einer anderen Person mit der Schaltfläche „Nachfragen“" width="300"> |
+
+**Entdecken** zeigt veröffentlichte Bücher anderer im Umkreis. Dafür brauchst du einen Standort, siehe [Profil](#profil). Den Umkreis wählst du rechts oben. **Nachfragen** öffnet den Chat mit einem fertigen Text, den du vor dem Senden noch ändern kannst.
+
+Ein eigenes Buch veröffentlichst du auf seiner Seite mit **Veröffentlicht**. Was andere dann sehen, steht unter [Entdecken und veröffentlichen](entdecken.md).
+
+## Nachrichten und Freunde
+
+| Nachrichten | Chat | Freunde |
+|---|---|---|
+| <img src="bilder/ios-nachrichten.png" alt="Liste der Chats mit Zahl der ungelesenen Nachrichten" width="220"> | <img src="bilder/ios-chat.png" alt="Ein Chat in der App" width="220"> | <img src="bilder/ios-freunde.png" alt="Freunde und eine offene Anfrage" width="220"> |
+
+- **Neues:** Die rote Zahl beim Symbol zählt ungelesene Nachrichten und offene Freundschaftsanfragen. Sie erscheint nur, solange die App offen ist, Mitteilungen am Sperrbildschirm gibt es nicht.
+- **Freunde** findest du ganz oben unter **Nachrichten**. Such nach dem Namen und tippe dann auf **Als Freund hinzufügen**.
+- **Melden und sperren** kannst du jemanden auf seiner Seite im Menü mit den drei Punkten. Im Chat kommst du über das Symbol rechts oben dorthin.
+
+Mehr dazu unter [Freunde und Nachrichten](freunde-und-nachrichten.md).
+
+## Profil
+
+<img src="bilder/ios-profil.png" alt="Profil in der App mit Name und Standort" width="300">
+
+Dein Profil öffnest du in der **Bibliothek** links oben. Dort stellst du Name und Standort ein, veröffentlichst alle Bücher auf einmal, hebst Sperren auf und löschst dein Konto. Für **Aktuellen Standort verwenden** fragt das iPhone einmal um Erlaubnis. Es ist dasselbe Profil wie auf der [Website](benutzer.md#dein-profil).
 
 ## Schnell scannen mit dem Widget
 
@@ -68,6 +96,7 @@ Dieses Handbuch öffnest du in der **Bibliothek** im Menü mit den drei Punkten 
 |---|---|
 | „Unter dieser Adresse antwortet kein Bookly“ | Prüfe die Adresse auf Tippfehler. |
 | „Dieser Server erlaubt keine Anmeldung aus der App“ | Die Anmeldung für Apps ist am Server noch nicht eingeschaltet, siehe [Server vorbereiten](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md#server-vorbereiten). |
+| „Bookly darf deinen Standort nicht verwenden“ | Erlaube den Standort in den Einstellungen des iPhones bei Bookly oder such nach deinem Ort. |
 | „Kein Zugriff auf die Kamera“ | Tippe auf **Einstellungen öffnen** und erlaube dort die Kamera. |
 | „Kein Scanner auf diesem Gerät“ | Der Scanner braucht ein iPhone ab Baujahr 2018. Tippe die ISBN ein. |
 | Die App öffnet sich nicht mehr | Bei Installation mit einer kostenlosen Apple-ID läuft sie nach sieben Tagen ab und muss neu aufgespielt werden. |

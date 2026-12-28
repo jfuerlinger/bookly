@@ -67,6 +67,56 @@ nonisolated final class BooklyUITests: XCTestCase {
         capture("5-statistik-dunkel")
     }
 
+    @MainActor func testAskForABookNearby() {
+        launch("-demo")
+        app.tabBars.buttons["Entdecken"].tap()
+        XCTAssertTrue(app.staticTexts["4 Bücher rund um Linz"].waitForExistence(timeout: 20))
+        capture("9-entdecken")
+
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Schachnovelle'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Im Regal von"].waitForExistence(timeout: 5))
+        capture("10-angebot")
+        reveal(app.buttons["Nachfragen"]).tap()
+
+        let field = app.descendants(matching: .any)["message"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "Hallo Anna, würdest du mir „Schachnovelle“ borgen?")
+        app.buttons["Senden"].tap()
+        let sent = NSPredicate(format: "label CONTAINS 'Du: Hallo Anna'")
+        XCTAssertTrue(app.descendants(matching: .any).matching(sent).element(boundBy: 1).waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testMessagesAndFriends() {
+        launch("-demo")
+        app.tabBars.buttons["Nachrichten"].tap()
+        let chat = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Bis Samstag'")).firstMatch
+        XCTAssertTrue(chat.waitForExistence(timeout: 20))
+        capture("11-nachrichten")
+        chat.tap()
+        XCTAssertTrue(app.navigationBars["Anna"].waitForExistence(timeout: 5))
+        capture("12-chat")
+
+        app.navigationBars.buttons["Nachrichten"].tap()
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Freunde'")).firstMatch.tap()
+        let accept = app.buttons["Anfrage von Karl annehmen"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 5))
+        capture("13-freunde")
+        accept.tap()
+        XCTAssertTrue(accept.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor func testProfile() {
+        launch("-demo")
+        let profile = app.buttons["Profil"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 20))
+        profile.tap()
+        XCTAssertTrue(app.textFields["name"].waitForExistence(timeout: 5))
+        capture("14-profil")
+
+        reveal(app.buttons["Alle veröffentlichen"]).tap()
+        XCTAssertTrue(app.staticTexts["9 Bücher veröffentlicht."].waitForExistence(timeout: 5))
+    }
+
     @MainActor func testSignInIsTheFirstScreen() {
         launch()
         XCTAssertTrue(app.textFields["server"].waitForExistence(timeout: 20))
