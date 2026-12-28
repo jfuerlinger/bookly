@@ -349,35 +349,44 @@ textarea.input { resize: vertical; }
 .book-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr));
-  gap: 2rem 1.25rem;
+  gap: 1.75rem 1.25rem;
 }
 @media (min-width: 48rem) {
   .book-grid { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 2.5rem 2rem; }
 }
 
-.book-card { display: grid; gap: 0.25rem; color: inherit; text-decoration: none; border-radius: var(--radius-m); }
-.book-card .cover { margin-bottom: 0.625rem; transition: translate 0.3s; }
-.book-card .cover img { object-position: left bottom; }
-.book-card:hover .cover { translate: 0 -2px; }
+/* Not a grid: Safari squeezes the rows below a cover with a fixed aspect ratio and cuts off the title */
+.book-card { display: block; color: inherit; text-decoration: none; border-radius: var(--radius-m); }
+.book-card > :not(.cover) { margin-top: 0.125rem; }
+/* Every book gets the same frame, whatever the format of its cover */
+.book-card .cover {
+  --mat: 7cqi;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-m);
+  background: var(--surface-low);
+  transition: background 0.2s;
+}
+.book-card:hover .cover { background: var(--surface-high); }
+.book-card .cover-title { inset-inline: 10.25cqi; }
 .book-title {
   display: -webkit-box;
   overflow: hidden;
   color: inherit;
-  font: 600 0.9375rem/1.35 var(--font-headline);
+  font: 600 0.9375rem/1.4 var(--font-headline);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.book-author { overflow: hidden; color: var(--text-muted); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.book-author { display: block; overflow: hidden; color: var(--text-muted); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
 .book-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; }
 .more { display: flex; justify-content: center; }
 
 .cover {
+  --mat: 0px;
   position: relative;
-  display: grid;
+  width: 100%;
   aspect-ratio: 2 / 3;
-  border-radius: 0.25rem;
-  background: var(--c1);
   container-type: inline-size;
 }
 .cover-0 { --c1: #4f5f7d; }
@@ -385,37 +394,32 @@ textarea.input { resize: vertical; }
 .cover-2 { --c1: #466a68; }
 .cover-3 { --c1: #7d6148; }
 .cover-4 { --c1: #565f6b; }
+/* The whole cover, never cropped */
+.cover img, .cover-title { position: absolute; inset: var(--mat); filter: drop-shadow(0 2px 4px rgb(0 0 0 / 25%)); }
+.cover img { width: calc(100% - 2 * var(--mat)); height: calc(100% - 2 * var(--mat)); object-fit: contain; }
 .cover-title {
-  align-self: center;
-  max-height: 100%;
+  display: grid;
+  align-content: center;
   overflow: hidden;
-  padding: 10cqi;
+  padding: 8cqi;
+  background: var(--c1);
   color: #fff;
-  font: 600 clamp(0.6rem, 10cqi, 1.5rem)/1.25 var(--font-headline);
+  font: 600 clamp(0.6rem, 9cqi, 1.5rem)/1.25 var(--font-headline);
   text-align: center;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
-/* Always whole and standing on the same line, like on a shelf */
-.cover-image { background: none; }
-.cover img {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  max-height: 100%;
-  border-radius: 0.25rem;
-  object-fit: contain;
-  object-position: bottom;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 20%));
-}
 @media (prefers-color-scheme: dark) {
   /* Takes the glare out of white covers */
-  .cover img { filter: brightness(0.9); }
+  .cover img { filter: brightness(0.9) drop-shadow(0 2px 4px rgb(0 0 0 / 40%)); }
 }
 
 /* --- Book --- */
 .detail { display: grid; gap: 2rem; }
 .detail-cover { width: min(60vw, 16rem); margin-inline: auto; }
+/* Alone on the page, the cover decides about its height itself */
+.detail-cover .cover-image { aspect-ratio: auto; }
+.detail-cover .cover img { position: static; display: block; height: auto; }
 .detail-main { display: grid; gap: 1.5rem; min-width: 0; }
 .detail-main h1 { font-size: clamp(1.5rem, 4vw, 2.125rem); overflow-wrap: anywhere; }
 .detail-main section:not(.card) { display: grid; gap: 0.75rem; }
@@ -548,5 +552,4 @@ a.person:hover strong { color: var(--primary); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 1.6s !important; }
-  .book-card:hover .cover { translate: none; }
 }

@@ -31,7 +31,7 @@ dotnet build
 Nach dem Build das Playwright-Installskript ausfuehren:
 
 ```bash
-bash tests/Bookly.Ui.E2E/bin/Debug/net11.0/playwright.sh install chromium
+bash tests/Bookly.Ui.E2E/bin/Debug/net11.0/playwright.sh install chromium webkit
 ```
 
 Hinweis: Falls der Pfad abweicht (z. B. anderes Build-Profil), zuerst `dotnet build tests/Bookly.Ui.E2E` ausfuehren und danach den korrekten `playwright.sh`-Pfad verwenden.

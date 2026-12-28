@@ -166,7 +166,7 @@ private struct BookCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CoverView(book: book)
+            CoverView(book: book, isFramed: true)
             Text(book.title)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(2)

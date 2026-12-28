@@ -29,8 +29,8 @@ jobs:
           for project in Core Api Api.Integration Cli Ui; do
             dotnet test --project "tests/Bookly.$project.Tests" -c Release --no-build
           done
-      - name: Install the E2E browser
-        run: pwsh tests/Bookly.Ui.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+      - name: Install the E2E browsers
+        run: pwsh tests/Bookly.Ui.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps chromium webkit
       - name: E2E test
         env:
           ConnectionStrings__booklydb: Host=localhost;Database=bookly;Username=bookly
