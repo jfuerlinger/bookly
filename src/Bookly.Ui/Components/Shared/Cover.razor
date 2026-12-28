@@ -1,16 +1,19 @@
 @* Ohne Bild (oder wenn es nicht lädt) erscheint der Titel als Buchdeckel. *@
-<div class="cover cover-@(Math.Abs(Book.Id) % 5)">
-    <span class="cover-title" aria-hidden="true">@Book.Title</span>
-    @if (Book.CoverPath is not null && !_failed)
+<div class="cover @(HasImage ? "cover-image" : $"cover-{Math.Abs(Book.Id) % 5}")">
+    @if (HasImage)
     {
-        @* Füllt den Rand, wenn das Cover nicht im Format 2:3 ist *@
-        <img class="cover-backdrop" src="@Book.CoverPath" alt="" loading="@(Eager ? "eager" : "lazy")" decoding="async" />
         <img src="@Book.CoverPath" alt="@(Decorative ? "" : $"Cover von {Book.Title}")" loading="@(Eager ? "eager" : "lazy")" decoding="async" @onerror="() => _failed = true" />
+    }
+    else
+    {
+        <span class="cover-title" aria-hidden="true">@Book.Title</span>
     }
 </div>
 
 @code {
     private bool _failed;
+
+    private bool HasImage => Book.CoverPath is not null && !_failed;
 
     [Parameter, EditorRequired] public IHasCover Book { get; set; } = default!;
     /// <summary>True, wenn der Titel direkt daneben steht.</summary>

@@ -7,33 +7,23 @@ struct CoverView: View {
     @Environment(CoverStore.self) private var covers
     @State private var image: UIImage?
 
-    private static let gradients: [(UInt32, UInt32)] = [
-        (0x4A40E0, 0x221A99), (0x933880, 0x511244), (0x1D6F6A, 0x0C3B3F), (0x9A5418, 0x552A07), (0x44556B, 0x1F2A3A),
-    ]
+    private static let colors: [UInt32] = [0x4F5F7D, 0x75566C, 0x466A68, 0x7D6148, 0x565F6B]
 
     var body: some View {
         Color.clear
             .aspectRatio(2 / 3, contentMode: .fit)
-            .overlay {
+            .overlay(alignment: .bottom) {
                 if let image = image ?? book.coverPath.flatMap(covers.cached) {
-                    // Ganz zeigen. Den Rand füllt eine unscharfe Kopie, wenn das Cover nicht im Format 2:3 ist.
+                    // Immer ganz und auf einer Linie stehend, wie im Regal.
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                                .blur(radius: 16, opaque: true)
-                                .brightness(-0.1)
-                        }
+                        .clipShape(.rect(cornerRadius: 4))
                 } else {
                     placeholder
                 }
             }
-            .clipShape(.rect(cornerRadius: 8))
-            .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
+            .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
             .accessibilityHidden(true)
             .task(id: book.coverPath) {
                 guard let path = book.coverPath else {
@@ -45,9 +35,8 @@ struct CoverView: View {
     }
 
     private var placeholder: some View {
-        let colors = Self.gradients[abs(book.id) % Self.gradients.count]
-        return LinearGradient(
-            colors: [Color(hex: colors.0), Color(hex: colors.1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        Color(hex: Self.colors[abs(book.id) % Self.colors.count])
+            .clipShape(.rect(cornerRadius: 4))
             .overlay {
                 Text(book.title)
                     .font(.system(.footnote, design: .serif).weight(.semibold))

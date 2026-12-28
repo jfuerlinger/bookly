@@ -74,12 +74,12 @@
 
 #components-reconnect-modal button {
     border: 0;
-    background: linear-gradient(135deg, var(--primary), var(--primary));
+    background: var(--primary-fill);
     color: #fff;
     padding: 0.5rem 1.5rem;
     border-radius: var(--radius-full);
     font-family: var(--font-headline);
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: transform 150ms ease;
 }
