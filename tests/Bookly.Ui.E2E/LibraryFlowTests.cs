@@ -47,6 +47,28 @@ public class LibraryFlowTests : BooklyPageTest
     }
 
     [Test]
+    public async Task Navigation_OnPhone_KeepsSpaceAroundLabels()
+    {
+        await Page.SetViewportSizeAsync(360, 740);
+        await Page.GotoAsync(UiBaseUrl);
+        await Expect(Page.Locator(".app-nav a")).ToHaveCountAsync(5);
+
+        var smallestSpace = await Page.EvaluateAsync<double>("""
+            async () => {
+              await document.fonts.ready;
+              return Math.min(...[...document.querySelectorAll('.app-nav a')].flatMap((link) => {
+                const button = link.getBoundingClientRect();
+                const label = link.querySelector('span').getBoundingClientRect();
+                return [label.left - button.left, button.right - label.right];
+              }));
+            }
+            """);
+
+        // About 8 px, a little less where the browser rounds the width of each letter to whole pixels
+        Assert.That(smallestSpace, Is.GreaterThanOrEqualTo(7.5));
+    }
+
+    [Test]
     public async Task Cover_IsShownCompletely()
     {
         var title = UniqueTitle("Quadratisch");
