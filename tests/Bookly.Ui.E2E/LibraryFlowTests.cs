@@ -108,6 +108,37 @@ public class LibraryFlowTests : BooklyPageTest
         await Expect(cover).ToHaveCSSAsync("object-fit", "contain");
     }
 
+    /// <summary>Safari once drew the cover wider than its column and cut off the title below it.</summary>
+    [Test]
+    public async Task BookCard_InSafari_ShowsTheWholeTitle()
+    {
+        var title = UniqueTitle("Ein langer Titel in Safari");
+        var import = await Page.APIRequest.PostAsync($"{ApiBaseUrl}/api/library/import", new()
+        {
+            DataObject = new { version = 1, books = new[] { new { title, metadataSource = "e2e" } } },
+        });
+        Assert.That(import.Ok, Is.True);
+
+        await using var safari = await Playwright.Webkit.LaunchAsync();
+        var page = await safari.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        await page.GotoAsync($"{UiBaseUrl}/?q={Uri.EscapeDataString(title)}");
+        var card = page.Locator(".book-card");
+        await Expect(card).ToHaveCountAsync(1);
+
+        var size = await card.EvaluateAsync<double[]>("""
+            async (card) => {
+              await document.fonts.ready;
+              const title = card.querySelector('.book-title');
+              return [
+                card.querySelector('.cover').getBoundingClientRect().width - card.getBoundingClientRect().width,
+                title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight),
+              ];
+            }
+            """);
+        Assert.That(size[0], Is.EqualTo(0).Within(0.5), "Cover breiter als die Spalte");
+        Assert.That(size[1], Is.EqualTo(2).Within(0.05), "Titel braucht zwei volle Zeilen");
+    }
+
     [Test]
     public async Task Stats_ShowKeyFigures()
     {
