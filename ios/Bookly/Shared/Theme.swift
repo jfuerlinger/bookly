@@ -3,16 +3,12 @@ import UIKit
 
 /// Dieselben Farben wie im Web (app.css).
 extension Color {
-    static let star = Color(light: 0xB26A00, dark: 0xFFC24D)
-    static let success = Color(light: 0x17692F, dark: 0x7FD99A)
-    static let successSoft = Color(light: 0xDCF3E3, dark: 0x173D24)
-    static let tertiary = Color(light: 0x933880, dark: 0xFF9FE5)
-    static let tertiarySoft = Color(light: 0xFFDCF4, dark: 0x55204A)
-    static let warning = Color(light: 0x7A4B00, dark: 0xFFCC80)
-    static let warningSoft = Color(light: 0xFFECC9, dark: 0x4A3207)
-    static let failure = Color(light: 0xB41340, dark: 0xFF9DB0)
-    static let primarySoft = Color(light: 0xE6E5FF, dark: 0x2B2968)
-    static let neutralSoft = Color(light: 0xE9EDF0, dark: 0x2C3437)
+    static let star = Color(light: 0xA0742C, dark: 0xD9B676)
+    static let success = Color(light: 0x3D6A50, dark: 0xA3C9B0)
+    static let warning = Color(light: 0x7D5A26, dark: 0xDCC294)
+    static let failure = Color(light: 0xA33A4A, dark: 0xE6A9B1)
+    static let primarySoft = Color(light: 0xE3E8F0, dark: 0x2A3444)
+    static let neutralSoft = Color(light: 0xECEEF1, dark: 0x20252B)
 
     init(light: UInt32, dark: UInt32) {
         let light = UIColor(hex: light)
@@ -33,34 +29,26 @@ private extension UIColor {
     }
 }
 
+/// Schlichter Text statt farbiger Schilder, damit eine Seite voller Bücher ruhig bleibt.
 struct Badge: View {
     let text: String
-    let foreground: Color
-    let background: Color
+    let color: Color
 
     init(_ status: ReadingStatus) {
         text = status.label
-        (foreground, background) = switch status {
-        case .unread: (.secondary, .neutralSoft)
-        case .reading: (.accentColor, .primarySoft)
-        case .finished: (.success, .successSoft)
-        case .wishlist: (.tertiary, .tertiarySoft)
-        }
+        color = status == .reading ? .accentColor : .secondary
     }
 
     init(lentTo name: String) {
         text = "bei \(name)"
-        (foreground, background) = (.warning, .warningSoft)
+        color = .warning
     }
 
     var body: some View {
         Text(text)
-            .font(.caption2.weight(.semibold))
+            .font(.caption)
             .lineLimit(1)
-            .foregroundStyle(foreground)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(background, in: .capsule)
+            .foregroundStyle(color)
     }
 }
 

@@ -6,7 +6,7 @@
 <PageTitle>Entdecken – Bookly</PageTitle>
 
 <header class="page-head">
-    <h1>Bücher in der <span class="accent">Nähe</span></h1>
+    <h1>Bücher in der Nähe</h1>
     @if (_books is not null)
     {
         <p class="muted" role="status">@(_total == 1 ? "1 Buch" : $"{_total:N0} Bücher") rund um @(_place ?? "deinen Standort")</p>

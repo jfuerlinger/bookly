@@ -60,8 +60,8 @@ struct LibraryView: View {
                         .font(.subheadline.weight(.medium))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
-                        .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                        .background(isSelected ? Color(hex: 0x4A40E0) : .neutralSoft, in: .capsule)
+                        .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                        .background(isSelected ? Color.primarySoft : .clear, in: .capsule)
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }

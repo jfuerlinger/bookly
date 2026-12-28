@@ -69,6 +69,23 @@ public class LibraryFlowTests : BooklyPageTest
     }
 
     [Test]
+    public async Task Filters_OnPhone_StayOnOneLineAndAreReachable()
+    {
+        await Page.SetViewportSizeAsync(360, 740);
+        await Page.GotoAsync(UiBaseUrl);
+        var first = Page.GetByRole(AriaRole.Button, new() { Name = "Alle", Exact = true });
+        var last = Page.GetByRole(AriaRole.Button, new() { Name = "Veröffentlicht", Exact = true });
+
+        await last.ScrollIntoViewIfNeededAsync();
+        await Expect(last).ToBeInViewportAsync(new() { Ratio = 1 });
+        Assert.That((await last.BoundingBoxAsync())!.Y, Is.EqualTo((await first.BoundingBoxAsync())!.Y));
+
+        await last.ClickAsync();
+        await Expect(last).ToHaveAttributeAsync("aria-pressed", "true");
+        Assert.That(await Page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"), Is.True);
+    }
+
+    [Test]
     public async Task Cover_IsShownCompletely()
     {
         var title = UniqueTitle("Quadratisch");
@@ -86,7 +103,7 @@ public class LibraryFlowTests : BooklyPageTest
 
         await Page.GotoAsync($"{UiBaseUrl}/?q={Uri.EscapeDataString(title)}");
 
-        var cover = Page.Locator(".book-card .cover img:not(.cover-backdrop)");
+        var cover = Page.Locator(".book-card .cover img");
         await Expect(cover).ToHaveJSPropertyAsync("naturalWidth", 300);
         await Expect(cover).ToHaveCSSAsync("object-fit", "contain");
     }
