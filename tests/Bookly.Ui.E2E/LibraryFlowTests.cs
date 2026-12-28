@@ -64,7 +64,8 @@ public class LibraryFlowTests : BooklyPageTest
             }
             """);
 
-        Assert.That(smallestSpace, Is.GreaterThanOrEqualTo(8));
+        // About 8 px, a little less where the browser rounds the width of each letter to whole pixels
+        Assert.That(smallestSpace, Is.GreaterThanOrEqualTo(7.5));
     }
 
     [Test]
