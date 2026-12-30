@@ -1,6 +1,5 @@
 import AVFoundation
 import SwiftUI
-import VisionKit
 
 struct ScanView: View {
     private enum Camera { case off, on, denied, unsupported, failed }
@@ -147,13 +146,13 @@ struct ScanView: View {
             if camera == .on { camera = .off }
             return
         }
-        guard DataScannerViewController.isSupported else {
+        guard BarcodeCamera.isSupported else {
             camera = .unsupported
             return
         }
         let isAllowed = await AVCaptureDevice.requestAccess(for: .video)
         guard !Task.isCancelled else { return }
-        camera = if !isAllowed { .denied } else if DataScannerViewController.isAvailable { .on } else { .failed }
+        camera = isAllowed ? .on : .denied
     }
 
     private func recognize(_ payload: String) {
