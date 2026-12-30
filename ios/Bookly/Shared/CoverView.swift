@@ -5,53 +5,60 @@ struct CoverView: View {
     private let id: Int
     private let title: String
     private let path: String?
+    /// In der Bibliothek steht jedes Cover in einem gleich großen Rahmen, egal welches Format es hat.
+    private let isFramed: Bool
 
-    init(book: Book) {
-        (id, title, path) = (book.id, book.title, book.coverPath)
+    init(book: Book, isFramed: Bool = false) {
+        (id, title, path, self.isFramed) = (book.id, book.title, book.coverPath, isFramed)
     }
 
-    init(book: SharedBook) {
-        (id, title, path) = (book.id, book.title, book.coverPath)
+    init(book: SharedBook, isFramed: Bool = false) {
+        (id, title, path, self.isFramed) = (book.id, book.title, book.coverPath, isFramed)
     }
 
     @Environment(CoverStore.self) private var covers
     @State private var image: UIImage?
 
     var body: some View {
-        Color.clear
-            .aspectRatio(2 / 3, contentMode: .fit)
-            .overlay {
-                if let image = image ?? path.flatMap(covers.cached) {
-                    // Ganz zeigen. Den Rand füllt eine unscharfe Kopie, wenn das Cover nicht im Format 2:3 ist.
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                                .blur(radius: 16, opaque: true)
-                                .brightness(-0.1)
-                        }
-                } else {
-                    placeholder
-                }
+        if isFramed {
+            Color.neutralSoft
+                .aspectRatio(3 / 4, contentMode: .fit)
+                .overlay { picture.padding(8) }
+                .clipShape(.rect(cornerRadius: 12))
+        } else {
+            Color.clear
+                .aspectRatio(2 / 3, contentMode: .fit)
+                .overlay { picture }
+        }
+    }
+
+    private var picture: some View {
+        ZStack {
+            if let image = image ?? path.flatMap(covers.cached) {
+                // Immer ganz, nie abgeschnitten.
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .clipShape(.rect(cornerRadius: 4))
+            } else {
+                placeholder
+                    .aspectRatio(2 / 3, contentMode: .fit)
             }
-            .clipShape(.rect(cornerRadius: 8))
-            .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-            .accessibilityHidden(true)
-            .task(id: path) {
-                guard let path else {
-                    image = nil
-                    return
-                }
-                image = await covers.image(path)
+        }
+        .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+        .accessibilityHidden(true)
+        .task(id: path) {
+            guard let path else {
+                image = nil
+                return
             }
+            image = await covers.image(path)
+        }
     }
 
     private var placeholder: some View {
-        LinearGradient.identity(id)
+        Color.identity(id)
+            .clipShape(.rect(cornerRadius: 4))
             .overlay {
                 Text(title)
                     .font(.system(.footnote, design: .serif).weight(.semibold))

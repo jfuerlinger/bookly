@@ -27,7 +27,7 @@ struct Avatar: View {
     let name: String
 
     var body: some View {
-        LinearGradient.identity(id)
+        Color.identity(id)
             .frame(width: 40, height: 40)
             .overlay {
                 Text(name.prefix(1).uppercased())
@@ -89,7 +89,7 @@ struct SharedBookGrid: View {
 
     private func card(_ book: SharedBook) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            CoverView(book: book)
+            CoverView(book: book, isFramed: true)
             Text(book.title)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(2)

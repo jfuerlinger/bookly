@@ -69,8 +69,7 @@ struct ChatView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .foregroundStyle(message.fromMe ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-        .background(message.fromMe ? Color(hex: 0x4A40E0) : .neutralSoft, in: .rect(cornerRadius: 16))
+        .background(message.fromMe ? Color.primarySoft : .neutralSoft, in: .rect(cornerRadius: 16))
         .frame(maxWidth: .infinity, alignment: message.fromMe ? .trailing : .leading)
         .padding(message.fromMe ? .leading : .trailing, 48)
         .accessibilityElement(children: .combine)

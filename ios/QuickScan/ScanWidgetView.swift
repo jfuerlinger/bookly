@@ -46,10 +46,5 @@ struct ScanWidgetView: View {
         }
     }
 
-    static let background = LinearGradient(
-        colors: [
-            Color(red: 0x4A / 255, green: 0x40 / 255, blue: 0xE0 / 255),
-            Color(red: 0x22 / 255, green: 0x1A / 255, blue: 0x99 / 255),
-        ],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let background = Color(red: 0x4A / 255, green: 0x5D / 255, blue: 0x80 / 255)
 }

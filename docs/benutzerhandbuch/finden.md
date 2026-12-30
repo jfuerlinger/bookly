@@ -14,14 +14,14 @@ Bei mehreren Wörtern muss jedes vorkommen, egal wo: `kafka prozess` findet „D
 
 ## Filtern
 
-Die Schaltflächen unter der Suche zeigen nur Bücher mit einem bestimmten Status. **Verliehen** zeigt alles, was gerade außer Haus ist, **Veröffentlicht** alles, was [andere sehen können](entdecken.md#bücher-veröffentlichen).
+Die Zeile unter der Suche zeigt nur Bücher mit einem bestimmten Status. **Verliehen** zeigt alles, was gerade außer Haus ist, **Veröffentlicht** alles, was [andere sehen können](entdecken.md#bücher-veröffentlichen).
 
 ![Filter „Verliehen“ mit zwei Büchern](bilder/filter-verliehen.png)
 
-Suche und Filter wirken gemeinsam. **Alle** hebt den Filter auf.
+Am Handy wischst du die Zeile zur Seite, um alle Filter zu sehen. Suche und Filter wirken gemeinsam. **Alle** hebt den Filter auf.
 
 ## Sortieren
 
-Rechts neben der Suche, am Handy darunter, wählst du die Reihenfolge: **Zuletzt hinzugefügt**, **Titel**, **Autor** oder **Bewertung** (beste zuerst).
+Rechts über den Büchern wählst du die Reihenfolge: **Zuletzt hinzugefügt**, **Titel**, **Autor** oder **Bewertung** (beste zuerst).
 
 Bei vielen Büchern lädt **Mehr anzeigen** am Ende der Liste die nächsten.
