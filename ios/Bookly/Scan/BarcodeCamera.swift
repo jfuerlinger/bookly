@@ -30,6 +30,7 @@ final class CameraPreview: UIView {
 
     private var session: BarcodeSession?
     private var isRunning = false
+    private var isStopped = false
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var rotationObservation: NSKeyValueObservation?
 
@@ -59,6 +60,7 @@ final class CameraPreview: UIView {
         session?.stop()
         rotationObservation = nil
         isRunning = false
+        isStopped = true
     }
 
     override func layoutSubviews() {
@@ -67,6 +69,8 @@ final class CameraPreview: UIView {
     }
 
     private func handle(_ event: BarcodeSession.Event) {
+        // Nach dem Ende kann noch etwas nachkommen, zum Beispiel ein zweiter Fehler aus derselben Ursache
+        guard !isStopped else { return }
         switch event {
         case .running:
             isRunning = true
@@ -75,6 +79,7 @@ final class CameraPreview: UIView {
         case .barcode(let payload):
             onBarcode(payload)
         case .failed:
+            stop()
             onFailure()
         }
     }
