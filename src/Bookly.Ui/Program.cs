@@ -63,7 +63,7 @@ app.UseAntiforgery();
 OwnLogin.UseLimits(app);
 
 app.MapDefaultEndpoints();
-app.MapStaticAssets();
+LoginPages.AllowFiles(app.MapStaticAssets());
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

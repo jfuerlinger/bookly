@@ -51,6 +51,21 @@ public sealed class OwnLoginTests : IDisposable
         Assert.Contains($"zurueck={Uri.EscapeDataString(path)}", page);
     }
 
+    [Fact]
+    public async Task LoginPage_ShowsItsFiles_AndNoOthers()
+    {
+        using var browser = Browser();
+        var page = await browser.GetStringAsync("/anmelden", Ct);
+
+        var files = Regex.Matches(page, "(?:src=\"|href=\"/|url\\(')([^\"']+\\.(?:svg|woff2))").Select(m => m.Groups[1].Value).Distinct().ToList();
+
+        Assert.Equal(3, files.Count);
+        foreach (var file in files)
+            Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync($"/{file}", Ct)).StatusCode);
+        foreach (var file in new[] { "app.css", "scanner.js", "manifest.webmanifest" })
+            Assert.Equal(HttpStatusCode.Redirect, (await browser.GetAsync($"/{file}", Ct)).StatusCode);
+    }
+
     [Theory]
     [InlineData("/api/library/books", "")]
     [InlineData("/mcp", "/mcp")]
@@ -96,6 +111,7 @@ public sealed class OwnLoginTests : IDisposable
         using var browser = Browser();
 
         Assert.Equal("/anmelden?fehler=1", (await SignInAsync(browser, "anna@example.com", "/", verified: false)).ToString());
+        Assert.Contains("role=\"alert\"", await browser.GetStringAsync("/anmelden?fehler=1", Ct));
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/library/books", Ct)).StatusCode);
     }

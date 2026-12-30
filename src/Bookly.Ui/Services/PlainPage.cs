@@ -4,13 +4,15 @@ namespace Bookly.Ui.Services;
 internal static class PlainPage
 {
     /// <param name="body">Finished HTML; the caller has encoded everything that comes from outside.</param>
-    public static string Render(string title, string body) => $$"""
+    /// <param name="style">Additional CSS for pages with a look of their own.</param>
+    public static string Render(string title, string body, string style = "") => $$"""
         <!DOCTYPE html>
         <html lang="de-AT">
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>{{title}} – Bookly</title>
+            <link rel="icon" type="image/svg+xml" href="/favicon.svg">
             <style>
                 :root { color-scheme: light dark; }
                 body { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; font: 1rem/1.6 system-ui, sans-serif;
@@ -27,6 +29,7 @@ internal static class PlainPage
                 .button.secondary { color: light-dark(#46587a, #b0bfd8); background: light-dark(#eceef1, #20252b); }
                 .muted { color: light-dark(#5d6470, #9aa3ad); }
                 .error { color: light-dark(#a33a4a, #e6a9b1); }
+        {{style}}
             </style>
         </head>
         <body>
