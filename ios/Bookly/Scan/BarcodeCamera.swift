@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Kamerabild, das Strichcodes meldet, solange es sichtbar ist.
 struct BarcodeCamera: UIViewRepresentable {
-    static var isSupported: Bool { BarcodeSession.camera != nil }
+    nonisolated static var isSupported: Bool { BarcodeSession.camera != nil }
 
     let onBarcode: (String) -> Void
     let onFailure: () -> Void
