@@ -37,6 +37,7 @@ struct DiscoverView: View {
                         ForEach([5, 10, 25, 50, 100, 250], id: \.self) { Text("\($0) km").tag($0) }
                     }
                     .pickerStyle(.menu)
+                    .fixedSize()
                 }
             }
             .onChange(of: community.profile?.location, initial: true) { _, location in query.location = location }
