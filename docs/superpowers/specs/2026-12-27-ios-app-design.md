@@ -15,7 +15,7 @@ Nicht Ziel: Offline-Betrieb, Mitteilungen, Import und Export (bleiben im Web), V
 | Technik | .NET MAUI (kein nativer Scanner, großes Paket), Web-Ansicht in einer Hülle (keine native App) | **SwiftUI ab iOS 18**, ohne fremde Bibliotheken |
 | Anmeldung | Cookie aus einer eingebetteten Web-Ansicht (Google sperrt diese), Service-Token in der App (ein Geheimnis für alle, keine Person dahinter) | **Managed OAuth von Cloudflare Access** im Systembrowser, mit PKCE |
 | Zugang zur API | API direkt veröffentlichen (zweite Tür, zweite Prüfung) | **UI reicht `/api/library/*` weiter** und prüft wie bisher das signierte Token |
-| Scanner | AVFoundation von Hand | **VisionKit** (`DataScannerViewController`) |
+| Scanner | VisionKit (`DataScannerViewController`), blieb am iPhone schwarz | **AVFoundation** mit eigener Vorschau |
 
 ## Entscheidungen
 
