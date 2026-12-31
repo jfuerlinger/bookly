@@ -206,10 +206,15 @@ public class HandbookScreenshots : BooklyPageTest
     public async Task WelcomeTour()
     {
         var phone = await OpenAsync(Phone);
-        await ShowAsync(phone, "/willkommen", "Bücher erkennen");
-        await SaveAsync(phone, "willkommen");
-        await ShowAsync(phone, "/willkommen?schritt=3", "Bücher in deiner Nähe");
-        await SaveAsync(phone, "willkommen-naehe");
+        await phone.GotoAsync($"{UiBaseUrl}/willkommen");
+        foreach (var (title, name) in new[] { ("Bücher erkennen", "willkommen"), ("Deine Bibliothek", "willkommen-bibliothek"), ("Bücher in deiner Nähe", "willkommen-naehe") })
+        {
+            await Expect(phone.GetByRole(AriaRole.Heading, new() { Name = title, Level = 2 })).ToBeFocusedAsync();
+            await Expect(phone.Locator(".tour-spot")).ToBeVisibleAsync();
+            await phone.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await SaveAsync(phone, name);
+            await phone.GetByRole(AriaRole.Link, new() { Name = "Weiter" }).ClickAsync();
+        }
     }
 
     [Test]
@@ -307,6 +312,12 @@ public class HandbookScreenshots : BooklyPageTest
     private static async Task ShowSampleCoverAsync(IRoute route)
     {
         var id = new Uri(route.Request.Url).Segments[^1];
+        if (id.StartsWith('-'))
+        {
+            // The books of the welcome tour bring their own covers, which are in the public domain
+            await route.ContinueAsync();
+            return;
+        }
         var own = await Api.GetAsync($"/api/library/books/{id}");
         var book = own.IsSuccessStatusCode
             ? await own.Content.ReadFromJsonAsync<JsonElement>()

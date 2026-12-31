@@ -18,10 +18,37 @@ public class LibraryClientTests
         return (Create(handler), handler);
     }
 
-    private static LibraryClient Create(HttpMessageHandler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://api") }, TestVisitor.Create(), NullLogger<LibraryClient>.Instance);
+    private static LibraryClient Create(HttpMessageHandler handler, WelcomeTour? tour = null) =>
+        new(new HttpClient(handler) { BaseAddress = new Uri("http://api") }, TestVisitor.Create(), tour ?? new WelcomeTour(), NullLogger<LibraryClient>.Instance);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task DuringTheTour_PagesGetSampleBooks_WithoutAskingTheApi()
+    {
+        var handler = new StubHandler(() => new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        var page = new Page("http://localhost/?tour=2");
+        var tour = new WelcomeTour();
+        var client = Create(handler, tour);
+        Assert.Null(tour.Step);
+        tour.Follow(page);
+
+        Assert.Equal(TourSamples.Library, (await client.ListAsync(new BookQuery(), Ct)).Value!.Items);
+        Assert.Equal("Anna", (await client.GetAsync(TourSamples.LentId, Ct)).Value!.LentTo);
+        Assert.NotNull((await client.GetSharedAsync(TourSamples.OfferedId, Ct)).Value);
+        Assert.False((await client.GetAsync(1, Ct)).IsSuccess);
+        Assert.Null(handler.LastUri);
+
+        // Only the page that belongs to the step is part of the tour
+        page.Open("http://localhost/stats?tour=2");
+        Assert.Null(tour.Step);
+    }
+
+    private sealed class Page : Microsoft.AspNetCore.Components.NavigationManager
+    {
+        public Page(string uri) => Initialize("http://localhost/", uri);
+        public void Open(string uri) => Uri = uri;
+    }
 
     [Fact]
     public async Task List_BuildsEscapedQuery()

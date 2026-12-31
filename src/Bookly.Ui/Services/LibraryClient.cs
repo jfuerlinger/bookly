@@ -24,15 +24,19 @@ public sealed partial class LibraryClient
 
     private readonly HttpClient _http;
     private readonly ILogger<LibraryClient> _logger;
+    private readonly WelcomeTour _tour;
 
-    public LibraryClient(HttpClient http, Visitor visitor, ILogger<LibraryClient> logger)
+    public LibraryClient(HttpClient http, Visitor visitor, WelcomeTour tour, ILogger<LibraryClient> logger)
     {
         visitor.AddTo(http);
-        (_http, _logger) = (http, logger);
+        (_http, _tour, _logger) = (http, tour, logger);
     }
 
     public Task<ApiResult<PagedResult<BookDto>>> ListAsync(BookQuery query, CancellationToken ct = default)
     {
+        if (SamplePage(TourSamples.Library, _tour.Step is not null) is { } samples)
+            return Task.FromResult(samples);
+
         var parameters = new Dictionary<string, string?>
         {
             ["search"] = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search,
@@ -48,7 +52,9 @@ public sealed partial class LibraryClient
     }
 
     public Task<ApiResult<BookDto>> GetAsync(int id, CancellationToken ct = default) =>
-        SendAsync<BookDto>(HttpMethod.Get, $"{Books}/{id}", null, ct);
+        _tour.Step is not null
+            ? Task.FromResult(Sample(TourSamples.Library.FirstOrDefault(b => b.Id == id)))
+            : SendAsync<BookDto>(HttpMethod.Get, $"{Books}/{id}", null, ct);
 
     /// <summary>Null if there is no cover; the page then shows the title instead.</summary>
     public async Task<(byte[] Content, string ContentType)?> GetCoverAsync(int id, CancellationToken ct = default)
