@@ -105,6 +105,7 @@ internal static class OAuthServer
             .RequireRateLimiting(OwnLogin.LimitPerAddress);
         app.MapMethods(AuthorizePath, [HttpMethods.Get, HttpMethods.Post], AuthorizeAsync)
             .AllowAnonymous()
+            .RequireRateLimiting(OwnLogin.LimitPerAddress)
             .DisableAntiforgery();
     }
 
@@ -161,20 +162,21 @@ internal static class OAuthServer
         var request = context.GetOpenIddictServerRequest() ?? throw new InvalidOperationException("No OAuth request.");
         var login = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         var email = login.Principal?.FindFirstValue(CloudflareAccess.EmailClaim);
+        // In the demo programs work with the samples of the visitor, never with somebody's library
+        var demo = email is null ? login.Principal?.FindFirstValue(OwnLogin.DemoClaim) : null;
+        var isSignedIn = email is not null || demo is not null;
 
         if (request.HasPromptValue(PromptValues.None))
-            return Refuse(email is null ? Errors.LoginRequired : Errors.ConsentRequired);
+            return Refuse(!isSignedIn ? Errors.LoginRequired : Errors.ConsentRequired);
 
         var application = await applications.FindByClientIdAsync(request.ClientId!, ct)
             ?? throw new InvalidOperationException("The program is gone.");
 
         if (HttpMethods.IsGet(context.Request.Method))
         {
-            if (email is null)
-            {
-                var back = context.Request.Path + context.Request.QueryString;
-                return Results.LocalRedirect($"{LoginPages.SignInPath}?{LoginPages.ReturnUrl}={Uri.EscapeDataString(back)}");
-            }
+            var signIn = $"{LoginPages.SignInPath}?{LoginPages.ReturnUrl}={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}";
+            if (!isSignedIn)
+                return Results.LocalRedirect(signIn);
 
             var target = new Uri(request.RedirectUri!);
             // Browsers apply "form-action" also to the redirect that follows the form
@@ -183,10 +185,10 @@ internal static class OAuthServer
                 + (IsWeb(target) ? target.GetLeftPart(UriPartial.Authority) : $"{target.Scheme}:");
             context.Response.Headers.CacheControl = "no-store";
             var name = await applications.GetDisplayNameAsync(application, ct);
-            return LoginPages.Page(ConsentPage.Render(name, target, email, request, antiforgery.GetAndStoreTokens(context)));
+            return LoginPages.Page(ConsentPage.Render(name, target, email, signIn, request, antiforgery.GetAndStoreTokens(context)));
         }
 
-        if (email is null || !await antiforgery.IsRequestValidAsync(context))
+        if (!isSignedIn || !await antiforgery.IsRequestValidAsync(context))
             return Results.BadRequest("Die Anmeldung ist abgelaufen. Bitte beginn im Programm noch einmal.");
         if ((string?)request[Decision] != Allow)
             return Refuse(Errors.AccessDenied);
@@ -196,10 +198,12 @@ internal static class OAuthServer
         descriptor.Properties[OAuthCleanup.LastUsed] = JsonSerializer.SerializeToElement(time.GetUtcNow());
         await applications.UpdateAsync(application, descriptor, ct);
 
-        var identity = OwnLogin.CreateIdentity(
-            "OAuth", email, login.Principal!.FindFirstValue(OwnLogin.SignedInAtClaim)
-                ?? throw new InvalidOperationException("The login has no time."));
-        identity.AddClaim(new Claim(Claims.Subject, email));
+        var identity = demo is not null
+            ? OwnLogin.CreateDemoIdentity("OAuth", demo)
+            : OwnLogin.CreateIdentity(
+                "OAuth", email!, login.Principal!.FindFirstValue(OwnLogin.SignedInAtClaim)
+                    ?? throw new InvalidOperationException("The login has no time."));
+        identity.AddClaim(new Claim(Claims.Subject, email ?? $"demo:{demo}"));
         identity.SetDestinations(_ => [Destinations.AccessToken]);
         var principal = new ClaimsPrincipal(identity);
         // Programs stay signed in, whether they asked for it or not

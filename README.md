@@ -96,6 +96,7 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `Login__PublicUrl` | ui | Adresse im Browser, z. B. `https://bookly.example.com`, siehe [Anmeldung](#anmeldung) |
 | `Login__GoogleClientId`, `Login__GoogleClientSecret` | ui | OAuth-Client aus der Google Cloud Console |
 | `Login__AppleClientId`, `Login__AppleTeamId`, `Login__AppleKeyId`, `Login__ApplePrivateKey` | ui | Optional, zusätzlich „Mit Apple anmelden“, siehe [Anmeldung](#anmeldung). Entweder alle vier oder keine |
+| `Login__Demo` | ui | `false` schaltet die Demo ohne Anmeldung ab, siehe [Demo](#demo) |
 | `CloudflareAccess__TeamDomain` | ui | Statt der Google-Anmeldung, z. B. `https://example.cloudflareaccess.com` |
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
 | `DataProtection__KeyPath` | ui | Ordner für Sitzungsschlüssel und Anmeldungen von Programmen, im Image `/keys` |
@@ -129,6 +130,12 @@ Wer seine E-Mail-Adresse bei Apple verbirgt, bekommt eine eigene Bibliothek unte
 Für iOS-App, CLI und MCP-Server ist die UI dabei selbst der OAuth-Server. Programme registrieren sich von allein, und jeder Benutzer bestätigt im Browser, dass sie auf seine Bibliothek zugreifen dürfen. Die UI darf nur über den Reverse Proxy erreichbar sein. Grenzen je IP-Adresse richten sich nach dem Header `CF-Connecting-IP` von Cloudflare.
 
 **Cloudflare Access:** Nur wer in der Richtlinie der Access-Anwendung steht, kommt überhaupt bis zu Bookly. Ist `CloudflareAccess__*` gesetzt, gilt es vor der Google-Anmeldung.
+
+### Demo
+
+Mit der Google-Anmeldung bietet die Startseite auch **Ohne Anmeldung ausprobieren** an, direkt erreichbar unter `/demo`. Jeder Besucher bekommt eine eigene Beispielbibliothek in einer SQLite-Datenbank im Arbeitsspeicher der API. Die PostgreSQL-Datenbank der Benutzer ist an diesen Anfragen nicht beteiligt. Auch Programme (App, CLI, MCP) lassen sich so ausprobieren: Wer bei ihrer Anmeldung die Demo wählt, gibt ihnen Zugriff auf seine Beispielbibliothek.
+
+Es gibt höchstens 30 Demos zugleich mit je höchstens 6 MB, nach einer Stunde ohne Aufruf verschwinden sie. ISBN- und Ortssuche teilen sich alle Demos zusammen 40 Aufrufe pro Minute. `Login__Demo=false` schaltet die Demo ab. Hinter Cloudflare Access gibt es sie nicht.
 
 ### Amazon als Zusatzquelle
 

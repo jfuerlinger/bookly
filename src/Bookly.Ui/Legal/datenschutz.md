@@ -19,7 +19,9 @@ Rechtsgrundlage ist die Nutzung von Bookly, die du mit deinem Konto beginnst (Ar
 
 Nachrichten sind auf dem Weg zum Server verschlüsselt, am Server aber nicht zusätzlich. Der Betreiber könnte sie technisch einsehen und tut das nur, wenn du jemanden meldest oder er rechtlich dazu verpflichtet ist.
 
-Bookly zeigt keine Werbung, wertet dein Verhalten nicht aus und verkauft keine Daten. Es verwendet nur Cookies, die für die Anmeldung und die Sicherheit nötig sind.
+Bookly zeigt keine Werbung, wertet dein Verhalten nicht aus und verkauft keine Daten. Es verwendet nur Cookies, die für die Anmeldung, die Demo und die Sicherheit nötig sind.
+
+**Demo ohne Anmeldung:** Dafür legt Bookly kein Konto an. Ein Cookie mit einer Zufallszahl ordnet dir eine eigene Beispielbibliothek zu. Was du dort einträgst, liegt nur im Arbeitsspeicher des Servers, ist für niemanden sonst sichtbar und wird spätestens rund eine Stunde nach deinem letzten Aufruf gelöscht. Suchst du in der Demo nach einem Buch oder Ort, gilt dafür dasselbe wie mit Konto.
 
 ## Wer sonst noch Daten bekommt
 

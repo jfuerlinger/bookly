@@ -3,6 +3,7 @@
 @inject IJSRuntime Js
 @inject NavigationManager Navigation
 @inject LoginMode Login
+@inject Visitor Visitor
 @inject LegalOptions Legal
 
 <PageTitle>Profil – Bookly</PageTitle>
@@ -11,7 +12,7 @@
     <h1>Profil</h1>
     @if (Login.SignOutUrl is not null)
     {
-        <a href="@Login.SignOutUrl" class="button button-ghost" data-enhance-nav="false">Abmelden</a>
+        <a href="@Login.SignOutUrl" class="button button-ghost" data-enhance-nav="false">@(Visitor.IsDemo ? "Demo beenden" : "Abmelden")</a>
     }
 </header>
 

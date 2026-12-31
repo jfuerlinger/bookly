@@ -9,8 +9,10 @@ namespace Bookly.Ui.Security.OwnLogin;
 /// <summary>Asks the person whether a program may act for them. Looks like the login page, with the program as a new book for the shelf.</summary>
 internal static class ConsentPage
 {
+    /// <param name="email">Null for visitors of the demo.</param>
+    /// <param name="signIn">Address of the login page that leads back to this question.</param>
     public static string Render(
-        string? name, Uri target, string email, OpenIddictRequest request, AntiforgeryTokenSet antiforgery)
+        string? name, Uri target, string? email, string signIn, OpenIddictRequest request, AntiforgeryTokenSet antiforgery)
     {
         var where = target.IsLoopback
             ? "Das Programm läuft auf diesem Gerät."
@@ -23,13 +25,19 @@ internal static class ConsentPage
             .Append((antiforgery.FormFieldName, antiforgery.RequestToken))
             .Select(p => $"<input type=\"hidden\" name=\"{Encode(p.Item1)}\" value=\"{Encode(p.Item2)}\">");
 
+        var (access, account) = email is null
+            ? ("auf deine Demo zugreifen. Es sieht nur die Beispieldaten und was du dort geändert hast.",
+                $"Du bist in der Demo. <a href=\"{Encode(signIn)}\">Mit deinem Konto anmelden</a>")
+            : ("auf deine Bibliothek, deine Freunde und deine Nachrichten zugreifen. Es kann alles, was du in Bookly kannst.",
+                $"Angemeldet als {Encode(email)}");
+
         return PlainPage.Render("Zugriff erlauben", $"""
             <div class="welcome">
                 <p class="brand"><img src="/favicon.svg" alt="">Bookly</p>
                 <div class="columns">
                     <div>
                         <h1>Zugriff auf dein Regal erlauben?</h1>
-                        <p class="lead"><strong>{Encode(name ?? "Ein Programm ohne Namen")}</strong> möchte auf deine Bibliothek, deine Freunde und deine Nachrichten zugreifen. Es kann alles, was du in Bookly kannst.</p>
+                        <p class="lead"><strong>{Encode(name ?? "Ein Programm ohne Namen")}</strong> möchte {access}</p>
                         <p class="lead where">{where}</p>
                     </div>
                     <div class="enter">
@@ -39,7 +47,7 @@ internal static class ConsentPage
                         <button class="allow" name="{OAuthServer.Decision}" value="{OAuthServer.Allow}">Erlauben</button>
                         <button class="deny" name="{OAuthServer.Decision}" value="ablehnen">Ablehnen</button>
                         </form>
-                        <p class="muted">Angemeldet als {Encode(email)}</p>
+                        <p class="muted">{account}</p>
                     </div>
                 </div>
             </div>

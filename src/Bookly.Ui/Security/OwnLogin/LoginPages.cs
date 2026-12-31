@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using Bookly.Ui.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -12,16 +13,17 @@ internal static class LoginPages
 {
     public const string SignInPath = "/anmelden";
     public const string SignOutPath = "/abmelden";
+    public const string DemoPath = "/demo";
     public const string ReturnUrl = "zurueck";
 
-    public static void Map(WebApplication app, string googleScheme, string? appleScheme)
+    public static void Map(WebApplication app, string googleScheme, string? appleScheme, bool offersDemo)
     {
         var hasLegalPages = app.Services.GetRequiredService<LegalOptions>().IsConfigured;
 
         app.MapGet(SignInPath, (HttpContext context, string? zurueck, string? fehler) =>
-                context.User.Identity?.IsAuthenticated == true && fehler is null
+                HasAccount(context.User) && fehler is null
                     ? Results.LocalRedirect(LocalOrHome(zurueck))
-                    : Page(SignIn(zurueck, failed: fehler is not null, hasLegalPages, hasApple: appleScheme is not null)))
+                    : Page(SignIn(zurueck, failed: fehler is not null, offersDemo, hasLegalPages, hasApple: appleScheme is not null)))
             .AllowAnonymous();
 
         foreach (var (path, scheme) in new[] { ("google", googleScheme), ("apple", appleScheme) })
@@ -40,7 +42,22 @@ internal static class LoginPages
                 return Results.LocalRedirect(SignInPath);
             })
             .AllowAnonymous();
+
+        if (!offersDemo)
+            return;
+        app.MapGet(DemoPath, async (HttpContext context, string? zurueck) =>
+            {
+                // A link from elsewhere must not sign anybody out of their own library
+                if (!HasAccount(context.User))
+                    await context.SignInAsync(
+                        CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(OwnLogin.CreateDemoIdentity()));
+                return Results.LocalRedirect(LocalOrHome(zurueck));
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(OwnLogin.LimitPerAddress);
     }
+
+    private static bool HasAccount(ClaimsPrincipal user) => user.HasClaim(c => c.Type == CloudflareAccess.EmailClaim);
 
     public static IResult Page(string html) => Results.Text(html, "text/html", Encoding.UTF8);
 
@@ -53,7 +70,10 @@ internal static class LoginPages
 
     private static readonly string[] Files = ["favicon.svg", "fonts/inter-latin-wght-normal.woff2", "fonts/manrope-latin-wght-normal.woff2"];
 
-    private static string SignIn(string? returnUrl, bool failed, bool hasLegalPages, bool hasApple) => PlainPage.Render("Anmelden", $"""
+    private static string SignIn(string? returnUrl, bool failed, bool offersDemo, bool hasLegalPages, bool hasApple)
+    {
+        var back = WebUtility.HtmlEncode(Uri.EscapeDataString(LocalOrHome(returnUrl)));
+        return PlainPage.Render("Anmelden", $"""
         <div class="welcome">
             <p class="brand"><img src="/favicon.svg" alt="">Bookly</p>
             <div class="columns">
@@ -63,18 +83,20 @@ internal static class LoginPages
                 </div>
                 <div class="enter">
                     {(failed ? "<p class=\"error\" role=\"alert\">Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.</p>" : "")}
-                    {(hasApple ? Button("apple", "Mit Apple anmelden", AppleLogo, returnUrl) : "")}
-                    {Button("google", "Mit Google anmelden", GoogleLogo, returnUrl)}
+                    {(hasApple ? Button("apple", "Mit Apple anmelden", AppleLogo, back) : "")}
+                    {Button("google", "Mit Google anmelden", GoogleLogo, back)}
                     <p class="muted">Beim ersten Mal entsteht dein Konto. Bookly erfährt {(hasApple ? "dabei" : "von Google")} nur deine E-Mail-Adresse und zeigt sie niemandem.{(hasLegalPages ? $" Mit der Anmeldung stimmst du den <a href=\"{LegalPages.Terms}\">Nutzungsbedingungen</a> zu." : "")}</p>
+                    {(offersDemo ? $"<a class=\"try\" href=\"{DemoPath.TrimStart('/')}?{ReturnUrl}={back}\" rel=\"nofollow\">Ohne Anmeldung ausprobieren</a>" : "")}
                 </div>
             </div>
         </div>
         {LoginShelf.Html}
         <div class="foot">{(hasLegalPages ? $"<a href=\"{LegalPages.Privacy}\">Datenschutz</a><a href=\"{LegalPages.Terms}\">Nutzungsbedingungen</a><a href=\"{LegalPages.Support}\">Hilfe und Kontakt</a><a href=\"{LegalPages.Imprint}\">Impressum</a>" : "")}</div>
         """, LoginShelf.Style);
+    }
 
-    private static string Button(string path, string text, string logo, string? returnUrl) =>
-        $"<a class=\"provider\" href=\"{SignInPath.TrimStart('/')}/{path}?{ReturnUrl}={WebUtility.HtmlEncode(Uri.EscapeDataString(LocalOrHome(returnUrl)))}\">{logo}{text}</a>";
+    private static string Button(string path, string text, string logo, string back) =>
+        $"<a class=\"provider\" href=\"{SignInPath.TrimStart('/')}/{path}?{ReturnUrl}={back}\">{logo}{text}</a>";
 
     // Apple and Google ask for their unchanged logos on buttons that lead to them
     private const string AppleLogo = """

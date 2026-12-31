@@ -20,6 +20,11 @@ internal static class OwnLogin
 {
     /// <summary>When the person proved who they are, in seconds since 1970.</summary>
     public const string SignedInAtClaim = "signed_in_at";
+    /// <summary>
+    /// Marks a visitor of the demo, also in the tokens of programs they let in. They have no e-mail claim
+    /// on purpose, so nothing can mistake them for somebody with an account.
+    /// </summary>
+    public const string DemoClaim = "demo";
     public const string LimitPerAddress = "address";
 
     private const string Scheme = "Bookly";
@@ -92,7 +97,8 @@ internal static class OwnLogin
         builder.Services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
-                .RequireClaim(CloudflareAccess.EmailClaim)
+                .RequireAssertion(context => context.User.HasClaim(
+                    c => c.Type == CloudflareAccess.EmailClaim || c.Type == DemoClaim))
                 .Build());
 
         builder.Services.AddRateLimiter(limiter =>
@@ -168,13 +174,20 @@ internal static class OwnLogin
             using var store = app.Services.GetRequiredService<IDbContextFactory<AppleStore>>().CreateDbContext();
             store.Database.EnsureCreated();
         }
-        LoginPages.Map(app, Google, options.HasApple ? AppleLogin.Scheme : null);
+        LoginPages.Map(app, Google, options.HasApple ? AppleLogin.Scheme : null, options.Demo);
         OAuthServer.Map(app, options);
     }
 
     public static ClaimsIdentity CreateIdentity(string authenticationType, string email, string signedInAt) =>
         new([new(CloudflareAccess.EmailClaim, email), new(SignedInAtClaim, signedInAt)],
             authenticationType, CloudflareAccess.EmailClaim, roleType: null);
+
+    /// <summary>Every demo gets a new number and with it a sample library nobody else sees.</summary>
+    public static ClaimsIdentity CreateDemoIdentity() =>
+        CreateDemoIdentity(CookieAuthenticationDefaults.AuthenticationScheme, Guid.NewGuid().ToString("N"));
+
+    public static ClaimsIdentity CreateDemoIdentity(string authenticationType, string visitor) =>
+        new([new(DemoClaim, visitor)], authenticationType, DemoClaim, roleType: null);
 
     private static bool IsForPrograms(HttpContext context) =>
         context.Request.Path.StartsWithSegments("/mcp") || context.Request.Path.StartsWithSegments("/api")

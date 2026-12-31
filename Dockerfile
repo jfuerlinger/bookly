@@ -6,8 +6,10 @@ WORKDIR /source
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/ src/
 COPY docs/benutzerhandbuch/ docs/benutzerhandbuch/
+# Commit, which the help page shows
+ARG REVISION=
 RUN dotnet publish src/Bookly.Api -c Release -o /publish/api -p:UseAppHost=false \
- && dotnet publish src/Bookly.Ui -c Release -o /publish/ui -p:UseAppHost=false
+ && dotnet publish src/Bookly.Ui -c Release -o /publish/ui -p:UseAppHost=false -p:SourceRevisionId=$REVISION
 
 # "extra" brings ICU (German formats and sorting) and time zones
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine-extra AS base

@@ -14,6 +14,12 @@ public static class UserHeader
     /// </summary>
     public const string SignedInAt = "X-Bookly-Signed-In-At";
 
+    /// <summary>
+    /// Statt <see cref="Name"/>: Kennung eines Besuchers ohne Anmeldung. Er arbeitet in einer eigenen
+    /// Beispielbibliothek im Arbeitsspeicher und kommt mit den Daten der Benutzer nie in Berührung.
+    /// </summary>
+    public const string Demo = "X-Bookly-Demo";
+
     /// <summary>In der Entwicklungsumgebung gibt es keine Anmeldung, dort gehört alles diesem Benutzer.</summary>
     public const string DevelopmentUser = "entwicklung@bookly.local";
 

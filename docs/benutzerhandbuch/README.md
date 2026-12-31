@@ -26,6 +26,7 @@ Die Tour erscheint nur einmal. Noch einmal ansehen kannst du sie jederzeit in de
 
 | Kapitel | Inhalt |
 |---|---|
+| [Ohne Anmeldung ausprobieren](ausprobieren.md) | Demo mit Beispielbüchern, ganz ohne Konto |
 | [Bücher scannen](scannen.md) | Kamera, ISBN eintippen, Merkliste, Kamera dauerhaft erlauben |
 | [Bücher anlegen und bearbeiten](buecher.md) | Bücher ohne Strichcode, Daten ändern, löschen |
 | [Bücher finden](finden.md) | Suche, Filter, Sortierung |
@@ -51,7 +52,7 @@ Am PC liegt die Navigation oben, am Handy unten. Freunde, Statistik, Hilfe und P
 | **Nachrichten** | Mit anderen Benutzern schreiben |
 | **Freunde** | Benutzer suchen, Anfragen beantworten |
 | **Statistik** | Zahlen zur Bibliothek, Export und Import |
-| **Hilfe** | Dieses Handbuch |
+| **Hilfe** | Dieses Handbuch, ganz unten der Stand der Website |
 | **Profil** | Name, Standort, Sichtbarkeit, Sperrliste und Konto löschen |
 
 Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.

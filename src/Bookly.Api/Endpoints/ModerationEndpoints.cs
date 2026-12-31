@@ -1,3 +1,4 @@
+using Bookly.Api.Demo;
 using Bookly.Api.Security;
 using Bookly.Contracts;
 using Bookly.Core.UseCases;
@@ -19,9 +20,13 @@ public static class ModerationEndpoints
             .Produces<ReportReceipt>()
             .WithSummary("Benutzer dem Betreiber melden, die letzten Nachrichten dieser Person gehen mit");
 
-        group.MapDelete("/account", async (IDeleteAccountUseCase account, DeletedAccounts deleted, CancellationToken ct) =>
+        group.MapDelete("/account", async (
+                IDeleteAccountUseCase account, DeletedAccounts deleted, DemoVisit demo, CancellationToken ct) =>
             {
-                deleted.Add(await account.ExecuteAsync(ct));
+                var email = await account.ExecuteAsync(ct);
+                // All demos share one address, so one visitor would lock out the others
+                if (!demo.IsActive)
+                    deleted.Add(email);
                 return TypedResults.NoContent();
             })
             .WithName("DeleteAccount")

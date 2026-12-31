@@ -16,6 +16,8 @@ public sealed class OwnLoginOptions
     public string? AppleKeyId { get; set; }
     /// <summary>Content of the .p8 file.</summary>
     public string? ApplePrivateKey { get; set; }
+    /// <summary>Offers a sample library to visitors who are not signed in.</summary>
+    public bool Demo { get; set; } = true;
     /// <summary>Only tests use another one.</summary>
     public string GoogleAuthority { get; set; } = "https://accounts.google.com";
 

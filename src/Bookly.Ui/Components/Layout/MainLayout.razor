@@ -3,6 +3,7 @@
 @inject Inbox Inbox
 @inject NavigationManager Navigation
 @inject WelcomeTour Tour
+@inject Visitor Visitor
 
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 
@@ -28,6 +29,14 @@
         <NavLink href="profil" aria-label="Profil" title="Profil"><Icon Name="user-round" /><Counter Value="Inbox.OpenReports" Label="offene Meldungen" /></NavLink>
     </nav>
 </header>
+
+@if (Visitor.IsDemo)
+{
+    <p class="demo-note" inert="@(Tour.Step is not null)">
+        <span><strong>Demo:</strong> Änderungen siehst nur du.</span>
+        <a href="anmelden" data-enhance-nav="false">Anmelden</a>
+    </p>
+}
 
 @* The key replaces the page when the tour starts or ends, so that sample books and own ones never mix *@
 <main id="main" tabindex="-1" @key="Tour.Step is null" inert="@(Tour.Step is not null)">
