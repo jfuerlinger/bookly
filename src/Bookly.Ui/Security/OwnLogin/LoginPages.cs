@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using Bookly.Ui.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -12,16 +13,17 @@ internal static class LoginPages
 {
     public const string SignInPath = "/anmelden";
     public const string SignOutPath = "/abmelden";
+    public const string DemoPath = "/demo";
     public const string ReturnUrl = "zurueck";
 
-    public static void Map(WebApplication app, string googleScheme)
+    public static void Map(WebApplication app, string googleScheme, bool offersDemo)
     {
         var hasLegalPages = app.Services.GetRequiredService<LegalOptions>().IsConfigured;
 
         app.MapGet(SignInPath, (HttpContext context, string? zurueck, string? fehler) =>
-                context.User.Identity?.IsAuthenticated == true && fehler is null
+                HasAccount(context.User) && fehler is null
                     ? Results.LocalRedirect(LocalOrHome(zurueck))
-                    : Page(SignIn(zurueck, failed: fehler is not null, hasLegalPages)))
+                    : Page(SignIn(zurueck, failed: fehler is not null, offersDemo, hasLegalPages)))
             .AllowAnonymous();
 
         app.MapGet($"{SignInPath}/google", (string? zurueck) =>
@@ -35,7 +37,22 @@ internal static class LoginPages
                 return Results.LocalRedirect(SignInPath);
             })
             .AllowAnonymous();
+
+        if (!offersDemo)
+            return;
+        app.MapGet(DemoPath, async (HttpContext context, string? zurueck) =>
+            {
+                // A link from elsewhere must not sign anybody out of their own library
+                if (!HasAccount(context.User))
+                    await context.SignInAsync(
+                        CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(OwnLogin.CreateDemoIdentity()));
+                return Results.LocalRedirect(LocalOrHome(zurueck));
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(OwnLogin.LimitPerAddress);
     }
+
+    private static bool HasAccount(ClaimsPrincipal user) => user.HasClaim(c => c.Type == CloudflareAccess.EmailClaim);
 
     public static IResult Page(string html) => Results.Text(html, "text/html", Encoding.UTF8);
 
@@ -48,7 +65,10 @@ internal static class LoginPages
 
     private static readonly string[] Files = ["favicon.svg", "fonts/inter-latin-wght-normal.woff2", "fonts/manrope-latin-wght-normal.woff2"];
 
-    private static string SignIn(string? returnUrl, bool failed, bool hasLegalPages) => PlainPage.Render("Anmelden", $"""
+    private static string SignIn(string? returnUrl, bool failed, bool offersDemo, bool hasLegalPages)
+    {
+        var back = WebUtility.HtmlEncode(Uri.EscapeDataString(LocalOrHome(returnUrl)));
+        return PlainPage.Render("Anmelden", $"""
         <div class="welcome">
             <p class="brand"><img src="favicon.svg" alt="">Bookly</p>
             <div class="columns">
@@ -58,14 +78,16 @@ internal static class LoginPages
                 </div>
                 <div class="enter">
                     {(failed ? "<p class=\"error\" role=\"alert\">Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.</p>" : "")}
-                    <a class="google" href="{SignInPath.TrimStart('/')}/google?{ReturnUrl}={WebUtility.HtmlEncode(Uri.EscapeDataString(LocalOrHome(returnUrl)))}">{GoogleLogo}Mit Google anmelden</a>
+                    <a class="google" href="{SignInPath.TrimStart('/')}/google?{ReturnUrl}={back}">{GoogleLogo}Mit Google anmelden</a>
                     <p class="muted">Beim ersten Mal entsteht dein Konto. Bookly erfährt von Google nur deine E-Mail-Adresse und zeigt sie niemandem.</p>
+                    {(offersDemo ? $"<a class=\"try\" href=\"{DemoPath.TrimStart('/')}?{ReturnUrl}={back}\" rel=\"nofollow\">Ohne Anmeldung ausprobieren</a>" : "")}
                 </div>
             </div>
         </div>
         {LoginShelf.Html}
         <div class="foot">{(hasLegalPages ? $"<a href=\"{LegalPages.Privacy}\">Datenschutz</a><a href=\"{LegalPages.Imprint}\">Impressum</a>" : "")}</div>
         """, LoginShelf.Style);
+    }
 
     // Google asks for its unchanged logo on buttons that lead to its login
     private const string GoogleLogo = """

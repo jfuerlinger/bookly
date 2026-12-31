@@ -113,6 +113,8 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 10. Neue Endpoints brauchen einen Test mit einem zweiten Benutzer (`CreateClientFor`).
 11. Die Anmeldung steht in `src/Bookly.Ui/Security`. OAuth-Protokoll nie selbst bauen, dafuer gibt es OpenIddict. Seiten ohne Anmeldung nur mit ausdruecklichem `AllowAnonymous` und Test.
 
+12. Die Demo (`/demo`) arbeitet mit einer eigenen Datenbank im Arbeitsspeicher (`src/Bookly.Api/Demo`), nie mit den Daten der Benutzer. Demo-Besucher haben keinen E-Mail-Claim, damit sie nie als Benutzer gelten, auch nicht ueber Programme. Neue Bereiche bekommen Beispieldaten in `DemoSamples`; Abfragen muessen auch auf SQLite laufen (`DemoTests`).
+
 ## Daten und Persistenz
 1. Migrationen sind deterministisch und rollback-faehig.
 2. Indizes entlang realer Query-Patterns pflegen.
@@ -131,6 +133,7 @@ Diese Regeln gelten fuer das gesamte Repository, inklusive AppHost, ServiceDefau
 5. E2E-Tests duerfen automatisch ausgefuehrt werden; die CI fuehrt sie bei jedem Pull Request und auf `main` aus.
 6. Alle anderen Suiten laufen mit `dotnet test --project tests/<Projekt>` (Microsoft.Testing.Platform); die Integrationstests brauchen eine Container-Runtime.
 7. Anleitung zur Durchfuehrung der E2E-Tests (inkl. was zu starten ist): [docs/e2e-tests.md](docs/e2e-tests.md).
+8. Nach einer Auslieferung mit sichtbaren Aenderungen die Live-Seite ueber die Demo pruefen, siehe [docs/e2e-tests.md](docs/e2e-tests.md#7-demo-und-live-seite-pruefen).
 
 ## CLI und MCP-Server (Nicht verhandelbar)
 1. Jede Erweiterung oder Anpassung der Anwendung erweitert im selben Change-Set auch die CLI (`Bookly.Cli`) und den MCP-Server (`Bookly.Mcp`). Jeder API-Endpoint hat ein Verb, jedes Feld einen Parameter.

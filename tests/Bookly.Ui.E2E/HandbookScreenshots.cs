@@ -300,6 +300,15 @@ public class HandbookScreenshots : BooklyPageTest
         await page.GotoAsync($"{url.TrimEnd('/')}/anmelden");
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Mit Google anmelden" })).ToBeVisibleAsync();
         await SaveAsync(page, "anmelden");
+
+        page = await OpenAsync(DesktopWithHeight(760));
+        // The demo brings covers of its own
+        await page.Context.UnrouteAllAsync();
+        await page.UnrouteAllAsync();
+        await page.GotoAsync($"{url.TrimEnd('/')}/demo");
+        await Expect(page.GetByText("Änderungen siehst nur du")).ToBeVisibleAsync();
+        await Expect(page.GetByText("7 Bücher")).ToBeVisibleAsync();
+        await SaveAsync(page, "demo");
     }
 
     private static ViewportSize DesktopWithHeight(int height) => new() { Width = 1280, Height = height };

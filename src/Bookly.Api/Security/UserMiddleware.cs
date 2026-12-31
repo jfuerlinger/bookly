@@ -1,4 +1,5 @@
 using System.Globalization;
+using Bookly.Api.Demo;
 using Bookly.Contracts;
 using Bookly.Core.Services;
 using Bookly.Core.UseCases;
@@ -15,7 +16,8 @@ internal sealed class UserMiddleware(RequestDelegate next, IConfiguration config
 
     private static readonly TimeSpan NewAccountTime = TimeSpan.FromMinutes(10);
 
-    public async Task InvokeAsync(HttpContext context, ISignInUseCase signIn, CurrentUser currentUser, DeletedAccounts deleted, TimeProvider time)
+    public async Task InvokeAsync(
+        HttpContext context, ISignInUseCase signIn, CurrentUser currentUser, DeletedAccounts deleted, DemoVisit demo, TimeProvider time)
     {
         if (!context.Request.Path.StartsWithSegments("/api"))
         {
@@ -23,7 +25,7 @@ internal sealed class UserMiddleware(RequestDelegate next, IConfiguration config
             return;
         }
 
-        var email = context.Request.Headers[UserHeader.Name].FirstOrDefault() is { Length: > 0 } header
+        var email = demo.IsActive ? DemoSamples.Email : context.Request.Headers[UserHeader.Name].FirstOrDefault() is { Length: > 0 } header
             ? UserHeader.Decode(header)
             : environment.IsDevelopment() ? UserHeader.DevelopmentUser : null;
 

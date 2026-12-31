@@ -116,6 +116,7 @@ internal static class OAuthServer
             .RequireRateLimiting(OwnLogin.LimitPerAddress);
         app.MapMethods(AuthorizePath, [HttpMethods.Get, HttpMethods.Post], AuthorizeAsync)
             .AllowAnonymous()
+            .RequireRateLimiting(OwnLogin.LimitPerAddress)
             .DisableAntiforgery();
     }
 
@@ -172,20 +173,21 @@ internal static class OAuthServer
         var request = context.GetOpenIddictServerRequest() ?? throw new InvalidOperationException("No OAuth request.");
         var login = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         var email = login.Principal?.FindFirstValue(CloudflareAccess.EmailClaim);
+        // In the demo programs work with the samples of the visitor, never with somebody's library
+        var demo = email is null ? login.Principal?.FindFirstValue(OwnLogin.DemoClaim) : null;
+        var isSignedIn = email is not null || demo is not null;
 
         if (request.HasPromptValue(PromptValues.None))
-            return Refuse(email is null ? Errors.LoginRequired : Errors.ConsentRequired);
+            return Refuse(!isSignedIn ? Errors.LoginRequired : Errors.ConsentRequired);
 
         var application = await applications.FindByClientIdAsync(request.ClientId!, ct)
             ?? throw new InvalidOperationException("The program is gone.");
 
         if (HttpMethods.IsGet(context.Request.Method))
         {
-            if (email is null)
-            {
-                var back = context.Request.Path + context.Request.QueryString;
-                return Results.LocalRedirect($"{LoginPages.SignInPath}?{LoginPages.ReturnUrl}={Uri.EscapeDataString(back)}");
-            }
+            var signIn = $"{LoginPages.SignInPath}?{LoginPages.ReturnUrl}={Uri.EscapeDataString(context.Request.Path + context.Request.QueryString)}";
+            if (!isSignedIn)
+                return Results.LocalRedirect(signIn);
 
             var target = new Uri(request.RedirectUri!);
             // Browsers apply "form-action" also to the redirect that follows the form
@@ -194,10 +196,10 @@ internal static class OAuthServer
                 + (IsWeb(target) ? target.GetLeftPart(UriPartial.Authority) : $"{target.Scheme}:");
             context.Response.Headers.CacheControl = "no-store";
             var name = await applications.GetDisplayNameAsync(application, ct);
-            return LoginPages.Page(ConsentPage(name, target, email, request, antiforgery.GetAndStoreTokens(context)));
+            return LoginPages.Page(ConsentPage(name, target, email, signIn, request, antiforgery.GetAndStoreTokens(context)));
         }
 
-        if (email is null || !await antiforgery.IsRequestValidAsync(context))
+        if (!isSignedIn || !await antiforgery.IsRequestValidAsync(context))
             return Results.BadRequest("Die Anmeldung ist abgelaufen. Bitte beginn im Programm noch einmal.");
         if ((string?)request[Decision] != Allow)
             return Refuse(Errors.AccessDenied);
@@ -207,10 +209,12 @@ internal static class OAuthServer
         descriptor.Properties[OAuthCleanup.LastUsed] = JsonSerializer.SerializeToElement(time.GetUtcNow());
         await applications.UpdateAsync(application, descriptor, ct);
 
-        var identity = OwnLogin.CreateIdentity(
-            "OAuth", email, login.Principal!.FindFirstValue(OwnLogin.SignedInAtClaim)
-                ?? throw new InvalidOperationException("The login has no time."));
-        identity.AddClaim(new Claim(Claims.Subject, email));
+        var identity = demo is not null
+            ? OwnLogin.CreateDemoIdentity("OAuth", demo)
+            : OwnLogin.CreateIdentity(
+                "OAuth", email!, login.Principal!.FindFirstValue(OwnLogin.SignedInAtClaim)
+                    ?? throw new InvalidOperationException("The login has no time."));
+        identity.AddClaim(new Claim(Claims.Subject, email ?? $"demo:{demo}"));
         identity.SetDestinations(_ => [Destinations.AccessToken]);
         var principal = new ClaimsPrincipal(identity);
         // Programs stay signed in, whether they asked for it or not
@@ -227,7 +231,7 @@ internal static class OAuthServer
         [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
 
     private static string ConsentPage(
-        string? name, Uri target, string email, OpenIddictRequest request, AntiforgeryTokenSet antiforgery)
+        string? name, Uri target, string? email, string signIn, OpenIddictRequest request, AntiforgeryTokenSet antiforgery)
     {
         var where = target.IsLoopback
             ? "Das Programm läuft auf diesem Gerät."
@@ -240,9 +244,15 @@ internal static class OAuthServer
             .Append((antiforgery.FormFieldName, antiforgery.RequestToken))
             .Select(p => $"<input type=\"hidden\" name=\"{Encode(p.Item1)}\" value=\"{Encode(p.Item2)}\">");
 
+        var (access, account) = email is null
+            ? ("auf deine Demo zugreifen. Es sieht nur die Beispieldaten und was du dort geändert hast.",
+                $"Du bist in der Demo. <a href=\"{Encode(signIn)}\">Mit deinem Konto anmelden</a>")
+            : ("auf deine Bibliothek, deine Freunde und deine Nachrichten zugreifen. Es kann alles, was du in Bookly kannst.",
+                $"Angemeldet als {Encode(email)}");
+
         return PlainPage.Render("Zugriff erlauben", $"""
             <h1>Zugriff erlauben?</h1>
-            <p><strong>{Encode(name ?? "Ein Programm ohne Namen")}</strong> möchte auf deine Bibliothek, deine Freunde und deine Nachrichten zugreifen. Es kann alles, was du in Bookly kannst.</p>
+            <p><strong>{Encode(name ?? "Ein Programm ohne Namen")}</strong> möchte {access}</p>
             <p>{where}</p>
             <p>Den Namen hat das Programm selbst gewählt. Erlaube den Zugriff nur, wenn du die Anmeldung gerade selbst gestartet hast.</p>
             <form method="post" action="{AuthorizePath}">
@@ -250,7 +260,7 @@ internal static class OAuthServer
             <button class="button" name="{Decision}" value="{Allow}">Erlauben</button>
             <button class="button secondary" name="{Decision}" value="ablehnen">Ablehnen</button>
             </form>
-            <p class="muted">Angemeldet als {Encode(email)}</p>
+            <p class="muted">{account}</p>
             """);
     }
 

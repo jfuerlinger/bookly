@@ -2,6 +2,12 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Bookly.Api.Tests" />
+    <InternalsVisibleTo Include="Bookly.Api.Integration.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Public domain, see the README there -->
+    <EmbeddedResource Include="..\Bookly.Ui\wwwroot\tour\*.jpg" Link="Demo\Covers\%(Filename)%(Extension)" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,6 +17,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 

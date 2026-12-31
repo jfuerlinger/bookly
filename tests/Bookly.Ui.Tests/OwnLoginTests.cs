@@ -98,7 +98,7 @@ public sealed class OwnLoginTests : IDisposable
 
         await browser.GetAsync("/api/library/books", Ct);
         var call = Assert.Single(_factory.Api.Calls);
-        Assert.Equal("anna@example.com", UserHeader.Decode(call.User));
+        Assert.Equal("anna@example.com", UserHeader.Decode(call.User!));
         Assert.InRange(long.Parse(call.SignedInAt!), DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
         await browser.GetAsync("/abmelden", Ct);
@@ -142,7 +142,7 @@ public sealed class OwnLoginTests : IDisposable
         using var program = Browser();
         var tokens = await TokenAsync(program, clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = Loopback, ["code_verifier"] = verifier });
         await CallAsync(program, tokens.Access);
-        Assert.Equal("anna@example.com", UserHeader.Decode(Assert.Single(_factory.Api.Calls).User));
+        Assert.Equal("anna@example.com", UserHeader.Decode(Assert.Single(_factory.Api.Calls).User!));
         Assert.NotNull(_factory.Api.Calls[0].SignedInAt);
 
         var renewed = await TokenAsync(program, clientId, new() { ["grant_type"] = "refresh_token", ["refresh_token"] = tokens.Refresh });
@@ -150,7 +150,7 @@ public sealed class OwnLoginTests : IDisposable
 
         // The app gets the covers with the same token
         Assert.Equal(HttpStatusCode.NotFound, await CallAsync(program, renewed.Access, "/covers/1?v=a"));
-        Assert.Equal("anna@example.com", UserHeader.Decode(_factory.Api.Calls[^1].User));
+        Assert.Equal("anna@example.com", UserHeader.Decode(_factory.Api.Calls[^1].User!));
 
         await program.PostAsync("/oauth/revoke", new FormUrlEncodedContent(new Dictionary<string, string> { ["token"] = renewed.Access, ["client_id"] = clientId }), Ct);
         Assert.Equal(HttpStatusCode.Unauthorized, await CallAsync(program, renewed.Access));
@@ -250,6 +250,101 @@ public sealed class OwnLoginTests : IDisposable
         Assert.DoesNotContain("Zugriff erlauben", await (await browser.GetAsync(unused, Ct)).Content.ReadAsStringAsync(Ct));
     }
 
+    [Fact]
+    public async Task Demo_OpensWithoutLogin_AndNeverActsAsAUser()
+    {
+        using var browser = Browser();
+
+        Assert.Equal("/", (await browser.GetAsync("/demo", Ct)).Headers.Location!.ToString());
+
+        Assert.Contains("_framework/blazor.web", await browser.GetStringAsync("/", Ct));
+        await browser.GetAsync("/api/library/books", Ct);
+        await browser.GetAsync("/covers/1", Ct);
+        Assert.Equal(2, _factory.Api.Calls.Count);
+        Assert.All(_factory.Api.Calls, c => Assert.Equal((null, null), (c.User, c.SignedInAt)));
+        var visitor = _factory.Api.Calls[0].Demo;
+        Assert.True(Guid.TryParseExact(visitor, "N", out _));
+        Assert.Equal(visitor, _factory.Api.Calls[1].Demo);
+
+        // Somebody else, or the same person starting again, gets a library of their own
+        await browser.GetAsync("/demo", Ct);
+        await browser.GetAsync("/api/library/books", Ct);
+        Assert.NotEqual(visitor, _factory.Api.Calls[^1].Demo);
+
+        await browser.GetAsync("/abmelden", Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/library/books", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Demo_GivesProgramsOnlyItsSamples()
+    {
+        using var browser = Browser();
+        var (clientId, verifier, address) = await StartAsync(browser, Loopback, "Programm");
+
+        // From the program to the login page, from there into the demo and back to the question
+        var login = await browser.GetStringAsync((await browser.GetAsync(address, Ct)).Headers.Location, Ct);
+        var demo = WebUtility.HtmlDecode(Regex.Match(login, "href=\"(demo[^\"]*)\"").Groups[1].Value);
+        Assert.Equal(address, Uri.UnescapeDataString((await browser.GetAsync($"/{demo}", Ct)).Headers.Location!.ToString()),
+            (a, b) => Uri.UnescapeDataString(a!) == b);
+        var page = await browser.GetStringAsync(address, Ct);
+        Assert.Contains("auf deine Demo zugreifen", page);
+        Assert.Contains("href=\"/anmelden?zurueck=", page);
+        var code = Query(await DecideAsync(browser, page, "erlauben"), Loopback, "code")!;
+
+        using var program = Browser();
+        var tokens = await TokenAsync(program, clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = Loopback, ["code_verifier"] = verifier });
+        var renewed = await TokenAsync(program, clientId, new() { ["grant_type"] = "refresh_token", ["refresh_token"] = tokens.Refresh });
+        await CallAsync(program, renewed.Access);
+        await CallAsync(program, renewed.Access, "/covers/1?v=a");
+        await browser.GetAsync("/api/library/books", Ct);
+
+        // The same samples as in the browser, and never a user
+        Assert.Equal(3, _factory.Api.Calls.Count);
+        Assert.NotNull(_factory.Api.Calls[0].Demo);
+        Assert.Single(_factory.Api.Calls.Distinct());
+        Assert.Null(_factory.Api.Calls[0].User);
+    }
+
+    [Theory]
+    [InlineData("/hilfe", "/hilfe")]
+    [InlineData("//evil.example.com", "/")]
+    public async Task Demo_LeadsOnlyToOwnPages(string wanted, string expected)
+    {
+        using var browser = Browser();
+
+        Assert.Equal(expected, (await browser.GetAsync($"/demo?zurueck={Uri.EscapeDataString(wanted)}", Ct)).Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Demo_KeepsAnExistingLogin()
+    {
+        using var browser = Browser();
+        await SignInAsync(browser, "anna@example.com", "/");
+
+        await browser.GetAsync("/demo", Ct);
+
+        await browser.GetAsync("/api/library/books", Ct);
+        Assert.Equal(("anna@example.com", null), (UserHeader.Decode(_factory.Api.Calls[^1].User!), _factory.Api.Calls[^1].Demo));
+    }
+
+    [Fact]
+    public async Task Demo_CanBeSwitchedOff()
+    {
+        using var factory = _factory.WithWebHostBuilder(b => b.UseSetting("Login:Demo", "false"));
+        using var browser = factory.CreateClient(new() { BaseAddress = new Uri(Origin), AllowAutoRedirect = false });
+
+        Assert.DoesNotContain("Ohne Anmeldung", await browser.GetStringAsync("/anmelden", Ct));
+        Assert.StartsWith($"{Origin}/anmelden", (await browser.GetAsync("/demo", Ct)).Headers.Location?.ToString() ?? $"{Origin}/anmelden");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/library/books", Ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("1.0.0+0123456789abcdef", "0123456")]
+    [InlineData("1.0.0", null)]
+    [InlineData("1.0.0+", null)]
+    [InlineData(null, null)]
+    public void Revision_IsShort(string? version, string? expected) => Assert.Equal(expected, AppVersion.Short(version));
+
     private HttpClient Browser() => _factory.CreateClient(new() { BaseAddress = new Uri(Origin), AllowAutoRedirect = false });
 
     /// <returns>Where the person ends up.</returns>
@@ -346,13 +441,14 @@ public sealed class OwnLoginTests : IDisposable
 
     private sealed class ApiStub : HttpMessageHandler
     {
-        public List<(string User, string? SignedInAt)> Calls { get; } = [];
+        public List<(string? User, string? SignedInAt, string? Demo)> Calls { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Calls.Add((request.Headers.GetValues(UserHeader.Name).Single(),
-                request.Headers.TryGetValues(UserHeader.SignedInAt, out var at) ? at.Single() : null));
+            Calls.Add((Header(UserHeader.Name), Header(UserHeader.SignedInAt), Header(UserHeader.Demo)));
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+
+            string? Header(string name) => request.Headers.TryGetValues(name, out var values) ? values.Single() : null;
         }
     }
 
