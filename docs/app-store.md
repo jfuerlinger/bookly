@@ -210,6 +210,6 @@ Only used when the user taps "Aktuellen Standort verwenden" in the profile. It i
 | 5.1.1 Datenschutz und Kontolöschung | Links auf der Startseite und im Profil, Konto löschen im Profil, Widerruf bei Apple |
 | Datenschutzmanifest | `ios/Bookly/PrivacyInfo.xcprivacy` |
 | Exportkontrolle | `ITSAppUsesNonExemptEncryption` ist `false`, die App verwendet nur HTTPS und Funktionen von iOS |
-| SDK | Xcode 26 oder neuer, der Workflow läuft auf `macos-26` |
+| SDK | Ab April 2027 verlangt Apple Xcode 27, die Workflows laufen auf `xcode-27` |
 
 Quellen: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Upcoming Requirements](https://developer.apple.com/support/upcoming-requirements/), [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)

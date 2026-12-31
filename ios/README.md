@@ -18,7 +18,7 @@ Import und Export gibt es nur im Web. Die Gründe für den Aufbau stehen im [Des
 
 ## Auf das eigene iPhone bringen
 
-Voraussetzungen: ein Mac mit Xcode 26 oder neuer und eine Apple-ID.
+Voraussetzungen: ein Mac mit Xcode 26 oder neuer (für den App Store Xcode 27) und eine Apple-ID.
 
 1. `cp ios/Config/Local.example.xcconfig ios/Config/Local.xcconfig` und dort die eigene Team-ID eintragen. Git ignoriert die Datei.
 2. `open ios/Bookly.xcodeproj`
