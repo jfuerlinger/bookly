@@ -1,10 +1,7 @@
-using System.Collections.Immutable;
 using System.Globalization;
-using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Bookly.Ui.Services;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
@@ -25,10 +22,10 @@ namespace Bookly.Ui.Security.OwnLogin;
 internal static class OAuthServer
 {
     public const string ResourceMetadataPath = "/.well-known/oauth-protected-resource";
-    private const string AuthorizePath = "/oauth/authorize";
+    public const string AuthorizePath = "/oauth/authorize";
     private const string RegisterPath = "/oauth/register";
-    private const string Decision = "entscheidung";
-    private const string Allow = "erlauben";
+    public const string Decision = "entscheidung";
+    public const string Allow = "erlauben";
 
     public static void Add(WebApplicationBuilder builder, OwnLoginOptions options, string directory)
     {
@@ -182,11 +179,11 @@ internal static class OAuthServer
             var target = new Uri(request.RedirectUri!);
             // Browsers apply "form-action" also to the redirect that follows the form
             context.Response.Headers.ContentSecurityPolicy =
-                "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' "
+                "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' "
                 + (IsWeb(target) ? target.GetLeftPart(UriPartial.Authority) : $"{target.Scheme}:");
             context.Response.Headers.CacheControl = "no-store";
             var name = await applications.GetDisplayNameAsync(application, ct);
-            return LoginPages.Page(ConsentPage(name, target, email, request, antiforgery.GetAndStoreTokens(context)));
+            return LoginPages.Page(ConsentPage.Render(name, target, email, request, antiforgery.GetAndStoreTokens(context)));
         }
 
         if (email is null || !await antiforgery.IsRequestValidAsync(context))
@@ -218,40 +215,10 @@ internal static class OAuthServer
         }),
         [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
 
-    private static string ConsentPage(
-        string? name, Uri target, string email, OpenIddictRequest request, AntiforgeryTokenSet antiforgery)
-    {
-        var where = target.IsLoopback
-            ? "Das Programm läuft auf diesem Gerät."
-            : IsWeb(target)
-                ? $"Der Zugriff geht an <strong>{Encode(target.IdnHost)}</strong>."
-                : $"Der Zugriff geht an die App <strong>{Encode(target.Scheme)}</strong> auf diesem Gerät.";
-        var fields = request.GetParameters()
-            .SelectMany(p => ((ImmutableArray<string?>?)p.Value ?? []).Select(value => (p.Key, Value: value)))
-            .Where(p => p.Key != Decision)
-            .Append((antiforgery.FormFieldName, antiforgery.RequestToken))
-            .Select(p => $"<input type=\"hidden\" name=\"{Encode(p.Item1)}\" value=\"{Encode(p.Item2)}\">");
-
-        return PlainPage.Render("Zugriff erlauben", $"""
-            <h1>Zugriff erlauben?</h1>
-            <p><strong>{Encode(name ?? "Ein Programm ohne Namen")}</strong> möchte auf deine Bibliothek, deine Freunde und deine Nachrichten zugreifen. Es kann alles, was du in Bookly kannst.</p>
-            <p>{where}</p>
-            <p>Den Namen hat das Programm selbst gewählt. Erlaube den Zugriff nur, wenn du die Anmeldung gerade selbst gestartet hast.</p>
-            <form method="post" action="{AuthorizePath}">
-            {string.Concat(fields)}
-            <button class="button" name="{Decision}" value="{Allow}">Erlauben</button>
-            <button class="button secondary" name="{Decision}" value="ablehnen">Ablehnen</button>
-            </form>
-            <p class="muted">Angemeldet als {Encode(email)}</p>
-            """);
-    }
-
     /// <summary>With the slash everywhere, because strict clients compare it letter by letter (RFC 8414).</summary>
     private static string Issuer(OwnLoginOptions options) => options.Origin + "/";
 
-    private static string Encode(string? text) => WebUtility.HtmlEncode(text ?? "");
-
-    private static bool IsWeb(Uri uri) => uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
+    public static bool IsWeb(Uri uri) => uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp;
 
     /// <summary>Private schemes are reversed domain names (RFC 8252), which rules out "javascript:" and the like.</summary>
     internal static bool IsAllowedRedirect(Uri uri) =>
