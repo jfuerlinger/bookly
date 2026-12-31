@@ -46,6 +46,14 @@ nonisolated final class BooklyUITests: XCTestCase {
         XCTAssertTrue(reveal(app.buttons["Von Hand eintragen"]).exists)
         capture("3-scannen")
 
+        // Die ISBN eines gefundenen Buchs kopieren, ohne dass sich das Buch öffnet
+        let copy = app.buttons["ISBN 9783596215225 kopieren"].firstMatch
+        XCTAssertTrue(copy.exists)
+        copy.tap()
+        let copied = NSPredicate(format: "label == 'ISBN 9783596215225 kopieren' AND value == 'Kopiert'")
+        XCTAssertTrue(app.buttons.matching(copied).firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(app.navigationBars["Scannen"].exists)
+
         app.tabBars.buttons["Bibliothek"].tap()
         XCTAssertTrue(app.staticTexts["10 Bücher"].waitForExistence(timeout: 5))
     }

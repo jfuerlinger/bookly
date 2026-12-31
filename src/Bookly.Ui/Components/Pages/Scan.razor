@@ -45,6 +45,11 @@
                         <div>
                             <a href="book/@book.Id" class="book-title">@book.Title</a>
                             <p class="muted">@string.Join(", ", book.Authors)</p>
+                            @* The sample of the tour was never scanned *@
+                            @if (scan.Isbn.Length > 0)
+                            {
+                                <CopyIsbn Isbn="@scan.Isbn" />
+                            }
                             <p class="scan-result">
                                 <Icon Name="circle-check" />
                                 @(scan.IsNew ? "Aufgenommen" : $"War schon da ({book.Status.Text()})")
@@ -55,7 +60,7 @@
                     {
                         <Icon Name="circle-alert" Class="icon-error" />
                         <div>
-                            <p><strong>@scan.Isbn</strong></p>
+                            <CopyIsbn Isbn="@scan.Isbn" />
                             <p class="muted">@scan.Error</p>
                             <div class="scan-actions">
                                 @if (scan.NotFound)
