@@ -30,16 +30,8 @@ internal static class OAuthServer
     private const string Decision = "entscheidung";
     private const string Allow = "erlauben";
 
-    public static void Add(WebApplicationBuilder builder, OwnLoginOptions options)
+    public static void Add(WebApplicationBuilder builder, OwnLoginOptions options, string directory)
     {
-        var directory = builder.Configuration["DataProtection:KeyPath"];
-        if (string.IsNullOrEmpty(directory))
-        {
-            if (!builder.Environment.IsDevelopment())
-                throw new InvalidOperationException("DataProtection:KeyPath fehlt, dort liegen die Schlüssel der Anmeldung.");
-            directory = Directory.CreateTempSubdirectory("bookly-login").FullName;
-        }
-
         builder.Services.AddDbContext<OAuthStore>(store => store
             .UseSqlite($"Data Source={Path.Combine(directory, OAuthStore.FileName)}")
             .UseOpenIddict());

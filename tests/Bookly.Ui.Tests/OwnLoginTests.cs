@@ -106,6 +106,67 @@ public sealed class OwnLoginTests : IDisposable
     }
 
     [Fact]
+    public async Task AppleLogin_OpensTheOwnLibrary_AndEndsWithTheAccount()
+    {
+        _factory.WithApple = true;
+        using var browser = Browser();
+        var page = await browser.GetStringAsync("/anmelden", Ct);
+        Assert.Contains("Mit Apple anmelden", page);
+        Assert.Contains("Mit Google anmelden", page);
+
+        Assert.Equal("/hilfe", (await SignInWithAppleAsync(browser, "abc@privaterelay.appleid.com", "/hilfe")).ToString());
+
+        var login = Assert.Single(_factory.Apple.Forms);
+        Assert.Equal("authorization_code", login["grant_type"]);
+        var secret = new JsonWebToken(login["client_secret"]);
+        Assert.Equal(("TEAM123456", "KEY1234567", "com.example.login", "ES256"), (secret.Issuer, secret.Kid, secret.Subject, secret.Alg));
+        Assert.Equal(["https://appleid.apple.com"], secret.Audiences);
+
+        await browser.GetAsync("/api/library/books", Ct);
+        Assert.Equal("abc@privaterelay.appleid.com", UserHeader.Decode(Assert.Single(_factory.Api.Calls).User));
+
+        // An account that still exists keeps its permission
+        await browser.DeleteAsync("/api/library/account", Ct);
+        Assert.Single(_factory.Apple.Forms);
+
+        _factory.Api.Status = HttpStatusCode.NoContent;
+        await browser.DeleteAsync("/api/library/account", Ct);
+        await browser.DeleteAsync("/api/library/account", Ct);
+        Assert.Equal(2, _factory.Apple.Forms.Count);
+        Assert.Equal(("refresh", "refresh_token"), (_factory.Apple.Forms[1]["token"], _factory.Apple.Forms[1]["token_type_hint"]));
+    }
+
+    [Fact]
+    public async Task AppleLogin_IsOnlyOfferedWhenConfigured()
+    {
+        using var browser = Browser();
+
+        Assert.DoesNotContain("Apple", await browser.GetStringAsync("/anmelden", Ct));
+        Assert.NotEqual("appleid.apple.com", (await browser.GetAsync("/anmelden/apple", Ct)).Headers.Location?.Host);
+    }
+
+    [Fact]
+    public void HalfAConfigurationForApple_IsAMistake() =>
+        Assert.Throws<InvalidOperationException>(() => new OwnLoginOptions { AppleClientId = "x" }.HasApple);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LegalPages_AreOpenToEverybody(bool withApple)
+    {
+        _factory.WithApple = withApple;
+        using var browser = Browser();
+
+        foreach (var path in new[] { "/datenschutz", "/nutzungsbedingungen", "/kontakt", "/impressum" })
+        {
+            var page = await browser.GetStringAsync(path, Ct);
+            Assert.Contains("anna@example.com", page);
+            Assert.DoesNotContain("{", Regex.Replace(page, "<style>.*?</style>", "", RegexOptions.Singleline));
+        }
+        Assert.Equal(withApple, (await browser.GetStringAsync("/datenschutz", Ct)).Contains("Apple"));
+    }
+
+    [Fact]
     public async Task UnconfirmedAddress_IsRefused()
     {
         using var browser = Browser();
@@ -262,6 +323,18 @@ public sealed class OwnLoginTests : IDisposable
         return (await browser.GetAsync($"/signin-google?code=abc&state={Uri.EscapeDataString(query["state"]!)}", Ct)).Headers.Location!;
     }
 
+    private async Task<Uri> SignInWithAppleAsync(HttpClient browser, string email, string back)
+    {
+        var start = await browser.GetAsync($"/anmelden/apple?zurueck={Uri.EscapeDataString(back)}", Ct);
+        var query = HttpUtility.ParseQueryString(start.Headers.Location!.Query);
+        Assert.Equal(("form_post", "openid email", $"{Origin}/signin-apple"), (query["response_mode"], query["scope"], query["redirect_uri"]));
+        // Browsers send these cookies along with a form from another website only like this
+        Assert.All(start.Headers.GetValues("Set-Cookie"), cookie => Assert.Contains("samesite=none", cookie));
+        _factory.Apple.Answer = (email, true, query["nonce"]!);
+        var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["code"] = "abc", ["state"] = query["state"]! });
+        return (await browser.PostAsync("/signin-apple", form, Ct)).Headers.Location!;
+    }
+
     private static async Task<(string ClientId, string Verifier, string Address)> StartAsync(HttpClient client, string redirect, string name)
     {
         var registered = await client.PostAsJsonAsync("/oauth/register", new { client_name = name, redirect_uris = new[] { redirect } }, Ct);
@@ -313,25 +386,42 @@ public sealed class OwnLoginTests : IDisposable
         private readonly string _keys = Directory.CreateTempSubdirectory("bookly-test").FullName;
 
         public ApiStub Api { get; } = new();
-        public GoogleStub Google { get; } = new();
+        public ProviderStub Google { get; } = new("https://accounts.google.com", "client");
+        public ProviderStub Apple { get; } = new("https://appleid.apple.com", "com.example.login");
+        public bool WithApple { get; set; }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Production");
             builder.UseSetting("Login:PublicUrl", Origin);
-            builder.UseSetting("Login:GoogleClientId", GoogleStub.ClientId);
+            builder.UseSetting("Login:GoogleClientId", "client");
             builder.UseSetting("Login:GoogleClientSecret", "secret");
+            builder.UseSetting("Legal:Name", "Anna Beispiel");
+            builder.UseSetting("Legal:Place", "Linz");
+            builder.UseSetting("Legal:Email", "anna@example.com");
+            if (WithApple)
+            {
+                using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+                builder.UseSetting("Login:AppleClientId", "com.example.login");
+                builder.UseSetting("Login:AppleTeamId", "TEAM123456");
+                builder.UseSetting("Login:AppleKeyId", "KEY1234567");
+                builder.UseSetting("Login:ApplePrivateKey", key.ExportPkcs8PrivateKeyPem().Replace("\n", "\\n"));
+            }
             builder.UseSetting("DataProtection:KeyPath", _keys);
             builder.UseSetting("ApiBaseUrl", "http://api");
             builder.ConfigureServices(services =>
             {
                 services.AddHttpClient(LibraryGateway.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Api);
                 services.AddHttpClient(nameof(LibraryClient)).ConfigurePrimaryHttpMessageHandler(() => Api);
-                services.PostConfigure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, o =>
+                services.AddHttpClient(nameof(ApplePermissions)).ConfigurePrimaryHttpMessageHandler(() => Apple);
+                foreach (var (scheme, stub) in new[] { (OpenIdConnectDefaults.AuthenticationScheme, Google), (AppleLogin.Scheme, Apple) })
                 {
-                    o.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(Google.Configuration);
-                    o.Backchannel = new HttpClient(Google);
-                });
+                    services.PostConfigure<OpenIdConnectOptions>(scheme, o =>
+                    {
+                        o.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(stub.Configuration);
+                        o.Backchannel = new HttpClient(stub);
+                    });
+                }
             });
         }
 
@@ -347,22 +437,23 @@ public sealed class OwnLoginTests : IDisposable
     private sealed class ApiStub : HttpMessageHandler
     {
         public List<(string User, string? SignedInAt)> Calls { get; } = [];
+        public HttpStatusCode Status { get; set; } = HttpStatusCode.NotFound;
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls.Add((request.Headers.GetValues(UserHeader.Name).Single(),
                 request.Headers.TryGetValues(UserHeader.SignedInAt, out var at) ? at.Single() : null));
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            return Task.FromResult(new HttpResponseMessage(Status));
         }
     }
 
-    private sealed class GoogleStub : HttpMessageHandler
+    /// <summary>Google or Apple.</summary>
+    private sealed class ProviderStub(string issuer, string clientId) : HttpMessageHandler
     {
-        public const string ClientId = "client";
-        private const string Issuer = "https://accounts.google.com";
         private readonly RsaSecurityKey _key = new(RSA.Create(2048));
 
         public (string Email, bool Verified, string Nonce) Answer { get; set; }
+        public List<Dictionary<string, string>> Forms { get; } = [];
 
         public OpenIdConnectConfiguration Configuration
         {
@@ -370,24 +461,28 @@ public sealed class OwnLoginTests : IDisposable
             {
                 var configuration = new OpenIdConnectConfiguration
                 {
-                    Issuer = Issuer, AuthorizationEndpoint = $"{Issuer}/auth", TokenEndpoint = $"{Issuer}/token",
+                    Issuer = issuer, AuthorizationEndpoint = $"{issuer}/auth", TokenEndpoint = $"{issuer}/token",
                 };
                 configuration.SigningKeys.Add(_key);
                 return configuration;
             }
         }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var form = HttpUtility.ParseQueryString(await request.Content!.ReadAsStringAsync(cancellationToken));
+            Forms.Add(form.AllKeys.ToDictionary(k => k!, k => form[k]!));
+            return new HttpResponseMessage
             {
                 Content = JsonContent.Create(new
                 {
                     access_token = "x",
+                    refresh_token = "refresh",
                     token_type = "Bearer",
                     id_token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
                     {
-                        Issuer = Issuer,
-                        Audience = ClientId,
+                        Issuer = issuer,
+                        Audience = clientId,
                         Expires = DateTime.UtcNow.AddMinutes(5),
                         Claims = new Dictionary<string, object>
                         {
@@ -396,6 +491,7 @@ public sealed class OwnLoginTests : IDisposable
                         SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.RsaSha256),
                     }),
                 }),
-            });
+            };
+        }
     }
 }

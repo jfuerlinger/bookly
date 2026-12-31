@@ -22,6 +22,9 @@ public sealed class UpdateBookUseCase(
         if (book is null)
             return UseCaseResult.NotFound<BookDto>();
 
+        if ((input.IsPublished ?? book.IsPublished) && !BookInputValidator.IsPublishable(input))
+            return UseCaseResult.Invalid<BookDto>(new Dictionary<string, string[]> { ["isPublished"] = [BookInputValidator.NotPublishable] });
+
         var previousStatus = book.Status;
         book.Apply(input);
         ReadingDates.Fill(book, previousStatus, timeProvider.Today());

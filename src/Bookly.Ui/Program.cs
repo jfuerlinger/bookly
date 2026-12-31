@@ -35,14 +35,15 @@ builder.Services.AddScoped<CircuitHandler, Visitor.CircuitWatcher>();
 
 builder.Services.AddScoped<Inbox>();
 builder.Services.AddScoped<WelcomeTour>();
-builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
-builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddTypedClient((client, services) =>
+builder.Services.AddTransient<AccountDeletionHandler>();
+builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient).AddHttpMessageHandler<AccountDeletionHandler>();
+builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddHttpMessageHandler<AccountDeletionHandler>().AddTypedClient((client, services) =>
 {
     services.GetRequiredService<Visitor>().AddTo(client);
     return new BooklyApi(client);
 });
 builder.Services.AddLibraryMcp();
-builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient);
+builder.Services.AddHttpClient(LibraryGateway.HttpClientName, ConfigureApiClient).AddHttpMessageHandler<AccountDeletionHandler>();
 
 var legal = builder.Configuration.GetSection(LegalOptions.SectionName).Get<LegalOptions>() ?? new LegalOptions();
 builder.Services.AddSingleton(legal);
@@ -71,7 +72,7 @@ app.MapRazorComponents<App>()
 app.MapLibraryMcp();
 app.MapLibraryGateway();
 app.MapHandbookPictures();
-app.MapLegalPages(legal);
+app.MapLegalPages(legal, hasApple: app.Services.GetService<OwnLoginOptions>() is { HasApple: true });
 OwnLogin.Map(app);
 
 // The address contains a version, so a browser never has to ask twice for the same cover.

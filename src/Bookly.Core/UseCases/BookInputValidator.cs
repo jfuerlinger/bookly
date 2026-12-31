@@ -1,10 +1,17 @@
 using Bookly.Contracts;
 using Bookly.Core.Entities;
+using Bookly.Core.Services;
 
 namespace Bookly.Core.UseCases;
 
 internal static class BookInputValidator
 {
+    /// <summary>What others read must be decent. Private books are nobody else's business.</summary>
+    public static bool IsPublishable(BookInput input) => !WordFilter.Rejects(
+        [input.Title, input.Subtitle, input.Publisher, input.Language, input.Description, .. input.Authors ?? []]);
+
+    public const string NotPublishable = "Dieses Buch lässt sich nicht veröffentlichen, seine Angaben enthalten ein nicht erlaubtes Wort.";
+
     private const int MaxAuthors = 50;
 
     /// <summary>Returns the errors per field (camelCase, as in the JSON contract); empty when valid.</summary>

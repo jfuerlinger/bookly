@@ -6,13 +6,14 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using OpenIddict.Validation.AspNetCore;
 
 namespace Bookly.Ui.Security.OwnLogin;
 
 /// <summary>
-/// Login with a Google account, without anything in front of Bookly. Browsers get a cookie. Programs (iOS app,
+/// Login with a Google or Apple account, without anything in front of Bookly. Browsers get a cookie. Programs (iOS app,
 /// CLI, assistants) get tokens from <see cref="OAuthServer"/>, after the person agreed in the browser.
 /// </summary>
 internal static class OwnLogin
@@ -32,7 +33,8 @@ internal static class OwnLogin
 
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services
+        var directory = KeyDirectory(builder);
+        var authentication = builder.Services
             .AddAuthentication(Scheme)
             .AddPolicyScheme(Scheme, null, policy => policy.ForwardDefaultSelector = context =>
                 // Assistants never come with a browser's cookie, so accepting one would only help an attacker
@@ -81,16 +83,11 @@ internal static class OwnLogin
                     cookie.SameSite = SameSiteMode.Lax;
                     cookie.SecurePolicy = secure ? CookieSecurePolicy.Always : CookieSecurePolicy.None;
                 }
-                google.Events.OnTokenValidated = OnGoogleConfirmed;
-                google.Events.OnRemoteFailure = context =>
-                {
-                    context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(OwnLogin))
-                        .LogWarning(context.Failure, "Login with Google failed");
-                    context.Response.Redirect($"{LoginPages.SignInPath}?fehler=1");
-                    context.HandleResponse();
-                    return Task.CompletedTask;
-                };
+                google.Events.OnTokenValidated = OnConfirmed;
+                google.Events.OnRemoteFailure = OnFailed;
             });
+        if (options.HasApple)
+            AppleLogin.Add(builder, authentication, options, directory);
 
         builder.Services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder()
@@ -107,7 +104,18 @@ internal static class OwnLogin
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
         });
 
-        OAuthServer.Add(builder, options);
+        OAuthServer.Add(builder, options, directory);
+    }
+
+    /// <summary>Next to the keys of the sessions, which have to survive an update as well.</summary>
+    private static string KeyDirectory(WebApplicationBuilder builder)
+    {
+        var directory = builder.Configuration["DataProtection:KeyPath"];
+        if (!string.IsNullOrEmpty(directory))
+            return directory;
+        if (!builder.Environment.IsDevelopment())
+            throw new InvalidOperationException("DataProtection:KeyPath fehlt, dort liegen die Schlüssel der Anmeldung.");
+        return Directory.CreateTempSubdirectory("bookly-login").FullName;
     }
 
     /// <summary>Has to run before anything that builds addresses or checks the login.</summary>
@@ -155,7 +163,12 @@ internal static class OwnLogin
         if (app.Services.GetService<OwnLoginOptions>() is not { } options)
             return;
 
-        LoginPages.Map(app, Google);
+        if (options.HasApple)
+        {
+            using var store = app.Services.GetRequiredService<IDbContextFactory<AppleStore>>().CreateDbContext();
+            store.Database.EnsureCreated();
+        }
+        LoginPages.Map(app, Google, options.HasApple ? AppleLogin.Scheme : null);
         OAuthServer.Map(app, options);
     }
 
@@ -169,13 +182,22 @@ internal static class OwnLogin
         // The iOS app loads covers from the address the pages use, but with its token
         || (context.Request.Path.StartsWithSegments("/covers") && context.Request.Headers.Authorization.Count > 0);
 
-    private static Task OnGoogleConfirmed(TokenValidatedContext context)
+    internal static Task OnFailed(RemoteFailureContext context)
     {
-        // Anybody can enter a foreign address at Google; only a confirmed one says who somebody is
+        context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(OwnLogin))
+            .LogWarning(context.Failure, "Login with {Provider} failed", context.Scheme.Name);
+        context.Response.Redirect($"{LoginPages.SignInPath}?fehler=1");
+        context.HandleResponse();
+        return Task.CompletedTask;
+    }
+
+    internal static Task OnConfirmed(TokenValidatedContext context)
+    {
+        // Anybody can enter a foreign address there; only a confirmed one says who somebody is
         if (context.Principal?.FindFirstValue("email") is not { Length: > 0 } email
             || !string.Equals(context.Principal.FindFirstValue("email_verified"), "true", StringComparison.OrdinalIgnoreCase))
         {
-            context.Fail("Google has not confirmed the e-mail address.");
+            context.Fail("The provider has not confirmed the e-mail address.");
             return Task.CompletedTask;
         }
 
