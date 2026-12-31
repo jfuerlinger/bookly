@@ -1,0 +1,8 @@
+@* Rechte Seite und Balken einer Zeile in „Dein Geschmack“. *@
+<span class="muted">Ø @Average.ToString("0.0") aus @(Books == 1 ? "1 Buch" : $"{Books:N0} Büchern")</span>
+<span class="bar" aria-hidden="true"><span style="width:@(((Average - 1) / 4).ToString("P0", System.Globalization.CultureInfo.InvariantCulture).Replace(" ", ""))"></span></span>
+
+@code {
+    [Parameter, EditorRequired] public double Average { get; set; }
+    [Parameter, EditorRequired] public int Books { get; set; }
+}

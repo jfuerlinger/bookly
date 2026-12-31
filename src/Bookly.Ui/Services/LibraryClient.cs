@@ -43,6 +43,7 @@ public sealed partial class LibraryClient
             ["status"] = query.Status?.ToString(),
             ["lentOnly"] = query.LentOnly ? "true" : null,
             ["publishedOnly"] = query.PublishedOnly ? "true" : null,
+            ["unratedOnly"] = query.UnratedOnly ? "true" : null,
             ["sort"] = query.Sort.ToString(),
             ["skip"] = query.Skip.ToString(),
             ["take"] = query.Take.ToString(),
@@ -83,6 +84,12 @@ public sealed partial class LibraryClient
 
     public Task<ApiResult<BookDto>> UpdateAsync(int id, BookInput input, CancellationToken ct = default) =>
         SendAsync<BookDto>(HttpMethod.Put, $"{Books}/{id}", input, ct);
+
+    public Task<ApiResult<BookDto>> RateAsync(int id, int? rating, CancellationToken ct = default) =>
+        SendAsync<BookDto>(HttpMethod.Put, $"{Books}/{id}/rating", new RatingInput { Rating = rating }, ct);
+
+    public Task<ApiResult<TasteDto>> GetTasteAsync(CancellationToken ct = default) =>
+        SendAsync<TasteDto>(HttpMethod.Get, "api/library/taste", null, ct);
 
     public Task<ApiResult<object>> DeleteAsync(int id, CancellationToken ct = default) =>
         SendAsync<object>(HttpMethod.Delete, $"{Books}/{id}", null, ct);

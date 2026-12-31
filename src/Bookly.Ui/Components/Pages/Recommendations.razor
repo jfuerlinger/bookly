@@ -1,0 +1,266 @@
+@page "/empfehlungen"
+@implements IDisposable
+@inject LibraryClient Library
+@inject NavigationManager Navigation
+
+<PageTitle>Für dich – Bookly</PageTitle>
+
+<header class="page-head">
+    <h1>Für dich</h1>
+    @if (_taste is { RatedBooks: > 0 } known)
+    {
+        <p class="muted">Ausgesucht nach <a href="empfehlungen#geschmack" @onclick="ShowTasteAsync" @onclick:preventDefault>deinem Geschmack</a> aus @(known.RatedBooks == 1 ? "1 bewerteten Buch" : $"{known.RatedBooks:N0} bewerteten Büchern")</p>
+    }
+    else
+    {
+        <p class="muted">Bücher aus der Nähe, die zu dir passen</p>
+    }
+</header>
+
+<DiscoverTabs RadiusKm="Radius" ForMe />
+
+<Alert Text="@_error" />
+
+@if (_noLocation)
+{
+    <div class="state">
+        <Icon Name="map-pin" Class="icon-large" />
+        <h2>Wo suchst du?</h2>
+        <p>Leg im Profil deinen Standort fest, dann empfiehlt dir Bookly Bücher aus der Umgebung. Andere sehen nur, wie weit du ungefähr entfernt bist.</p>
+        <a href="profil" class="button button-primary"><Icon Name="map-pin" /> Standort festlegen</a>
+    </div>
+}
+else
+{
+    <div class="list-head">
+        <p class="muted" role="status">@(_books is null ? "" : _total == 1 ? "1 Empfehlung" : $"{_total:N0} Empfehlungen")</p>
+        <select class="input sort" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(int.Parse((string)e.Value!))">
+            @foreach (var km in DiscoverTabs.Radii)
+            {
+                <option value="@km">im Umkreis von @km km</option>
+            }
+        </select>
+    </div>
+
+    @if (_books is null)
+    {
+        @if (_error is null)
+        {
+            <Loading Text="Passende Bücher werden gesucht …" />
+        }
+    }
+    else if (_books.Count > 0)
+    {
+        <SharedBookGrid Books="_books" Total="_total" ShowOwner OnMore="LoadMoreAsync" Reason="b => _reasons.GetValueOrDefault(b.Id)" />
+    }
+    else if (_taste is { RatedBooks: 0 })
+    {
+        <div class="state">
+            <Icon Name="star" Class="icon-large" />
+            <h2>Was gefällt dir?</h2>
+            <p>Bewerte Bücher, die du gelesen hast. Daraus lernt Bookly deinen Geschmack und empfiehlt dir ähnliche Bücher aus der Nähe.</p>
+            @if (_unrated.Count == 0)
+            {
+                <a href="" class="button button-primary"><Icon Name="library" /> Zur Bibliothek</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="state">
+            <Icon Name="compass" Class="icon-large" />
+            <h2>Gerade nichts Passendes</h2>
+            <p>Versuch es mit einem größeren Umkreis oder bewerte noch mehr Bücher.</p>
+        </div>
+    }
+}
+
+@if (_unrated.Count > 0)
+{
+    <section class="card">
+        <h2>Noch nicht bewertet</h2>
+        <p class="muted">Diese Bücher hast du gelesen. Je mehr du bewertest, desto besser passen die Empfehlungen.</p>
+        <ul class="to-rate">
+            @foreach (var book in _unrated)
+            {
+                <li @key="book.Id">
+                    <a href="book/@book.Id" class="to-rate-book">
+                        <Cover Book="book" Decorative />
+                        <span>
+                            <strong>@book.Title</strong>
+                            <span class="muted">@string.Join(", ", book.Authors)</span>
+                        </span>
+                    </a>
+                    <StarRating Value="book.Rating" ValueChanged="rating => RateAsync(book, rating)" Disabled="_rating" Label="@($"Bewertung für {book.Title}")" />
+                </li>
+            }
+        </ul>
+        @if (_unratedTotal > _unrated.Count(b => b.Rating is null))
+        {
+            <div class="actions">
+                <button type="button" class="button button-ghost" disabled="@_rating" @onclick="LoadUnratedAsync">Weitere anzeigen</button>
+            </div>
+        }
+    </section>
+}
+
+@if (_taste is { RatedBooks: > 0 } taste)
+{
+    <section class="card" id="geschmack" tabindex="-1" @ref="_tasteCard">
+        <h2>Dein Geschmack</h2>
+        <p class="muted">So liest Bookly deine Bewertungen. Das siehst nur du.</p>
+        @if (taste.Genres.Count + taste.Authors.Count == 0)
+        {
+            <p>Zu deinen bewerteten Büchern sind noch keine Genres bekannt.</p>
+        }
+        <div class="stats-grid">
+            @if (taste.Genres.Count > 0)
+            {
+                <div>
+                    <h3>Genres</h3>
+                    <ul class="bars">
+                        @foreach (var genre in taste.Genres.Take(MaxTastes))
+                        {
+                            <li><span>@genre.Genre.Label()</span><TasteValue Average="genre.AverageRating" Books="genre.RatedBooks" /></li>
+                        }
+                    </ul>
+                </div>
+            }
+            @if (taste.Authors.Count > 0)
+            {
+                <div>
+                    <h3>Autoren</h3>
+                    <ul class="bars">
+                        @foreach (var author in taste.Authors.Take(MaxTastes))
+                        {
+                            <li><a href="?q=@Uri.EscapeDataString(author.Name)">@author.Name</a><TasteValue Average="author.AverageRating" Books="author.RatedBooks" /></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private const int PageSize = 12;
+    private const int UnratedPageSize = 5;
+    private const int MaxTastes = 6;
+
+    private readonly Dictionary<int, string> _reasons = [];
+    private readonly List<BookDto> _unrated = [];
+    private List<SharedBookDto>? _books;
+    private TasteDto? _taste;
+    private ElementReference _tasteCard;
+    private int _total;
+    private int _unratedTotal;
+    private string? _error;
+    private bool _noLocation;
+    private bool _rating;
+    private CancellationTokenSource _load = new();
+
+    // The radius lives in the URL, so "back" from a book returns to the same list.
+    [SupplyParameterFromQuery(Name = "km")] private int? RadiusKm { get; set; }
+
+    private int Radius => DiscoverTabs.Checked(RadiusKm);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var profile = Library.GetProfileAsync();
+        await Task.WhenAll(profile, LoadTasteAsync(), LoadUnratedAsync());
+        _noLocation = (await profile) is { IsSuccess: true, Value.Location: null };
+    }
+
+    protected override Task OnParametersSetAsync() => _noLocation ? Task.CompletedTask : LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await _load.CancelAsync();
+        _load = new CancellationTokenSource();
+        var token = _load.Token;
+        try
+        {
+            var result = await Library.RecommendAsync(new RecommendationQuery { RadiusKm = Radius, Take = PageSize }, token);
+            if (token.IsCancellationRequested)
+                return;
+
+            _error = result.Error;
+            _books = result.IsSuccess ? [] : null;
+            Add(result.Value);
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a newer query
+        }
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        try
+        {
+            var result = await Library.RecommendAsync(
+                new RecommendationQuery { RadiusKm = Radius, Skip = _books!.Count, Take = PageSize }, _load.Token);
+            _error = result.Error;
+            Add(result.Value);
+        }
+        catch (OperationCanceledException)
+        {
+            // Overtaken by a new query
+        }
+    }
+
+    private void Add(PagedResult<RecommendationDto>? page)
+    {
+        if (page is null)
+            return;
+
+        _total = page.TotalCount;
+        foreach (var (book, reason) in page.Items)
+        {
+            _reasons[book.Id] = reason;
+            if (_books!.TrueForAll(b => b.Id != book.Id))
+                _books.Add(book);
+        }
+    }
+
+    private async Task LoadTasteAsync()
+    {
+        if ((await Library.GetTasteAsync()).Value is { } taste)
+            _taste = taste;
+    }
+
+    /// <summary>Books rated a moment ago stay in the list, so that a slip can be corrected right there.</summary>
+    private async Task LoadUnratedAsync()
+    {
+        var result = await Library.ListAsync(new BookQuery
+        {
+            UnratedOnly = true, Skip = _unrated.Count(b => b.Rating is null), Take = UnratedPageSize,
+        });
+        if (result.Value is not { } page)
+            return;
+        _unratedTotal = page.TotalCount;
+        _unrated.AddRange(page.Items.ExceptBy(_unrated.Select(b => b.Id), b => b.Id));
+    }
+
+    private async Task RateAsync(BookDto book, int? rating)
+    {
+        _rating = true;
+        var result = await Library.RateAsync(book.Id, rating);
+        _rating = false;
+        _error = result.Error;
+        if (result.Value is not { } rated)
+            return;
+
+        _unratedTotal += (rated.Rating is null ? 1 : 0) - (book.Rating is null ? 1 : 0);
+        _unrated[_unrated.IndexOf(book)] = rated;
+        await Task.WhenAll(LoadTasteAsync(), _noLocation ? Task.CompletedTask : LoadAsync());
+    }
+
+    private async Task ShowTasteAsync() => await _tasteCard.FocusAsync();
+
+    private void GoTo(int radius) =>
+        Navigation.NavigateTo(
+            Navigation.GetUriWithQueryParameter("km", radius == NearbyQuery.DefaultRadiusKm ? null : radius), replace: true);
+
+    public void Dispose() => _load.Cancel();
+}

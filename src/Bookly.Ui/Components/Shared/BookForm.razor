@@ -66,6 +66,22 @@
         </div>
     </div>
 
+    <details class="genre-picker" open="@Errors.ContainsKey("genres")">
+        <summary>Genres <span class="hint">@(Model.Genres.Text() ?? "findet Bookly meist selbst")</span></summary>
+        <fieldset aria-describedby="genres-error">
+            <legend class="hint">Höchstens @Genres.MaxPerBook, danach richten sich die Empfehlungen</legend>
+            <div class="chips">
+                @foreach (var genre in Enum.GetValues<Genre>().OrderBy(g => g.Label(), StringComparer.CurrentCulture))
+                {
+                    var chosen = Model.Genres.Contains(genre);
+                    <button type="button" class="chip" aria-pressed="@(chosen ? "true" : "false")"
+                            disabled="@(!chosen && Model.Genres.Count >= Genres.MaxPerBook)" @onclick="() => Toggle(genre)">@genre.Label()</button>
+                }
+            </div>
+        </fieldset>
+        <FieldError Name="genres" Errors="Errors" />
+    </details>
+
     <div class="field">
         <label for="description">Beschreibung</label>
         <InputTextArea id="description" class="input" @bind-Value="Model.Description" rows="6" maxlength="4000" />
@@ -88,4 +104,10 @@
     [Parameter] public bool ShowIsbn { get; set; }
     [Parameter] public string SubmitText { get; set; } = "Speichern";
     [Parameter] public string CancelUrl { get; set; } = "";
+
+    private void Toggle(Genre genre)
+    {
+        if (!Model.Genres.Remove(genre))
+            Model.Genres.Add(genre);
+    }
 }

@@ -22,6 +22,20 @@ internal static class Labels
         _ => sort.ToString(),
     };
 
+    /// <summary>What the stars mean, so that everyone uses them the same way.</summary>
+    public static string RatingText(int? rating) => rating switch
+    {
+        1 => "Gar nicht mein Fall",
+        2 => "Nicht so meins",
+        3 => "Ganz in Ordnung",
+        4 => "Hat mir gut gefallen",
+        5 => "Großartig",
+        _ => "Wie hat es dir gefallen?",
+    };
+
+    public static string? Text(this IReadOnlyCollection<Genre> genres) =>
+        genres.Count == 0 ? null : string.Join(", ", genres.Select(g => g.Label()));
+
     public static string Text(this ReportReason reason) => reason switch
     {
         ReportReason.Harassment => "Beleidigung, Drohung oder Belästigung",

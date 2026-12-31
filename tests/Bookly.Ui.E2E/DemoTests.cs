@@ -33,7 +33,7 @@ public class DemoTests : PageTest
 
         foreach (var (path, text) in new[]
                  {
-                     ("entdecken", "Peter Pan"), ("nachrichten", "Bin fast durch"), ("freunde", "Karl"),
+                     ("entdecken", "Peter Pan"), ("empfehlungen", "Steht auf deiner Merkliste"), ("nachrichten", "Bin fast durch"), ("freunde", "Karl"),
                      ("stats", "Häufigste Autoren"), ("hilfe", "In drei Schritten zum ersten Buch"), ("profil", "Demo beenden"),
                  })
         {

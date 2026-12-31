@@ -9,6 +9,10 @@
                 {
                     <span class="book-author">@string.Join(", ", book.Authors)</span>
                 }
+                @if (Reason?.Invoke(book) is { } reason)
+                {
+                    <span class="book-reason">@reason</span>
+                }
                 <span class="book-meta">
                     @if (ShowOwner)
                     {
@@ -43,6 +47,8 @@
     [Parameter] public int Total { get; set; }
     [Parameter] public bool ShowOwner { get; set; }
     [Parameter] public EventCallback OnMore { get; set; }
+    /// <summary>Warum das Buch hier steht, als Zeile unter dem Autor.</summary>
+    [Parameter] public Func<SharedBookDto, string?>? Reason { get; set; }
 
     private async Task LoadMoreAsync()
     {

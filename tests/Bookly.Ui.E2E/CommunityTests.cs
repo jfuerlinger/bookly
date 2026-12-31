@@ -51,6 +51,36 @@ public class CommunityTests : BooklyPageTest
     }
 
     [Test]
+    public async Task RatedBook_LeadsToRecommendation_FromTheNeighbourhood()
+    {
+        var author = $"Autorin {Guid.NewGuid():N}"[..20];
+        var read = UniqueTitle("Gelesen");
+        var offered = UniqueTitle("Empfohlen");
+        using var me = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        using var other = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        other.DefaultRequestHeaders.Add("X-Bookly-User", Uri.EscapeDataString($"{Guid.NewGuid():N}@example.com"));
+        await PutAsync(other, "profile", new { name = "E2E Nachbarin" });
+        await PutAsync(other, "profile/location", new { latitude = 48.21, longitude = 14.13 });
+        await PutAsync(me, "profile/location", new { latitude = 48.19, longitude = 14.11 });
+        (await other.PostAsJsonAsync("/api/library/books", new { title = offered, authors = new[] { author }, isPublished = true })).EnsureSuccessStatusCode();
+        (await me.PostAsJsonAsync("/api/library/books", new { title = read, authors = new[] { author }, status = "Finished" })).EnsureSuccessStatusCode();
+
+        await Page.GotoAsync($"{UiBaseUrl}/entdecken?km=10");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Für dich" }).ClickAsync();
+        await Expect(Page.GetByLabel("Umkreis")).ToHaveValueAsync("10");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = offered })).ToHaveCountAsync(0);
+
+        var stars = Page.GetByRole(AriaRole.Group, new() { Name = $"Bewertung für {read}" });
+        await stars.GetByRole(AriaRole.Button, new() { Name = "5 Sterne" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = offered })).ToContainTextAsync($"Auch von {author}, wie „{read}“");
+        await Expect(Page.Locator("#geschmack")).ToContainTextAsync(author);
+
+        // Taking the stars back also takes the recommendation back
+        await stars.GetByRole(AriaRole.Button, new() { Name = "5 Sterne" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = offered })).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task ReportedPerson_CanBeSuspended()
     {
         var name = $"E2E {Guid.NewGuid():N}"[..20];

@@ -13,6 +13,8 @@
     }
 </header>
 
+<DiscoverTabs RadiusKm="Radius" />
+
 @if (_noLocation)
 {
     <div class="state">
@@ -31,7 +33,7 @@ else
                    value="@_searchText" @oninput="OnSearchInputAsync" />
         </div>
         <select class="input sort" data-tour="radius" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
-            @foreach (var km in Radii)
+            @foreach (var km in DiscoverTabs.Radii)
             {
                 <option value="@km">im Umkreis von @km km</option>
             }
@@ -62,8 +64,6 @@ else
 }
 
 @code {
-    private static readonly int[] Radii = [5, 10, 25, 50, 100, 250];
-
     private List<SharedBookDto>? _books;
     private int _total;
     private string? _place;
@@ -77,7 +77,7 @@ else
     [SupplyParameterFromQuery] private string? Q { get; set; }
     [SupplyParameterFromQuery(Name = "km")] private int? RadiusKm { get; set; }
 
-    private int Radius => Radii.Contains(RadiusKm ?? 0) ? RadiusKm!.Value : NearbyQuery.DefaultRadiusKm;
+    private int Radius => DiscoverTabs.Checked(RadiusKm);
 
     protected override async Task OnParametersSetAsync()
     {

@@ -145,6 +145,7 @@ public class HandbookScreenshots : BooklyPageTest
         await ShowAsync(page, "/entdecken", "Bücher in der Nähe");
         await Expect(page.GetByText("7 Bücher rund um")).ToBeVisibleAsync();
         await SaveAsync(page, "entdecken");
+        await SaveRecommendationsAsync(people["Karl"]);
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Bergkristall" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Nachfragen" })).ToBeVisibleAsync();
@@ -210,6 +211,28 @@ public class HandbookScreenshots : BooklyPageTest
             await SendAsync(person, HttpMethod.Put, "profile", new { name = (string?)null });
             person.Dispose();
         }
+    }
+
+    /// <summary>Shows a reader who has not rated everything yet.</summary>
+    private async Task SaveRecommendationsAsync(HttpClient neighbour)
+    {
+        var mine = (await GetBooksAsync()).ToDictionary(b => b.GetProperty("title").GetString()!, b => b.GetProperty("id").GetInt32());
+        // Only books that the reader does not own can be recommended
+        foreach (var title in new[] { "Der Schimmelreiter", "Radetzkymarsch", "Der Prozess", "Effi Briest" })
+            await SendAsync(Api, HttpMethod.Delete, $"books/{mine[title]}");
+        var books = SampleBooks().Where(b => JsonSerializer.SerializeToElement(b).GetProperty("title").GetString()
+            is "Der Schimmelreiter" or "Radetzkymarsch" or "Effi Briest");
+        await SendAsync(neighbour, HttpMethod.Post, "import", new { version = 1, books });
+        await SendAsync(neighbour, HttpMethod.Put, "books/visibility", new { isPublished = true });
+        foreach (var title in new[] { "Traumnovelle", "Krambambuli" })
+            await SendAsync(Api, HttpMethod.Put, $"books/{mine[title]}/rating", new { rating = (int?)null });
+
+        var page = await OpenAsync(Desktop);
+        await ShowAsync(page, "/empfehlungen", "Für dich");
+        await Expect(page.GetByText("Auch von Franz Kafka")).ToBeVisibleAsync();
+        await SaveAsync(page, "empfehlungen");
+        await SaveAsync(page.Locator("section.card").Filter(new() { HasText = "Noch nicht bewertet" }), "noch-nicht-bewertet");
+        await SaveAsync(page.Locator("#geschmack"), "geschmack");
     }
 
     [Test]
@@ -461,24 +484,24 @@ public class HandbookScreenshots : BooklyPageTest
 
         return
         [
-            Book("Rezepte von Oma", "Maria Muster", "Finished", 64, rating: 5, finishedDaysAgo: 200),
-            Book("Der Prozess", "Franz Kafka", "Unread", 271),
-            Book("Die Verwandlung", "Franz Kafka", "Finished", 80, rating: 4, finishedDaysAgo: 150, isbn: KnownIsbn),
-            Book("Effi Briest", "Theodor Fontane", "Wishlist", 354),
-            Book("Bergkristall", "Adalbert Stifter", "Finished", 77, rating: 4, finishedDaysAgo: 120),
-            Book("Heidis Lehr- und Wanderjahre", "Johanna Spyri", "Finished", 240, rating: 5, finishedDaysAgo: 90),
-            Book("Der Schimmelreiter", "Theodor Storm", "Unread", 158, lentTo: "Karl"),
-            Book("Alice im Wunderland", "Lewis Carroll", "Finished", 138, rating: 5, finishedDaysAgo: 88),
-            Book("Radetzkymarsch", "Joseph Roth", "Wishlist", 416),
-            Book("Traumnovelle", "Arthur Schnitzler", "Finished", 112, rating: 3, finishedDaysAgo: 45),
-            Book("Krambambuli", "Marie von Ebner-Eschenbach", "Finished", 48, rating: 4, finishedDaysAgo: 40, lentTo: "Anna"),
-            Book("Die Welt von Gestern", "Stefan Zweig", "Reading", 512),
-            Book("Schachnovelle", "Stefan Zweig", "Finished", 110, rating: 5, finishedDaysAgo: 10,
+            Book("Rezepte von Oma", ["Cooking"], "Maria Muster", "Finished", 64, rating: 5, finishedDaysAgo: 200),
+            Book("Der Prozess", ["Classic", "Novel"], "Franz Kafka", "Unread", 271),
+            Book("Die Verwandlung", ["Classic", "Novel"], "Franz Kafka", "Finished", 80, rating: 4, finishedDaysAgo: 150, isbn: KnownIsbn),
+            Book("Effi Briest", ["Classic", "Novel"], "Theodor Fontane", "Wishlist", 354),
+            Book("Bergkristall", ["Classic", "Novel"], "Adalbert Stifter", "Finished", 77, rating: 4, finishedDaysAgo: 120),
+            Book("Heidis Lehr- und Wanderjahre", ["Children", "Classic"], "Johanna Spyri", "Finished", 240, rating: 5, finishedDaysAgo: 90),
+            Book("Der Schimmelreiter", ["Classic", "Novel"], "Theodor Storm", "Unread", 158, lentTo: "Karl"),
+            Book("Alice im Wunderland", ["Children", "Fantasy"], "Lewis Carroll", "Finished", 138, rating: 5, finishedDaysAgo: 88),
+            Book("Radetzkymarsch", ["Classic", "Historical"], "Joseph Roth", "Wishlist", 416),
+            Book("Traumnovelle", ["Classic", "Novel"], "Arthur Schnitzler", "Finished", 112, rating: 3, finishedDaysAgo: 45),
+            Book("Krambambuli", ["Classic", "Novel"], "Marie von Ebner-Eschenbach", "Finished", 48, rating: 4, finishedDaysAgo: 40, lentTo: "Anna"),
+            Book("Die Welt von Gestern", ["Biography", "History"], "Stefan Zweig", "Reading", 512),
+            Book("Schachnovelle", ["Classic", "Novel"], "Stefan Zweig", "Finished", 110, rating: 5, finishedDaysAgo: 10,
                 notes: "In einem Rutsch gelesen. Vorher „Die Welt von Gestern“ anfangen!",
                 description: "Auf einem Passagierdampfer von New York nach Buenos Aires tritt ein geheimnisvoller Fremder gegen den Schachweltmeister an."),
         ];
 
-        object Book(string title, string author, string status, int pages, int? rating = null, int? finishedDaysAgo = null,
+        object Book(string title, string[] genres, string author, string status, int pages, int? rating = null, int? finishedDaysAgo = null,
             string? isbn = null, string? lentTo = null, string? notes = null, string? description = null)
         {
             DateOnly? finished = finishedDaysAgo is { } days ? today.AddDays(-days) : null;
@@ -486,6 +509,7 @@ public class HandbookScreenshots : BooklyPageTest
             {
                 title,
                 authors = new[] { author },
+                genres,
                 status,
                 pageCount = pages,
                 rating,

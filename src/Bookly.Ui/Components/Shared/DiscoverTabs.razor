@@ -1,0 +1,18 @@
+@* Wechselt zwischen allen Büchern der Umgebung und den Empfehlungen, der Umkreis bleibt dabei. *@
+<nav class="chips chips-line" aria-label="Bücher in der Nähe">
+    <a href="@($"entdecken{Query}")" class="chip" aria-current="@(ForMe ? null : "page")">Alle</a>
+    <a href="@($"empfehlungen{Query}")" class="chip" aria-current="@(ForMe ? "page" : null)">Für dich</a>
+</nav>
+
+@code {
+    public static readonly int[] Radii = [5, 10, 25, 50, 100, 250];
+
+    [Parameter, EditorRequired] public int RadiusKm { get; set; }
+    [Parameter] public bool ForMe { get; set; }
+
+    private string Query => RadiusKm == NearbyQuery.DefaultRadiusKm ? "" : $"?km={RadiusKm}";
+
+    /// <summary>The radius from the URL, or the usual one if it is not among the choices.</summary>
+    public static int Checked(int? radiusKm) =>
+        Radii.Contains(radiusKm ?? 0) ? radiusKm!.Value : NearbyQuery.DefaultRadiusKm;
+}
