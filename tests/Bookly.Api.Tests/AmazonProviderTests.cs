@@ -67,6 +67,18 @@ public class AmazonProviderTests
         Assert.Equal("Amazon", result.Source);
     }
 
+    /// <summary>Amazon compresses the page even if nobody asks for it; unread, it looks like a block.</summary>
+    [Fact]
+    public void HttpClient_UnpacksCompressedPages()
+    {
+        using var services = new ServiceCollection().AddLogging().AddBooklyCore().BuildServiceProvider();
+        var handler = services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(nameof(AmazonProvider));
+        while (handler is DelegatingHandler { InnerHandler: { } inner })
+            handler = inner;
+
+        Assert.Equal(DecompressionMethods.All, Assert.IsType<SocketsHttpHandler>(handler).AutomaticDecompression);
+    }
+
     [Fact]
     public async Task LookupAsync_CoverIsOfferedInThreeSizes()
     {

@@ -1,3 +1,4 @@
+using System.Net;
 using Bookly.Core.Services;
 using Bookly.Core.UseCases;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,12 +30,14 @@ public static class BooklyCoreServiceCollectionExtensions
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
             client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("de-DE,de;q=0.9");
         })
+            // Amazon compresses its pages even if nobody asks for it.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All })
             // Without the host's automatic retries: after a block Amazon must not be asked again.
             .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
 
-        // Order = priority
-        services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<DnbProvider>());
+        // Order = priority, only for ISBNs of German-language publishers the DNB goes first
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<OpenLibraryProvider>());
+        services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<DnbProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<AmazonProvider>());
         services.AddScoped<BookLookupOrchestrator>();
