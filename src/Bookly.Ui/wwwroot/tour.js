@@ -9,7 +9,7 @@ export function show(selector, spot, card) {
 
   const follow = () => {
     frame = requestAnimationFrame(follow);
-    if (!target?.isConnected) {
+    if (selector && !target?.isConnected) {
       // The page may still be loading
       target = document.querySelector(selector);
       if (target) {
@@ -34,8 +34,15 @@ export function show(selector, spot, card) {
         width: `${box.width + gap}px`, height: `${box.height + gap}px`,
       });
     }
-    const { left, top } = place(box, card.offsetWidth, card.offsetHeight, view.clientWidth, innerHeight);
+    const { left, top, arrow } = place(box, card.offsetWidth, card.offsetHeight, view.clientWidth, innerHeight);
     Object.assign(card.style, { left: `${left}px`, top: `${top}px` });
+    card.toggleAttribute('data-arrow', !!arrow);
+    if (arrow) {
+      card.dataset.arrow = arrow;
+      // At the middle of the element, but never on the round corners of the card
+      const [middle, size] = arrow === 'left' ? [box.top + box.height / 2 - top, card.offsetHeight] : [box.left + box.width / 2 - left, card.offsetWidth];
+      card.style.setProperty('--arrow', `${Math.max(24, Math.min(middle, size - 44)) - 10}px`);
+    }
   };
   follow();
 }
@@ -53,10 +60,10 @@ function place(box, width, height, viewWidth, viewHeight) {
   const bottom = viewHeight - height - gap;
   if (box.bottom + 2 * gap <= bottom)
     // On a phone always near the thumb, with the page visible in between
-    return { left, top: viewWidth < 768 ? bottom : box.bottom + 2 * gap };
+    return { left, top: viewWidth < 768 ? bottom : box.bottom + 2 * gap, arrow: 'top' };
   if (box.right + 2 * gap + width + gap <= viewWidth)
-    return { left: box.right + 2 * gap, top: clamp(box.top, height, viewHeight) };
+    return { left: box.right + 2 * gap, top: clamp(box.top, height, viewHeight), arrow: 'left' };
   if (box.top - 2 * gap - height >= gap)
-    return { left, top: box.top - 2 * gap - height };
+    return { left, top: box.top - 2 * gap - height, arrow: 'bottom' };
   return { left, top: bottom };
 }

@@ -250,6 +250,10 @@ public class HandbookScreenshots : BooklyPageTest
     {
         var phone = await OpenAsync(Phone);
         await phone.GotoAsync($"{UiBaseUrl}/willkommen");
+        await Expect(phone.GetByRole(AriaRole.Heading, new() { Name = "Willkommen bei Bookly" })).ToBeFocusedAsync();
+        await phone.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SaveAsync(phone, "willkommen-start");
+        await phone.GetByRole(AriaRole.Link, new() { Name = "Tour starten" }).ClickAsync();
         foreach (var (title, name) in new[] { ("Bücher erkennen", "willkommen"), ("Deine Bibliothek", "willkommen-bibliothek"), ("Bücher in deiner Nähe", "willkommen-naehe") })
         {
             await Expect(phone.GetByRole(AriaRole.Heading, new() { Name = title, Level = 2 })).ToBeFocusedAsync();

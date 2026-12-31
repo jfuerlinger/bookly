@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Bookly.Ui.Services;
 
-/// <param name="Target">CSS selector of the element on the page that the step explains.</param>
-public sealed record TourStep(int Number, string Path, string Target, string Title, string Text)
+/// <param name="Target">CSS selector of the element on the page that the step explains, null for the greeting.</param>
+public sealed record TourStep(int Number, string Path, string? Target, string Title, string Text)
 {
     public string Url => $"{Path}?{WelcomeTour.Parameter}={Number}";
 }
@@ -17,6 +17,10 @@ public sealed record TourStep(int Number, string Path, string Target, string Tit
 public sealed class WelcomeTour
 {
     public const string Parameter = "tour";
+
+    /// <summary>Says that a tour begins, before the steps point at single elements.</summary>
+    public static TourStep Greeting { get; } = new(0, "", null, "Willkommen bei Bookly",
+        "Wir zeigen dir in sechs kurzen Schritten, wie du Bücher erfasst, deine Bibliothek aufbaust und mit anderen tauschst.");
 
     public static IReadOnlyList<TourStep> Steps { get; } =
     [
@@ -41,8 +45,8 @@ public sealed class WelcomeTour
         _navigation is not null
         && QueryHelpers.ParseQuery(new Uri(_navigation.Uri).Query).TryGetValue(Parameter, out var text)
         && int.TryParse(text, out var number)
-        && number >= 1 && number <= Steps.Count
-        && Steps[number - 1] is var step
+        && number >= 0 && number <= Steps.Count
+        && (number == 0 ? Greeting : Steps[number - 1]) is var step
         && _navigation.ToBaseRelativePath(_navigation.Uri).Split('?')[0] == step.Path
             ? step
             : null;

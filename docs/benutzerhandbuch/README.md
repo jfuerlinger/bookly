@@ -12,11 +12,11 @@ Bookly ist deine Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bo
 
 ## Willkommenstour
 
-Beim ersten Öffnen der Website führt dich Bookly in sechs kurzen Schritten über die echten Seiten: Bücher erkennen, die Bibliothek aufbauen, Bücher in der Nähe finden, ausborgen, verborgen und den Standort festlegen. Hervorgehoben ist immer die Stelle, um die es gerade geht. **Weiter** führt zum nächsten Schritt, **Überspringen** gleich in deine Bibliothek.
+Beim ersten Öffnen der Website begrüßt dich Bookly mit einer Tour. **Tour starten** führt dich in sechs kurzen Schritten über die echten Seiten: Bücher erkennen, die Bibliothek aufbauen, Bücher in der Nähe finden, ausborgen, verborgen und den Standort festlegen. Die Seite wird dabei abgedunkelt. Hervorgehoben bleibt die Stelle, um die es gerade geht, und ein blaues Feld mit Pfeil erklärt sie. **Weiter** führt zum nächsten Schritt, **Überspringen** gleich in deine Bibliothek.
 
-| Scannen | Bibliothek | Entdecken |
-|---|---|---|
-| <img src="bilder/willkommen.png" alt="Willkommenstour am Handy: Bücher erkennen" width="230"> | <img src="bilder/willkommen-bibliothek.png" alt="Willkommenstour am Handy: Deine Bibliothek aufbauen" width="230"> | <img src="bilder/willkommen-naehe.png" alt="Willkommenstour am Handy: Bücher in deiner Nähe" width="230"> |
+| Start | Scannen | Bibliothek | Entdecken |
+|---|---|---|---|
+| <img src="bilder/willkommen-start.png" alt="Willkommenstour am Handy: Begrüßung" width="230"> | <img src="bilder/willkommen.png" alt="Willkommenstour am Handy: Bücher erkennen" width="230"> | <img src="bilder/willkommen-bibliothek.png" alt="Willkommenstour am Handy: Deine Bibliothek aufbauen" width="230"> | <img src="bilder/willkommen-naehe.png" alt="Willkommenstour am Handy: Bücher in deiner Nähe" width="230"> |
 
 Während der Tour siehst du Beispielbücher. Sie gehören nicht zu deiner Bibliothek und sind danach wieder weg.
 

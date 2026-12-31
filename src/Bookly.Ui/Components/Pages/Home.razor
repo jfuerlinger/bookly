@@ -134,7 +134,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         if (await Inbox.ShouldShowWelcomeTourAsync())
-            Navigation.NavigateTo(WelcomeTour.Steps[0].Url, replace: true);
+            Navigation.NavigateTo(WelcomeTour.Greeting.Url, replace: true);
     }
 
     protected override async Task OnParametersSetAsync()
