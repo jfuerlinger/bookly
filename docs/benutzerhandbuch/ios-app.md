@@ -12,7 +12,7 @@ Du erkennst die App am Bücherregal, das du auch von der Anmeldeseite kennst. Im
 
 ## Anmelden
 
-1. Gib beim ersten Start die Adresse deiner Bibliothek ein, dieselbe wie im Browser.
+1. Fragt die App beim ersten Start nach der Adresse deiner Bibliothek, gib dieselbe ein wie im Browser. Ist die Adresse schon vorgegeben, erreichst du das Feld über **Eigenen Server verwenden**.
 2. Tippe auf **Anmelden** und melde dich mit demselben Konto an wie im Browser.
 3. Bookly fragt, ob die App auf dein Regal zugreifen darf. Sie erscheint dabei als rotes Buch, das über einer Lücke im Regal wartet. Hast du die Anmeldung gerade selbst gestartet, wähle **Erlauben**, sonst **Ablehnen**.
 
@@ -71,7 +71,7 @@ Mehr dazu unter [Freunde und Nachrichten](freunde-und-nachrichten.md).
 
 <img src="bilder/ios-profil.png" alt="Profil in der App mit Name und Standort" width="300">
 
-Dein Profil öffnest du in der **Bibliothek** links oben. Dort stellst du Name und Standort ein, veröffentlichst alle Bücher auf einmal, hebst Sperren auf und löschst dein Konto. Für **Aktuellen Standort verwenden** fragt das iPhone einmal um Erlaubnis. Es ist dasselbe Profil wie auf der [Website](benutzer.md#dein-profil).
+Dein Profil öffnest du in der **Bibliothek** links oben. Dort stellst du Name und Standort ein, veröffentlichst alle Bücher auf einmal, hebst Sperren auf und löschst dein Konto. Ganz unten stehen Datenschutz, Nutzungsbedingungen und Kontakt. Für **Aktuellen Standort verwenden** fragt das iPhone einmal um Erlaubnis. Es ist dasselbe Profil wie auf der [Website](benutzer.md#dein-profil).
 
 ## Schnell scannen mit dem Widget
 

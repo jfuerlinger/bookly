@@ -133,6 +133,38 @@ nonisolated final class BooklyUITests: XCTestCase {
         capture("6-anmeldung")
     }
 
+    /// Bilder für den App Store, siehe .github/workflows/ios-store.yml. Läuft auch am iPad.
+    @MainActor func testStoreScreenshots() {
+        launch("-demo")
+        XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 30))
+        capture("store-1-bibliothek")
+
+        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Krambambuli'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Verleih"].waitForExistence(timeout: 10))
+        capture("store-2-buch")
+
+        openTab("Entdecken")
+        XCTAssertTrue(app.staticTexts["4 Bücher rund um Linz"].waitForExistence(timeout: 20))
+        capture("store-3-entdecken")
+
+        openTab("Nachrichten")
+        let chat = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Bis Samstag'")).firstMatch
+        XCTAssertTrue(chat.waitForExistence(timeout: 20))
+        chat.tap()
+        XCTAssertTrue(app.navigationBars["Anna"].waitForExistence(timeout: 10))
+        capture("store-4-chat")
+
+        openTab("Statistik")
+        XCTAssertTrue(app.staticTexts["Bücher im Regal"].waitForExistence(timeout: 10))
+        capture("store-5-statistik")
+    }
+
+    /// Am iPad liegen die Reiter oben und gehören nicht immer zu einer Tab-Leiste.
+    @MainActor private func openTab(_ name: String) {
+        let tab = app.tabBars.buttons[name].firstMatch
+        (tab.waitForExistence(timeout: 5) ? tab : app.buttons[name].firstMatch).tap()
+    }
+
     @discardableResult
     @MainActor private func reveal(_ element: XCUIElement) -> XCUIElement {
         for _ in 0..<5 where !(element.exists && element.isHittable) { app.swipeUp() }

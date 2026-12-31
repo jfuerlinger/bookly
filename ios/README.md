@@ -23,7 +23,7 @@ Voraussetzungen: ein Mac mit Xcode 26 oder neuer und eine Apple-ID.
 3. iPhone anschließen, oben als Ziel wählen und auf ▶ klicken. Beim ersten Mal verlangt das iPhone den Entwicklermodus (Einstellungen > Datenschutz & Sicherheit).
 4. In der App die Adresse der Bibliothek eingeben und anmelden.
 
-Mit einer kostenlosen Apple-ID läuft die App sieben Tage, dann muss sie neu aufgespielt werden. Mit dem Apple Developer Program hält sie ein Jahr und lässt sich über TestFlight verteilen.
+Mit einer kostenlosen Apple-ID läuft die App sieben Tage, dann muss sie neu aufgespielt werden. Mit dem Apple Developer Program hält sie ein Jahr. Wie sie zu TestFlight und in den App Store kommt, steht in [App Store](../docs/app-store.md).
 
 ## Server vorbereiten
 

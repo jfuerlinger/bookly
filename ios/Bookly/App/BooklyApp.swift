@@ -30,6 +30,7 @@ struct BooklyApp: App {
                 signOut: { session.signOut() })
                 .id(server)
                 .environment(\.helpURL, server.appending(path: "hilfe"))
+                .environment(\.server, server)
         } else {
             SignInView(session: session)
         }

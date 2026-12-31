@@ -127,7 +127,7 @@ struct OAuth {
 
     private func register(at endpoint: URL, resource: String) async throws -> String {
         struct Registration: Encodable {
-            var clientName = "Bookly für iOS"
+            var clientName = "\(AppInfo.name) für iOS"
             var redirectUris = [OAuth.redirectURI]
             var grantTypes = ["authorization_code", "refresh_token"]
             var responseTypes = ["code"]

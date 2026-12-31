@@ -54,7 +54,7 @@ struct DiscoverView: View {
             ContentUnavailableView {
                 Label("Wo suchst du?", systemImage: "mappin.and.ellipse")
             } description: {
-                Text("Leg im Profil deinen Standort fest, dann zeigt dir Bookly Bücher in deiner Umgebung. Andere sehen nur, wie weit du ungefähr entfernt bist.")
+                Text("Leg im Profil deinen Standort fest, dann zeigt dir \(AppInfo.name) Bücher in deiner Umgebung. Andere sehen nur, wie weit du ungefähr entfernt bist.")
             } actions: {
                 Button("Standort festlegen", action: openProfile)
                     .buttonStyle(.borderedProminent)

@@ -21,7 +21,7 @@ struct ScanWidgetView: View {
                     .font(.title2)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading) {
-                    Text("Bookly")
+                    Text(AppInfo.name)
                         .font(.headline)
                     Text("Buch scannen")
                 }
@@ -37,7 +37,7 @@ struct ScanWidgetView: View {
                 Spacer()
                 Text("Buch scannen")
                     .font(.headline)
-                Text("Bookly")
+                Text(AppInfo.name)
                     .font(.caption)
                     .opacity(0.8)
             }

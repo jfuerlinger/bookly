@@ -10,7 +10,9 @@ Jeder, der sich bei Bookly anmeldet, hat eine eigene Bibliothek. Sie entsteht be
 
 ## Anmelden und abmelden
 
-Ohne Anmeldung zeigt Bookly eine Startseite mit einem Bücherregal. Die Bücher darin sind nur Zierde. Wähle dort **Mit Google anmelden** und dann dein Google-Konto. Beim ersten Mal entsteht dabei dein Konto bei Bookly, und eine kurze [Willkommenstour](README.md#willkommenstour) stellt dir die wichtigsten Funktionen vor. Bookly erfährt von Google nur deine E-Mail-Adresse, kein Passwort, und zeigt sie anderen nie.
+Ohne Anmeldung zeigt Bookly eine Startseite mit einem Bücherregal. Die Bücher darin sind nur Zierde. Wähle dort **Mit Google anmelden** und dann dein Google-Konto. Bietet der Betreiber es an, steht darüber auch **Mit Apple anmelden**. Beim ersten Mal entsteht dabei dein Konto bei Bookly, und eine kurze [Willkommenstour](README.md#willkommenstour) stellt dir die wichtigsten Funktionen vor. Bookly erfährt nur deine E-Mail-Adresse, kein Passwort, und zeigt sie anderen nie.
+
+Bei Apple kannst du deine E-Mail-Adresse verbergen. Bookly kennt dich dann unter einer Ersatzadresse von Apple. Hast du schon ein Konto über Google, melde dich weiter dort an oder gib bei Apple dieselbe Adresse frei, sonst beginnst du mit einer leeren Bibliothek.
 
 <img src="bilder/anmelden.png" alt="Anmeldeseite mit der Schaltfläche „Mit Google anmelden“ über einem Bücherregal" width="300">
 
@@ -24,7 +26,7 @@ Das Symbol rechts oben mit der Person öffnet dein **Profil**.
 
 ![Profil mit Name, Standort und Sichtbarkeit der Bücher](bilder/profil.png)
 
-**Name:** So finden und sehen dich andere. Er darf 2 bis 40 Zeichen haben und muss nicht dein echter Name sein. Jeden Namen gibt es nur einmal. Ohne Namen bist du für andere unsichtbar und kannst auch niemandem schreiben.
+**Name:** So finden und sehen dich andere. Er darf 2 bis 40 Zeichen haben und muss nicht dein echter Name sein. Jeden Namen gibt es nur einmal, und beleidigende Namen nimmt Bookly nicht an. Ohne Namen bist du für andere unsichtbar und kannst auch niemandem schreiben.
 
 **Standort:** Damit findest du [Bücher in der Nähe](entdecken.md#bücher-in-der-nähe-finden). Wähle **Aktuellen Standort verwenden** oder suche deinen Ort nach dem Namen (Postleitzahlen kennt die Suche nur teilweise). **Standort löschen** entfernt ihn wieder. Ohne Standort tauchen deine Bücher in der Umkreissuche nicht auf.
 

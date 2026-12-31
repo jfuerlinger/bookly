@@ -263,7 +263,7 @@ public sealed class CommunityTests(PostgresContainer postgres) : ApiTestBase(pos
         // Private books may be called anything
         await ReadAsync<BookDto>(await anna.PutAsJsonAsync($"{Api}/books/{bad.Id}", BookInput.From(bad) with { Notes = "x" }, Ct));
         Assert.Equal(1, (await ReadAsync<VisibilityResult>(
-            await anna.PutAsJsonAsync($"{Api}/books/visibility", new { isPublished = true }, Ct))).Count);
+            await anna.PutAsJsonAsync($"{Api}/books/visibility", new { isPublished = true }, Ct))).Changed);
         Assert.Equal("Momo", Assert.Single((await NearbyAsync(bert)).Items).Title);
     }
 
