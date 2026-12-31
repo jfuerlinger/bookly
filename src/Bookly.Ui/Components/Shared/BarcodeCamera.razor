@@ -1,0 +1,103 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<div class="camera" hidden="@(!IsOn)">
+    <video @ref="_video" playsinline muted aria-label="Kamerabild"></video>
+    <div class="camera-frame" aria-hidden="true"></div>
+    @* Shown by scanner.js; screen readers get the result on the page instead *@
+    <p class="camera-hint" aria-hidden="true"><Icon Name="circle-check" /> ISBN erkannt</p>
+</div>
+@ChildContent
+@if (_reserved)
+{
+    <p class="muted">Die Kamera bleibt noch bis zu 5 Minuten bereit, damit nicht erneut nach der Erlaubnis gefragt wird.</p>
+}
+<Alert Text="@_error" />
+
+@code {
+    private ElementReference _video;
+    private IJSObjectReference? _scanner;
+    private DotNetObjectReference<BarcodeCamera>? _self;
+    private string? _error;
+    private bool _reserved;
+
+    /// <summary>Gets the ISBN of every recognized barcode.</summary>
+    [Parameter, EditorRequired] public EventCallback<string> OnScanned { get; set; }
+
+    /// <summary>Shown right below the picture, usually the button that calls <see cref="ToggleAsync"/>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public bool IsOn { get; private set; }
+    public bool IsStarting { get; private set; }
+
+    public async Task ToggleAsync()
+    {
+        _error = null;
+        if (IsOn)
+        {
+            await StopAsync();
+            return;
+        }
+
+        _reserved = false;
+        IsStarting = true;
+        IsOn = true;
+        StateHasChanged();
+        try
+        {
+            _scanner ??= await Js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["scanner.js"]}");
+            _self ??= DotNetObjectReference.Create(this);
+            // The permission prompt can stay open for a while, so no timeout
+            _error = await _scanner.InvokeAsync<string?>("start", Timeout.InfiniteTimeSpan, _video, _self);
+        }
+        catch (JSException)
+        {
+            _error = "Der Scanner konnte nicht geladen werden.";
+        }
+        IsStarting = false;
+        IsOn = _error is null;
+        StateHasChanged();
+    }
+
+    public async Task StopAsync()
+    {
+        IsOn = false;
+        await ReleaseAsync();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public Task OnScannedAsync(string isbn)
+    {
+        // Not awaited, so the camera keeps scanning meanwhile
+        _ = InvokeAsync(() => OnScanned.InvokeAsync(isbn));
+        return Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await ReleaseAsync();
+        _self?.Dispose();
+    }
+
+    private async Task ReleaseAsync()
+    {
+        if (_scanner is null)
+            return;
+
+        try
+        {
+            _reserved = await _scanner.InvokeAsync<bool>("stop");
+            await _scanner.DisposeAsync();
+        }
+        catch (JSException)
+        {
+            // Nothing left to stop
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser is gone and the camera with it
+        }
+        _scanner = null;
+    }
+}

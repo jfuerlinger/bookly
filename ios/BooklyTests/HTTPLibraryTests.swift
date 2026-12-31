@@ -92,6 +92,14 @@ struct HTTPLibraryTests {
         #expect(session.notice != nil)
     }
 
+    @Test(arguments: [401, 302]) func refusedCoverDoesNotSignOut(status: Int) async {
+        let (library, server, session) = make { _ in (status, "") }
+
+        await #expect(throws: LibraryError.self) { try await library.cover(path: "/covers/12?v=3fa9") }
+        #expect(session.login != nil)
+        #expect(server.requests.count == 1)
+    }
+
     @Test func outageDoesNotSignOut() async {
         let (library, _, session) = make { _ in (502, "") }
 

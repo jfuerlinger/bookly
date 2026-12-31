@@ -29,6 +29,11 @@ final class LibraryModel {
         if loadedQuery != query { await reload() }
     }
 
+    /// Sucht in allen Büchern: Ein Filter würde ein vorhandenes Buch verstecken.
+    func search(isbn: String) {
+        query = BookQuery(search: isbn, sort: query.sort)
+    }
+
     func reload() async {
         generation += 1
         let current = generation

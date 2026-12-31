@@ -13,10 +13,16 @@
 <div class="toolbar">
     <div class="search">
         <Icon Name="search" />
-        <input type="search" class="input" placeholder="Titel, Autor, Verlag oder ISBN" aria-label="Bibliothek durchsuchen"
+        <input type="search" class="input" placeholder="Titel, Autor oder ISBN" aria-label="Bibliothek durchsuchen"
                value="@_searchText" @oninput="OnSearchInputAsync" />
     </div>
+    <button type="button" class="button button-ghost button-scan" aria-label="@(_camera?.IsOn == true ? "Kamera beenden" : "Strichcode scannen und suchen")"
+            title="@(_camera?.IsOn == true ? "Kamera beenden" : "Strichcode scannen und suchen")" disabled="@(_camera?.IsStarting == true)" @onclick="() => _camera!.ToggleAsync()">
+        <Icon Name="@(_camera?.IsOn == true ? "camera-off" : "scan-barcode")" />
+    </button>
 </div>
+
+<BarcodeCamera @ref="_camera" OnScanned="SearchScannedAsync" />
 
 <div class="chips chips-line" role="group" aria-label="Filter">
     <button type="button" class="chip" aria-pressed="@Pressed(Filter is null)" @onclick="() => Navigate(filter: null)">Alle</button>
@@ -109,6 +115,7 @@ else
     private const string PublishedFilter = "Published";
     private const int PageSize = 24;
 
+    private BarcodeCamera? _camera;
     private List<BookDto>? _books;
     private int _total;
     private string? _error;
@@ -206,6 +213,14 @@ else
             return;
         }
         GoTo(_searchText, Filter, Sort);
+    }
+
+    private async Task SearchScannedAsync(string isbn)
+    {
+        await _typing.CancelAsync();
+        await _camera!.StopAsync();
+        // Without the filter, because the question is whether the book is there at all
+        GoTo(isbn, null, Sort);
     }
 
     private void Navigate(string? filter) => GoTo(_searchText, filter, Sort);

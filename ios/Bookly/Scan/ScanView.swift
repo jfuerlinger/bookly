@@ -1,18 +1,12 @@
-import AVFoundation
 import SwiftUI
 
 struct ScanView: View {
-    private enum Camera { case off, on, denied, unsupported, failed }
-
     @Binding var path: [Book]
 
     @Environment(LibraryModel.self) private var library
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
     @Environment(\.helpURL) private var helpURL
 
     @State private var scans = ScanModel()
-    @State private var camera = Camera.off
     @State private var isVisible = false
     @State private var isShowingHelp = false
     @State private var typedISBN = ""
@@ -27,7 +21,7 @@ struct ScanView: View {
         NavigationStack(path: $path) {
             List {
                 Section {
-                    cameraArea
+                    CameraArea(isVisible: isVisible, typingHint: "Tippe die ISBN unten ein.", flash: flash, onBarcode: recognize)
                         .listRowInsets(EdgeInsets())
                 }
                 Section {
@@ -81,78 +75,11 @@ struct ScanView: View {
         }
         .sensoryFeedback(.success, trigger: scans.recognized)
         .sensoryFeedback(.error, trigger: scans.failures)
-        .task(id: isVisible && scenePhase == .active) {
-            await updateCamera(isActive: isVisible && scenePhase == .active)
-        }
         .task(id: flash) {
             guard flash != nil else { return }
             try? await Task.sleep(for: .seconds(1.2))
             if !Task.isCancelled { flash = nil }
         }
-    }
-
-    @ViewBuilder private var cameraArea: some View {
-        switch camera {
-        case .off:
-            Color.black
-                .frame(height: 260)
-        case .on:
-            BarcodeCamera(onBarcode: recognize) { camera = .failed }
-                .frame(height: 260)
-                .overlay {
-                    // Sichtbares Zeichen zusätzlich zur Vibration
-                    if let flash {
-                        ZStack {
-                            Rectangle()
-                                .strokeBorder(Color.green, lineWidth: 6)
-                            Label("ISBN \(flash)", systemImage: "checkmark.circle.fill")
-                                .font(.headline)
-                                .padding(12)
-                                .background(.regularMaterial, in: .capsule)
-                        }
-                        .transition(.opacity)
-                    }
-                }
-                .animation(.easeOut(duration: 0.15), value: flash)
-                .accessibilityLabel("Kamerabild. Halte den Strichcode des Buchs davor.")
-        case .denied:
-            hint("Kein Zugriff auf die Kamera", "Erlaube Bookly in den Einstellungen, die Kamera zu verwenden.") {
-                Button("Einstellungen öffnen") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                    .buttonStyle(.bordered)
-            }
-        case .unsupported:
-            hint("Kein Scanner auf diesem Gerät", "Tippe die ISBN unten ein.") {}
-        case .failed:
-            hint("Die Kamera ist gerade nicht verfügbar", "Vielleicht verwendet sie eine andere App.") {
-                Button("Noch einmal versuchen") { camera = .on }
-                    .buttonStyle(.bordered)
-            }
-        }
-    }
-
-    private func hint(_ title: String, _ text: String, @ViewBuilder action: () -> some View) -> some View {
-        ContentUnavailableView {
-            Label(title, systemImage: "camera")
-        } description: {
-            Text(text)
-        } actions: {
-            action()
-        }
-        .frame(minHeight: 260)
-    }
-
-    private func updateCamera(isActive: Bool) async {
-        guard isActive else {
-            if camera == .on { camera = .off }
-            return
-        }
-        guard BarcodeCamera.isSupported else {
-            camera = .unsupported
-            return
-        }
-        let isAllowed = await AVCaptureDevice.requestAccess(for: .video)
-        guard !Task.isCancelled else { return }
-        camera = isAllowed ? .on : .denied
     }
 
     private func recognize(_ payload: String) {

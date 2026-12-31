@@ -118,7 +118,9 @@ function release(current) {
     else stopTracks(current.stream);
     current.stream = null;
   }
-  current.audio?.close();
+  // The search stops the camera with the first code, so let the beep finish
+  const { audio } = current;
+  if (audio) setTimeout(() => audio.close(), 300);
   current.audio = null;
 }
 

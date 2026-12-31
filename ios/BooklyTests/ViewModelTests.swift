@@ -15,6 +15,19 @@ struct ViewModelTests {
         #expect(library.books?.map(\.title) == ["Krambambuli"])
     }
 
+    @Test func searchByBarcodeIgnoresTheFilter() async throws {
+        let isbn = "9783596215225"
+        _ = try await library.service.scan(isbn: isbn, status: .unread)
+        library.query.filter = .lent
+        library.query.sort = .title
+
+        library.search(isbn: isbn)
+        await library.loadIfNeeded()
+
+        #expect(library.books?.map(\.title) == ["Schachnovelle"])
+        #expect(library.query.sort == .title)
+    }
+
     @Test func everyDemoBookHasACover() async throws {
         let demo = DemoLibrary()
         _ = try await demo.scan(isbn: "9783596215225", status: .unread)

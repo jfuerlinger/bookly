@@ -23,6 +23,7 @@ Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kann
 | <img src="bilder/ios-bibliothek.png" alt="Bibliothek in der App mit Filtern und Büchern als Kacheln" width="300"> | <img src="bilder/ios-buch.png" alt="Ein Buch in der App mit Bewertung, Lesestatus und Verleih" width="300"> |
 
 - **Suchen und filtern:** Das Suchfeld und die Filter stehen über den Büchern, die Sortierung im Menü mit den drei Punkten.
+- **Nach Strichcode suchen:** Tippe oben auf das Symbol mit dem Strichcode und halte das Buch vor die Kamera. Bookly zeigt dir, ob du es schon hast, und nimmt dabei nichts auf. Eine ISBN kannst du auch ins Suchfeld tippen.
 - **Neu laden:** Ziehe die Liste nach unten.
 - **Von Hand anlegen:** Tippe auf **+**.
 - **Bewerten:** Tippe auf einen Stern. Ein zweiter Tipp auf denselben Stern nimmt die Bewertung zurück.
