@@ -148,9 +148,14 @@ public sealed class OwnLoginTests : IDisposable
         var renewed = await TokenAsync(program, clientId, new() { ["grant_type"] = "refresh_token", ["refresh_token"] = tokens.Refresh });
         Assert.Equal(HttpStatusCode.NotFound, await CallAsync(program, renewed.Access));
 
+        // The app gets the covers with the same token
+        Assert.Equal(HttpStatusCode.NotFound, await CallAsync(program, renewed.Access, "/covers/1?v=a"));
+        Assert.Equal("anna@example.com", UserHeader.Decode(_factory.Api.Calls[^1].User));
+
         await program.PostAsync("/oauth/revoke", new FormUrlEncodedContent(new Dictionary<string, string> { ["token"] = renewed.Access, ["client_id"] = clientId }), Ct);
         Assert.Equal(HttpStatusCode.Unauthorized, await CallAsync(program, renewed.Access));
         Assert.Equal(HttpStatusCode.Unauthorized, await CallAsync(program, "made-up"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await CallAsync(program, "made-up", "/covers/1?v=a"));
 
         // A code works only once, and trying again ends the access that came from it
         var again = await program.PostAsync("/oauth/token", Form(clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = Loopback, ["code_verifier"] = verifier }), Ct);
@@ -296,9 +301,9 @@ public sealed class OwnLoginTests : IDisposable
         return (json.GetProperty("access_token").GetString()!, json.GetProperty("refresh_token").GetString()!);
     }
 
-    private static async Task<HttpStatusCode> CallAsync(HttpClient client, string token)
+    private static async Task<HttpStatusCode> CallAsync(HttpClient client, string token, string path = "/api/library/books")
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/library/books");
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return (await client.SendAsync(request, Ct)).StatusCode;
     }
@@ -321,6 +326,7 @@ public sealed class OwnLoginTests : IDisposable
             builder.ConfigureServices(services =>
             {
                 services.AddHttpClient(LibraryGateway.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Api);
+                services.AddHttpClient(nameof(LibraryClient)).ConfigurePrimaryHttpMessageHandler(() => Api);
                 services.PostConfigure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, o =>
                 {
                     o.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(Google.Configuration);

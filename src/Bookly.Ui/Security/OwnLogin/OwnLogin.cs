@@ -165,7 +165,9 @@ internal static class OwnLogin
 
     private static bool IsForPrograms(HttpContext context) =>
         context.Request.Path.StartsWithSegments("/mcp") || context.Request.Path.StartsWithSegments("/api")
-        || context.Request.Path.StartsWithSegments("/oauth");
+        || context.Request.Path.StartsWithSegments("/oauth")
+        // The iOS app loads covers from the address the pages use, but with its token
+        || (context.Request.Path.StartsWithSegments("/covers") && context.Request.Headers.Authorization.Count > 0);
 
     private static Task OnGoogleConfirmed(TokenValidatedContext context)
     {

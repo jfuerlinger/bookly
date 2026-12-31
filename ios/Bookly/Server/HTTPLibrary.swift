@@ -64,7 +64,11 @@ final class HTTPLibrary: LibraryService {
         guard let url = URL(string: path, relativeTo: server)?.absoluteURL, url.hasSameOrigin(as: server) else {
             throw LibraryError(kind: .notFound, message: "Ungültige Coveradresse.")
         }
-        return try await send(URLRequest(url: url)).data
+        // Ein Bild, das der Server verweigert, darf niemanden abmelden
+        let token = try await session.accessToken()
+        let (data, response) = try await transport(URLRequest(url: url).authorized(with: token))
+        guard response.statusCode == 200 else { throw Self.error(data, response, missing: "Nicht gefunden.") }
+        return data
     }
 
     // MARK: - Anfragen
