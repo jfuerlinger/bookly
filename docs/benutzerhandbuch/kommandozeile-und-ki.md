@@ -21,7 +21,7 @@ Alles, was Bookly kann, geht auch im Terminal mit dem Programm `bookly` und übe
    bookly login https://bookly.example.com
    ```
 
-4. Fragt Bookly, ob das Programm auf deine Bibliothek zugreifen darf, wähle **Erlauben**.
+4. Bookly fragt, ob das Programm auf dein Regal zugreifen darf, und zeigt, wohin der Zugriff geht. Hast du die Anmeldung gerade selbst gestartet, wähle **Erlauben**. So sieht die [Frage](ios-app.md#anmelden) aus.
 
 Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly logout` aufrufst.
 

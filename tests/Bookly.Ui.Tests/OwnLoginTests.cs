@@ -57,7 +57,7 @@ public sealed class OwnLoginTests : IDisposable
         using var browser = Browser();
         var page = await browser.GetStringAsync("/anmelden", Ct);
 
-        var files = Regex.Matches(page, "(?:src=\"|href=\"/|url\\(')([^\"']+\\.(?:svg|woff2))").Select(m => m.Groups[1].Value).Distinct().ToList();
+        var files = Regex.Matches(page, "(?:src=\"/?|href=\"/|url\\('/)([^\"']+\\.(?:svg|woff2))").Select(m => m.Groups[1].Value).Distinct().ToList();
 
         Assert.Equal(3, files.Count);
         foreach (var file in files)
@@ -135,8 +135,10 @@ public sealed class OwnLoginTests : IDisposable
 
         var consent = await browser.GetAsync(address, Ct);
         var page = await consent.Content.ReadAsStringAsync(Ct);
-        Assert.Contains("Mein &lt;b&gt;Programm&lt;/b&gt;", page);
+        Assert.Contains("<strong>Mein &lt;b&gt;Programm&lt;/b&gt;</strong>", page);
+        Assert.Contains("<b>Mein &lt;b&gt;Programm&lt;/b&gt;</b>", page);
         Assert.Contains("form-action 'self' http://127.0.0.1:5123", string.Join("", consent.Headers.GetValues("Content-Security-Policy")));
+        Assert.Contains("img-src 'self'; font-src 'self'", string.Join("", consent.Headers.GetValues("Content-Security-Policy")));
         var code = Query(await DecideAsync(browser, page, "erlauben"), Loopback, "code")!;
 
         using var program = Browser();

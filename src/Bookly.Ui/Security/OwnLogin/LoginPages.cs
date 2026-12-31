@@ -70,7 +70,7 @@ internal static class LoginPages
         var back = WebUtility.HtmlEncode(Uri.EscapeDataString(LocalOrHome(returnUrl)));
         return PlainPage.Render("Anmelden", $"""
         <div class="welcome">
-            <p class="brand"><img src="favicon.svg" alt="">Bookly</p>
+            <p class="brand"><img src="/favicon.svg" alt="">Bookly</p>
             <div class="columns">
                 <div>
                     <h1>Was steht bei dir im Regal?</h1>

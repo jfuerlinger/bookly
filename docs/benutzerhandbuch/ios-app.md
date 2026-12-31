@@ -6,13 +6,19 @@ Die Bookly-App zeigt dieselbe Bibliothek wie die Website. Was du in der einen ä
 
 Die App gibt es nicht im App Store. Wie sie auf das iPhone kommt, steht in der [Anleitung zur Installation](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md).
 
+Du erkennst die App am Bücherregal, das du auch von der Anmeldeseite kennst. Im dunklen Modus wird das App-Symbol dunkel.
+
+<img src="bilder/ios-symbol.png" alt="Das App-Symbol mit dem Bücherregal, links hell und rechts dunkel" width="300">
+
 ## Anmelden
 
 1. Gib beim ersten Start die Adresse deiner Bibliothek ein, dieselbe wie im Browser.
 2. Tippe auf **Anmelden** und melde dich mit demselben Konto an wie im Browser.
-3. Fragt Bookly, ob die App auf deine Bibliothek zugreifen darf, wähle **Erlauben**.
+3. Bookly fragt, ob die App auf dein Regal zugreifen darf. Sie erscheint dabei als rotes Buch, das über einer Lücke im Regal wartet. Hast du die Anmeldung gerade selbst gestartet, wähle **Erlauben**, sonst **Ablehnen**.
 
-<img src="bilder/ios-anmeldung.png" alt="Erster Start der App mit dem Feld für die Adresse der Bibliothek" width="300">
+| Erster Start | Zugriff erlauben |
+|---|---|
+| <img src="bilder/ios-anmeldung.png" alt="Erster Start der App mit dem Feld für die Adresse der Bibliothek" width="300"> | <img src="bilder/zugriff-erlauben.png" alt="Frage, ob die App auf das Regal zugreifen darf, mit den Schaltflächen „Erlauben“ und „Ablehnen“ über einem Bücherregal" width="300"> |
 
 Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kannst du dich in der **Bibliothek** im Menü mit den drei Punkten.
 

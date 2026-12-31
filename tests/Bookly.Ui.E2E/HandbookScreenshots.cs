@@ -311,6 +311,32 @@ public class HandbookScreenshots : BooklyPageTest
         await SaveAsync(page, "demo");
     }
 
+    /// <summary>The question after signing in with the iOS app.</summary>
+    [Test]
+    public async Task Consent()
+    {
+        if (Environment.GetEnvironmentVariable("BOOKLY_LOGIN_UI_URL") is not { Length: > 0 } url)
+        {
+            Assert.Ignore("BOOKLY_LOGIN_UI_URL fehlt, siehe docs/e2e-tests.md.");
+            return;
+        }
+
+        const string Redirect = "io.github.jfuerlinger.bookly:/oauth/callback";
+        using var google = new GoogleStandIn();
+        var registration = await Api.PostAsJsonAsync($"{url.TrimEnd('/')}/oauth/register",
+            new { client_name = "Bookly für iOS", redirect_uris = new[] { Redirect } });
+        registration.EnsureSuccessStatusCode();
+        var client = (await registration.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("client_id").GetString();
+
+        var page = await OpenAsync(new() { Width = 390, Height = 844 });
+        // The challenge is the example of RFC 7636
+        await page.GotoAsync($"{url.TrimEnd('/')}/oauth/authorize?response_type=code&client_id={client}&redirect_uri={Uri.EscapeDataString(Redirect)}"
+            + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=xyz");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Mit Google anmelden" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Erlauben" })).ToBeInViewportAsync();
+        await SaveAsync(page, "zugriff-erlauben");
+    }
+
     private static ViewportSize DesktopWithHeight(int height) => new() { Width = 1280, Height = height };
 
     private async Task<IPage> OpenAsync(ViewportSize viewport, ColorScheme colorScheme = ColorScheme.Light)

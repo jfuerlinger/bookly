@@ -43,3 +43,5 @@ xcodebuild test -project Bookly.xcodeproj -scheme Bookly -destination 'platform=
 ```
 
 Die CI (`.github/workflows/ios.yml`) führt dieselben Tests aus und legt Bilder aller Ansichten als Artefakt `ios-screenshots` ab.
+
+Das App-Symbol zeigt das Bücherregal der Anmeldeseite in drei Fassungen (hell, dunkel, getönt). Änderungen gehören in `ios/AppIcon/render.cjs`, das die Bilder im Asset-Katalog neu schreibt.
