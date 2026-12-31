@@ -80,6 +80,7 @@ public sealed class OpenLibraryProvider(
             Language = null, // OpenLibrary data endpoint doesn't reliably return language
             PageCount = book.TryGetProperty("number_of_pages", out var pages) && pages.TryGetInt32(out var pc) ? pc : null,
             Description = ExtractDescription(book),
+            Genres = GenreMapper.FromSubjects(Subjects(book)),
             CoverSmallUrl = coverSmall,
             CoverMediumUrl = coverMedium,
             CoverLargeUrl = coverLarge,
@@ -100,6 +101,11 @@ public sealed class OpenLibraryProvider(
         }
         return null;
     }
+
+    private static IEnumerable<string> Subjects(JsonElement book) =>
+        book.TryGetProperty("subjects", out var subjects) && subjects.ValueKind == JsonValueKind.Array
+            ? subjects.EnumerateArray().Select(s => s.GetPropertyOrDefault("name")).OfType<string>()
+            : [];
 
     private static string? GetFirstIdentifier(JsonElement ids, string key)
     {

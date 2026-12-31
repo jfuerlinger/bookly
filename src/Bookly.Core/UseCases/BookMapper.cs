@@ -19,6 +19,7 @@ public static class BookMapper
         Language = book.Language,
         PageCount = book.PageCount,
         Description = book.Description,
+        Genres = [.. book.Genres],
         CoverSmallUrl = book.CoverSmallUrl,
         CoverMediumUrl = book.CoverMediumUrl,
         CoverLargeUrl = book.CoverLargeUrl,
@@ -45,6 +46,13 @@ public static class BookMapper
         book.Language = Clean(input.Language);
         book.PageCount = input.PageCount;
         book.Description = Clean(input.Description);
+        if (input.Genres is { } genres)
+        {
+            var chosen = genres.Distinct().ToList();
+            // Forms send back what they were given; only a change is a decision of the user
+            if (!chosen.SequenceEqual(book.Genres))
+                (book.Genres, book.GenresRetryAtUtc) = (chosen, Book.Never);
+        }
         book.Status = input.Status;
         book.Rating = input.Rating;
         book.Notes = Clean(input.Notes);

@@ -21,6 +21,8 @@ public record BookInput
     public string? Language { get; init; }
     public int? PageCount { get; init; }
     public string? Description { get; init; }
+    /// <summary>Null lässt die Genres, wie sie sind; bei neuen Büchern kommen sie dann aus den Katalogen.</summary>
+    public List<Genre>? Genres { get; init; }
     public ReadingStatus Status { get; init; }
     public int? Rating { get; init; }
     public string? Notes { get; init; }
@@ -41,6 +43,7 @@ public record BookInput
         Language = book.Language,
         PageCount = book.PageCount,
         Description = book.Description,
+        Genres = book.Genres,
         Status = book.Status,
         Rating = book.Rating,
         Notes = book.Notes,

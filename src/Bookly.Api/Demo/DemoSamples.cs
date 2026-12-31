@@ -23,15 +23,15 @@ internal static class DemoSamples
     private const int Lisbeth = FirstUserId + 3;
 
     /// <summary>The covers are in the public domain, see wwwroot/tour/README.md of the UI.</summary>
-    private static readonly Dictionary<string, (string Title, string Author, int Pages)> Works = new()
+    private static readonly Dictionary<string, (string Title, string Author, int Pages, Genre[] Genres)> Works = new()
     {
-        ["alice"] = ("Alice im Wunderland", "Lewis Carroll", 138),
-        ["oz"] = ("Der Zauberer von Oz", "L. Frank Baum", 208),
-        ["geheimer-garten"] = ("Der geheime Garten", "Frances Hodgson Burnett", 320),
-        ["dschungelbuch"] = ("Das Dschungelbuch", "Rudyard Kipling", 240),
-        ["peter-pan"] = ("Peter Pan", "J. M. Barrie", 224),
-        ["sherlock-holmes"] = ("Die Abenteuer des Sherlock Holmes", "Arthur Conan Doyle", 352),
-        ["zeichen-der-vier"] = ("Das Zeichen der Vier", "Arthur Conan Doyle", 176),
+        ["alice"] = ("Alice im Wunderland", "Lewis Carroll", 138, [Genre.Children, Genre.Fantasy]),
+        ["oz"] = ("Der Zauberer von Oz", "L. Frank Baum", 208, [Genre.Children, Genre.Fantasy]),
+        ["geheimer-garten"] = ("Der geheime Garten", "Frances Hodgson Burnett", 320, [Genre.Children]),
+        ["dschungelbuch"] = ("Das Dschungelbuch", "Rudyard Kipling", 240, [Genre.Children]),
+        ["peter-pan"] = ("Peter Pan", "J. M. Barrie", 224, [Genre.Children, Genre.Fantasy]),
+        ["sherlock-holmes"] = ("Die Abenteuer des Sherlock Holmes", "Arthur Conan Doyle", 352, [Genre.Crime, Genre.Classic]),
+        ["zeichen-der-vier"] = ("Das Zeichen der Vier", "Arthur Conan Doyle", 176, [Genre.Crime, Genre.Classic]),
     };
 
     private static readonly Dictionary<string, byte[]> Covers = Works.Keys.ToDictionary(work => work, ReadCover);
@@ -49,8 +49,9 @@ internal static class DemoSamples
         var order = 0;
         var authors = new Dictionary<(int Owner, string Name), Author>();
         AddWithCover(Me, "peter-pan", b => b.Status = ReadingStatus.Wishlist);
-        AddWithCover(Me, "geheimer-garten", b => Finish(b, daysAgo: 95, rating: 4));
-        var kafka = AddBook(Me, "Die Verwandlung", "Franz Kafka", 80, b => Finish(b, daysAgo: 60, rating: 4));
+        AddWithCover(Me, "geheimer-garten", b => Finish(b, daysAgo: 95, rating: null));
+        var kafka = AddBook(Me, "Die Verwandlung", "Franz Kafka", 80, b => Finish(b, daysAgo: 60, rating: 5));
+        kafka.Genres = [Genre.Classic];
         (kafka.NormalizedIsbn, kafka.Isbn13, kafka.Publisher) = ("9783150099001", "9783150099001", "Reclam");
         AddWithCover(Me, "dschungelbuch", b => b.Status = ReadingStatus.Unread);
         AddWithCover(Me, "oz", b =>
@@ -94,7 +95,7 @@ internal static class DemoSamples
             CreatedAtUtc = now.AddDays(-100),
         };
 
-        void Finish(Book book, int daysAgo, int rating) => (book.Status, book.StartedOn, book.FinishedOn, book.Rating) =
+        void Finish(Book book, int daysAgo, int? rating) => (book.Status, book.StartedOn, book.FinishedOn, book.Rating) =
             (ReadingStatus.Finished, today.AddDays(-daysAgo - 7), today.AddDays(-daysAgo), rating);
 
         void AddMessage(int from, int to, string text, DateTime sentAt, bool isRead) => db.Messages.Add(new Message
@@ -125,8 +126,9 @@ internal static class DemoSamples
 
         void AddWithCover(int owner, string work, Action<Book> change)
         {
-            var (title, author, pages) = Works[work];
+            var (title, author, pages, genres) = Works[work];
             var book = AddBook(owner, title, author, pages, change);
+            book.Genres = [.. genres];
             // Never loaded, because the picture is already there
             book.CoverLargeUrl = $"https://bookly.invalid/{work}.jpg";
             db.SaveChanges();

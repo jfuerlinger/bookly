@@ -53,6 +53,11 @@ public sealed class DemoTests(PostgresContainer postgres) : ApiTestBase(postgres
         Assert.Equal(("Maria", 1, 1, false, false),
             (profile.Name, profile.UnreadMessages, profile.FriendRequests, profile.IsOperator, profile.ShowWelcomeTour));
         Assert.Equal(5, (await GetAsync<PagedResult<SharedBookDto>>(visitor, "nearby?radiusKm=50")).TotalCount);
+        Assert.Equal(
+            [("Peter Pan", "Steht auf deiner Merkliste"), ("Das Zeichen der Vier", "Klassiker, wie „Die Verwandlung“")],
+            (await GetAsync<PagedResult<RecommendationDto>>(visitor, "recommendations")).Items.Select(r => (r.Book.Title, r.Reason)));
+        var taste = await GetAsync<TasteDto>(visitor, "taste");
+        Assert.Equal((3, 1), (taste.RatedBooks, taste.UnratedBooks));
         Assert.Equal(2, (await GetAsync<List<PersonDto>>(visitor, "friends")).Count);
         Assert.Single(await GetAsync<List<ConversationDto>>(visitor, "chats"));
         Assert.Equal(7, (await GetAsync<LibraryExport>(visitor, "export")).Books.Count);

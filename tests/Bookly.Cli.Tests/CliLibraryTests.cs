@@ -55,6 +55,23 @@ public sealed class CliLibraryTests(PostgresContainer postgres) : ApiTestBase(po
     }
 
     [Fact]
+    public async Task Rating_ShapesTasteAndRecommendations()
+    {
+        var id = await AddAsync("Momo", "--author", "Michael Ende", "--genre", "fantasy", "--genre", "Children", "--status", "Finished");
+        Assert.Equal(1, (await JsonAsync("book", "list", "--unrated")).GetProperty("totalCount").GetInt32());
+        Assert.StartsWith("Noch nichts bewertet", (await Cli.RunAsync("library", "taste")).Out);
+
+        Assert.Equal(5, (await JsonAsync("book", "rate", id, "5")).GetProperty("rating").GetInt32());
+
+        Assert.Matches("Genres +Fantasy; Kinderbücher", (await Cli.RunAsync("book", "get", id)).Out);
+        Assert.Matches("Michael Ende +1 +5", (await Cli.RunAsync("library", "taste")).Out);
+        await Cli.RunAsync("profile", "set-location", "--latitude", "48.2", "--longitude", "14.1");
+        Assert.StartsWith("Noch keine Empfehlungen", (await Cli.RunAsync("shared", "recommend")).Out);
+        Assert.Equal(1, (await Cli.RunAsync("book", "update", id, "--genre", "Quatsch")).ExitCode);
+        Assert.Equal(JsonValueKind.Null, (await JsonAsync("book", "rate", id, "")).GetProperty("rating").ValueKind);
+    }
+
+    [Fact]
     public async Task People_CanBeFound_Befriended_Written_AndBlocked()
     {
         using var other = new CliRunner(() => Factory.Server.CreateHandler())

@@ -16,7 +16,7 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231062718_AddWelcomeTour";
+    public override string LastMigrationId => "20261231112721_AddGenres";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -100,6 +100,13 @@ partial class BooklyDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateOnly?>("FinishedOn")
                     .HasColumnType("date");
+
+                b.PrimitiveCollection<string[]>("Genres")
+                    .IsRequired()
+                    .HasColumnType("character varying(20)[]");
+
+                b.Property<DateTime?>("GenresRetryAtUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<bool>("IsPublished")
                     .HasColumnType("boolean");

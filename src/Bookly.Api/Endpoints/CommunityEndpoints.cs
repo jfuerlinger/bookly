@@ -88,6 +88,16 @@ public static class CommunityEndpoints
             .Produces<PagedResult<SharedBookDto>>()
             .WithSummary("Veröffentlichte Bücher anderer Benutzer im Umkreis, die nächsten zuerst");
 
+        group.MapGet("/recommendations", async (
+                IRecommendBooksUseCase recommend, CancellationToken ct,
+                int radiusKm = NearbyQuery.DefaultRadiusKm, int skip = 0, int take = 24) =>
+                ToResult(await recommend.ExecuteAsync(
+                    new RecommendationQuery { RadiusKm = radiusKm, Skip = skip, Take = take }, ct)))
+            .WithName("RecommendBooks")
+            .RequireRateLimiting(UserLimiter.Lookup)
+            .Produces<PagedResult<RecommendationDto>>()
+            .WithSummary("Veröffentlichte Bücher im Umkreis, die zu den eigenen Bewertungen passen, mit Begründung");
+
         group.MapGet("/shared/{id:int}", async (int id, ISharedBooksUseCase books, CancellationToken ct) =>
                 OkOrNotFound(await books.GetAsync(id, ct)))
             .WithName("GetSharedBook")

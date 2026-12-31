@@ -16,6 +16,7 @@ builder.Services.AddDemo();
 builder.AddApiKey();
 builder.Services.AddBooklyCore();
 builder.Services.AddHostedService<CoverWorker>();
+builder.Services.AddHostedService<GenreWorker>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddUserLimiter();

@@ -47,6 +47,15 @@ internal static class ResultWriter
                 Text(b.Id), b.Title, string.Join(", ", b.Authors), $"{b.OwnerName} ({b.OwnerId})", Text(b.DistanceKm), b.IsLent ? "ja" : "",
             }))
             + Count(page.Items.Count, page.TotalCount),
+        PagedResult<RecommendationDto> { Items.Count: 0 } => "Noch keine Empfehlungen. Bewerte ein paar Bücher oder vergrößere den Umkreis.",
+        PagedResult<RecommendationDto> page => Grid(
+            ["Id", "Titel", "Autoren", "Von", "km", "Warum"],
+            page.Items.Select(r => new[]
+            {
+                Text(r.Book.Id), r.Book.Title, string.Join(", ", r.Book.Authors), $"{r.Book.OwnerName} ({r.Book.OwnerId})",
+                Text(r.Book.DistanceKm), r.Reason,
+            }))
+            + Count(page.Items.Count, page.TotalCount),
         PagedResult<PersonDto> { Items.Count: 0 } => "Niemanden gefunden.",
         PagedResult<PersonDto> page => People(page.Items) + Count(page.Items.Count, page.TotalCount),
         List<PersonDto> { Count: 0 } => "Noch keine Freunde und keine offenen Anfragen.",
@@ -101,12 +110,14 @@ internal static class ResultWriter
         [
             ("Id", book.Id), ("Titel", book.Title), ("Untertitel", book.Subtitle), ("Autoren", string.Join("; ", book.Authors)),
             ("ISBN", book.Isbn), ("Verlag", book.Publisher), ("Erschienen", book.PublishedOn), ("Sprache", book.Language),
-            ("Seiten", book.PageCount), ("Von", $"{book.OwnerName} ({book.OwnerId})"), ("Entfernung km", book.DistanceKm),
+            ("Genres", GenreText(book.Genres)), ("Seiten", book.PageCount), ("Von", $"{book.OwnerName} ({book.OwnerId})"), ("Entfernung km", book.DistanceKm),
             ("Verliehen", book.IsLent ? "ja" : "nein"), ("Beschreibung", book.Description),
         ]),
         AddedBook added => (added.AlreadyExisted ? "Schon in der Bibliothek:\n" : "") + Table(added.Book),
         BookDto book => Fields(BookFields(book)),
         AuthorDto author => Fields([("Id", author.Id), ("Name", author.Name), ("Bücher", author.BookCount)]),
+        TasteDto { RatedBooks: 0 } => "Noch nichts bewertet. Sterne vergibst du mit „bookly book rate“.",
+        TasteDto taste => Taste(taste),
         LibraryStatsDto stats => Fields(StatsFields(stats)),
         ImportResult import => Fields(
             [("Importiert", import.Imported), ("Übersprungen", import.Skipped), ("Ungültig", import.Invalid)]),
@@ -138,6 +149,7 @@ internal static class ResultWriter
         ("Erschienen", book.PublishedOn),
         ("Sprache", book.Language),
         ("Seiten", book.PageCount),
+        ("Genres", GenreText(book.Genres)),
         ("Status", book.Status),
         ("Bewertung", book.Rating),
         ("Begonnen", book.StartedOn),
@@ -149,6 +161,16 @@ internal static class ResultWriter
         ("Beschreibung", book.Description),
         ("Quelle", book.MetadataSource),
     ];
+
+    private static string GenreText(IEnumerable<Genre> genres) => string.Join("; ", genres.Select(g => g.Label()));
+
+    private static string Taste(TasteDto taste) =>
+        $"Bewertete Bücher: {taste.RatedBooks}, gelesen ohne Bewertung: {taste.UnratedBooks}\n\n"
+        + Grid(
+            ["Genre oder Autor", "Bücher", "Sterne im Schnitt"],
+            taste.Genres.Select(g => (Name: g.Genre.Label(), g.RatedBooks, g.AverageRating))
+                .Concat(taste.Authors.Select(a => (a.Name, a.RatedBooks, a.AverageRating)))
+                .Select(t => new[] { t.Name, Text(t.RatedBooks), Text(Math.Round(t.AverageRating, 1)) }));
 
     private static List<(string Name, object? Value)> StatsFields(LibraryStatsDto stats) =>
     [

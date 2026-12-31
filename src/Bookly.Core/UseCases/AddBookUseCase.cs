@@ -69,6 +69,7 @@ public sealed class AddBookUseCase(
             Language = metadata?.Language?.Length <= BookLimits.Language ? metadata.Language : null,
             PageCount = metadata?.PageCount is > 0 ? metadata.PageCount : null,
             Description = BookMapper.Clean(metadata?.Description, BookLimits.Description),
+            Genres = metadata?.Genres ?? [],
             CoverSmallUrl = ShortUrl(metadata?.CoverSmallUrl),
             CoverMediumUrl = ShortUrl(metadata?.CoverMediumUrl),
             CoverLargeUrl = ShortUrl(metadata?.CoverLargeUrl),

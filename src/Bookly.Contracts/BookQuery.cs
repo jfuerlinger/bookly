@@ -19,6 +19,8 @@ public sealed record BookQuery
     public ReadingStatus? Status { get; init; }
     public bool LentOnly { get; init; }
     public bool PublishedOnly { get; init; }
+    /// <summary>Gelesen, aber noch nicht bewertet.</summary>
+    public bool UnratedOnly { get; init; }
     public BookSort Sort { get; init; }
     public int Skip { get; init; }
     public int Take { get; init; } = 24;

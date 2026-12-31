@@ -26,33 +26,9 @@ public sealed class SharedBooksUseCase(
         NearbyQuery query, CancellationToken cancellationToken = default)
     {
         if (await community.MyLocationAsync(cancellationToken) is not { } here)
-        {
-            return UseCaseResult.Invalid<PagedResult<SharedBookDto>>(new Dictionary<string, string[]>
-            {
-                ["location"] = ["Bitte zuerst im Profil einen Standort festlegen."],
-            });
-        }
+            return NoLocation<PagedResult<SharedBookDto>>();
 
-        var radius = Math.Clamp(query.RadiusKm, 1, NearbyQuery.MaxRadiusKm);
-        var degrees = radius / Geo.KmPerDegree + 0.01;
-        var candidates = await community.People
-            .Where(p => p.Longitude != null && p.Latitude >= here.Latitude - degrees && p.Latitude <= here.Latitude + degrees)
-            .Select(p => new { p.Id, p.Latitude, p.Longitude })
-            .ToListAsync(cancellationToken);
-        var owners = candidates
-            .Where(p => Community.Distance(here, p.Latitude, p.Longitude) <= radius)
-            .Select(p => p.Id)
-            .ToList();
-
-        // On a small area the earth is flat, which is precise enough for sorting
-        var (latitude, longitude) = here;
-        var stretch = Math.Cos(double.DegreesToRadians(latitude));
-        var books = community.Books.Where(b => owners.Contains(b.OwnerId))
-            .OrderBy(b =>
-                (b.Owner!.Latitude!.Value - latitude) * (b.Owner.Latitude.Value - latitude)
-                + (b.Owner.Longitude!.Value - longitude) * stretch * ((b.Owner.Longitude.Value - longitude) * stretch))
-            .ThenBy(b => b.Title).ThenBy(b => b.Id);
-
+        var books = await community.NearbyBooksAsync(here, query.RadiusKm, cancellationToken);
         return UseCaseResult.Success(await PageAsync(books, query.Search, query.Skip, query.Take, here, cancellationToken));
     }
 
@@ -75,6 +51,11 @@ public sealed class SharedBooksUseCase(
         var here = await community.MyLocationAsync(cancellationToken);
         return UseCaseResult.Success(await PageAsync(books, query.Search, query.Skip, query.Take, here, cancellationToken));
     }
+
+    internal static UseCaseResult<T> NoLocation<T>() => UseCaseResult.Invalid<T>(new Dictionary<string, string[]>
+    {
+        ["location"] = ["Bitte zuerst im Profil einen Standort festlegen."],
+    });
 
     private static async Task<PagedResult<SharedBookDto>> PageAsync(
         IOrderedQueryable<Book> books, string? search, int skip, int take, GeoPoint? here, CancellationToken cancellationToken)

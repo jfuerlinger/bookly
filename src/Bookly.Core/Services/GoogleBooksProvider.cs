@@ -101,6 +101,7 @@ public sealed class GoogleBooksProvider(
             Language = vol.GetPropertyOrDefault("language"),
             PageCount = vol.TryGetProperty("pageCount", out var pages) && pages.TryGetInt32(out var pc) && pc > 0 ? pc : null,
             Description = vol.GetPropertyOrDefault("description"),
+            Genres = GenreMapper.FromSubjects(vol.GetStrings("categories")),
             CoverSmallUrl = coverSmall,
             CoverMediumUrl = coverMedium,
             CoverLargeUrl = coverLarge,

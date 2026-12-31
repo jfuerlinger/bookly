@@ -20,6 +20,15 @@ public class Book
     public int? PageCount { get; set; }
     public string? Description { get; set; }
 
+    public List<Genre> Genres { get; set; } = [];
+    /// <summary>
+    /// When the catalogs may be asked for genres (again). Null means at once,
+    /// <see cref="Never"/> not at all, because the user has chosen them.
+    /// </summary>
+    public DateTime? GenresRetryAtUtc { get; set; }
+
+    public static readonly DateTime Never = new(9999, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
     public string? CoverSmallUrl { get; set; }
     public string? CoverMediumUrl { get; set; }
     public string? CoverLargeUrl { get; set; }

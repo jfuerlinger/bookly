@@ -35,6 +35,31 @@ public sealed class Community(BooklyDbContext dbContext, CurrentUser user)
         }
     }
 
+    /// <summary>Books of people within the radius, the nearest first.</summary>
+    public async Task<IOrderedQueryable<Book>> NearbyBooksAsync(
+        GeoPoint here, int radiusKm, CancellationToken cancellationToken)
+    {
+        var radius = Math.Clamp(radiusKm, 1, NearbyQuery.MaxRadiusKm);
+        var degrees = radius / Geo.KmPerDegree + 0.01;
+        var candidates = await People
+            .Where(p => p.Longitude != null && p.Latitude >= here.Latitude - degrees && p.Latitude <= here.Latitude + degrees)
+            .Select(p => new { p.Id, p.Latitude, p.Longitude })
+            .ToListAsync(cancellationToken);
+        var owners = candidates
+            .Where(p => Distance(here, p.Latitude, p.Longitude) <= radius)
+            .Select(p => p.Id)
+            .ToList();
+
+        // On a small area the earth is flat, which is precise enough for sorting
+        var (latitude, longitude) = here;
+        var stretch = Math.Cos(double.DegreesToRadians(latitude));
+        return Books.Where(b => owners.Contains(b.OwnerId))
+            .OrderBy(b =>
+                (b.Owner!.Latitude!.Value - latitude) * (b.Owner.Latitude.Value - latitude)
+                + (b.Owner.Longitude!.Value - longitude) * stretch * ((b.Owner.Longitude.Value - longitude) * stretch))
+            .ThenBy(b => b.Title).ThenBy(b => b.Id);
+    }
+
     public Task<bool> IsVisibleAsync(int personId, CancellationToken cancellationToken) =>
         People.AnyAsync(p => p.Id == personId, cancellationToken);
 
@@ -102,6 +127,7 @@ public sealed class Community(BooklyDbContext dbContext, CurrentUser user)
             Language = b.Language,
             PageCount = b.PageCount,
             Description = b.Description,
+            Genres = b.Genres,
             IsLent = b.LentTo != null,
             OwnerId = b.OwnerId,
             OwnerName = b.Owner!.Name!,

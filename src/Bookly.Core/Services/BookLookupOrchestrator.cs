@@ -68,6 +68,7 @@ public sealed class BookLookupOrchestrator(
             Language = first.Language ?? other.Language,
             PageCount = first.PageCount ?? other.PageCount,
             Description = first.Description ?? other.Description,
+            Genres = first.Genres.Count > 0 ? first.Genres : other.Genres,
             CoverSmallUrl = hasCover ? first.CoverSmallUrl : other.CoverSmallUrl,
             CoverMediumUrl = hasCover ? first.CoverMediumUrl : other.CoverMediumUrl,
             CoverLargeUrl = hasCover ? first.CoverLargeUrl : other.CoverLargeUrl,

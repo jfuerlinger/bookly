@@ -44,6 +44,9 @@ public sealed class BookRepository : IBookRepository
         if (query.PublishedOnly)
             books = books.Where(b => b.IsPublished);
 
+        if (query.UnratedOnly)
+            books = books.Where(b => b.Status == ReadingStatus.Finished && b.Rating == null);
+
         books = books.Matching(query.Search);
 
         var totalCount = await books.CountAsync(cancellationToken);
