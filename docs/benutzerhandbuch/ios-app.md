@@ -6,6 +6,10 @@ Die Bookly-App zeigt dieselbe Bibliothek wie die Website. Was du in der einen ä
 
 Die App gibt es nicht im App Store. Wie sie auf das iPhone kommt, steht in der [Anleitung zur Installation](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md).
 
+Du erkennst die App am Bücherregal, das du auch von der Anmeldeseite kennst. Im dunklen Modus wird das App-Symbol dunkel.
+
+<img src="bilder/ios-symbol.png" alt="Das App-Symbol mit dem Bücherregal, links hell und rechts dunkel" width="300">
+
 ## Anmelden
 
 1. Gib beim ersten Start die Adresse deiner Bibliothek ein, dieselbe wie im Browser.
