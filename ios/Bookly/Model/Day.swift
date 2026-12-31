@@ -34,6 +34,9 @@ nonisolated struct Day: Hashable, Sendable {
 
     var longText: String { date.formatted(.dateTime.day().month(.wide).year().locale(.bookly)) }
 
+    /// Kataloge kennen oft nur das Jahr und liefern dann den 1. Jänner.
+    var publishedText: String { month == 1 && day == 1 ? String(year) : longText }
+
     private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current

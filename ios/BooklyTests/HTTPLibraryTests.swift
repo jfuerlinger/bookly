@@ -58,6 +58,30 @@ struct HTTPLibraryTests {
         #expect(session.login?.credentials?.accessToken == "new")
     }
 
+    @Test func missingPersonIsNotCalledABook() async {
+        let (library, _, _) = make { _ in (404, #"{"title":"Not Found","status":404}"#) }
+
+        let error = await #expect(throws: LibraryError.self) { try await library.person(id: 7) }
+        #expect(error == LibraryError(kind: .notFound, message: "Diese Person gibt es nicht (mehr)."))
+    }
+
+    @Test func suspendedAccountLearnsTheReason() async {
+        let (library, _, session) = make { _ in (403, #"{"detail":"Dieses Konto ist gesperrt."}"#) }
+
+        let error = await #expect(throws: LibraryError.self) { try await library.profile() }
+        #expect(error?.message == "Dieses Konto ist gesperrt.")
+        #expect(session.login != nil)
+    }
+
+    @Test func visibilityIsKeptUnlessChanged() async throws {
+        let known = Sample.book.replacing(#""lentOn":null"#, with: #""lentOn":null,"isPublished":true"#)
+        let (library, server, _) = make { _ in (200, known) }
+
+        let book = try await library.book(id: 12)
+        _ = try await library.update(id: 12, BookInput(book))
+        #expect(server.requests.last?.bodyText.contains(#""isPublished":true"#) == true)
+    }
+
     @Test(arguments: [401, 302]) func lostLoginLeadsBackToSignIn(status: Int) async {
         let (library, _, session) = make { request in
             request.url?.path() == "/token" ? (200, #"{"access_token":"new"}"#) : (status, "")

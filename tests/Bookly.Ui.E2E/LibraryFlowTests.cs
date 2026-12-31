@@ -46,6 +46,35 @@ public class LibraryFlowTests : BooklyPageTest
         await Expect(Page).ToHaveURLAsync(new Regex("/hilfe/finden$"));
     }
 
+    [TestCase(1280, ".app-bar")]
+    [TestCase(390, ".app-nav")]
+    public async Task LostConnection_ShowsOnlyThinLightInNavigation_UntilItIsBack(int width, string bar)
+    {
+        await Page.SetViewportSizeAsync(width, 800);
+        var connection = await ControlConnectionAsync(Page);
+        await Page.GotoAsync(UiBaseUrl);
+        // Blazor moves the focus to the heading once the page is open
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Meine Bibliothek" })).ToBeFocusedAsync();
+        var search = Page.GetByLabel("Bibliothek durchsuchen");
+        await search.FocusAsync();
+        Task<string> LightAsync() => Page.Locator(bar).EvaluateAsync<string>(
+            "e => { const s = getComputedStyle(e, '::after'); return `${s.content} ${s.height} ${s.bottom} ${s.animationName}`; }");
+
+        await connection.BreakAsync();
+        await Expect(Page.GetByRole(AriaRole.Status).Filter(new() { HasText = "Verbindung wird wiederhergestellt" })).ToHaveCountAsync(1);
+        Assert.That(await LightAsync(), Is.EqualTo("\"\" 2px 0px scanner"));
+        await Expect(Page.Locator("dialog[open]")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("main")).ToHaveJSPropertyAsync("inert", true);
+        Assert.That(await Page.EvaluateAsync<bool>("document.documentElement.scrollWidth > innerWidth"), Is.False);
+
+        connection.Restore();
+        await Expect(Page.Locator("main")).ToHaveJSPropertyAsync("inert", false, new() { Timeout = 15_000 });
+        Assert.That(await LightAsync(), Does.StartWith("none"));
+        await Expect(search).ToBeFocusedAsync();
+        await search.FillAsync(UniqueTitle("gibt es nicht"));
+        await Expect(Page).ToHaveURLAsync(new Regex("q="));
+    }
+
     [Test]
     public async Task Navigation_OnPhone_KeepsSpaceAroundLabels()
     {

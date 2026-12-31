@@ -69,8 +69,10 @@ final class HTTPLibrary: LibraryService {
 
     // MARK: - Anfragen
 
-    private func send(
-        _ method: String, _ path: String, query: [URLQueryItem] = [], body: (any Encodable)? = nil
+    /// - Parameter missing: Meldung, wenn es das Gesuchte nicht (mehr) gibt.
+    func send(
+        _ method: String, _ path: String, query: [URLQueryItem] = [], body: (any Encodable)? = nil,
+        missing: String = "Dieses Buch gibt es nicht (mehr)."
     ) async throws -> (data: Data, status: Int) {
         var components = URLComponents(url: server.appending(path: "api/library/\(path)"), resolvingAgainstBaseURL: false)!
         if !query.isEmpty {
@@ -85,10 +87,10 @@ final class HTTPLibrary: LibraryService {
             request.httpBody = try JSON.encoder.encode(body)
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        return try await send(request)
+        return try await send(request, missing: missing)
     }
 
-    private func send(_ request: URLRequest) async throws -> (data: Data, status: Int) {
+    private func send(_ request: URLRequest, missing: String = "Nicht gefunden.") async throws -> (data: Data, status: Int) {
         let token = try await session.accessToken()
         var (data, response) = try await transport(request.authorized(with: token))
 
@@ -101,11 +103,11 @@ final class HTTPLibrary: LibraryService {
             session.expire()
             throw LibraryError.signedOut
         }
-        guard (200..<300).contains(response.statusCode) else { throw Self.error(data, response) }
+        guard (200..<300).contains(response.statusCode) else { throw Self.error(data, response, missing: missing) }
         return (data, response.statusCode)
     }
 
-    private func decode<T: Decodable>(_ data: Data) throws -> T {
+    func decode<T: Decodable>(_ data: Data) throws -> T {
         do {
             return try JSON.decoder.decode(T.self, from: data)
         } catch {
@@ -114,7 +116,7 @@ final class HTTPLibrary: LibraryService {
         }
     }
 
-    private static func error(_ data: Data, _ response: HTTPURLResponse) -> LibraryError {
+    private static func error(_ data: Data, _ response: HTTPURLResponse, missing: String) -> LibraryError {
         struct Problem: Decodable {
             var detail: String?
             var errors: [String: [String]]?
@@ -125,15 +127,15 @@ final class HTTPLibrary: LibraryService {
 
         return switch response.statusCode {
         case 404:
-            LibraryError(kind: .notFound, message: problem?.detail ?? "Dieses Buch gibt es nicht (mehr).")
+            LibraryError(kind: .notFound, message: problem?.detail ?? missing)
         case 502...504:
             .offline
         case 403:
-            LibraryError(kind: .rejected, message: "Dieses Konto hat keinen Zugang zur Bibliothek.")
+            LibraryError(kind: .rejected, message: problem?.detail ?? "Dieses Konto hat keinen Zugang zur Bibliothek.")
         default:
             LibraryError(
                 kind: .rejected,
-                message: firstFieldError ?? "Das hat leider nicht geklappt. Bitte noch einmal versuchen.",
+                message: firstFieldError ?? problem?.detail ?? "Das hat leider nicht geklappt. Bitte noch einmal versuchen.",
                 fieldErrors: fields)
         }
     }

@@ -10,6 +10,13 @@ extension Color {
     static let primarySoft = Color(light: 0xE3E8F0, dark: 0x2A3444)
     static let neutralSoft = Color(light: 0xECEEF1, dark: 0x20252B)
 
+    private static let identities: [UInt32] = [0x4F5F7D, 0x75566C, 0x466A68, 0x7D6148, 0x565F6B]
+
+    /// Dasselbe Buch und dieselbe Person bekommen immer dieselbe Farbe.
+    static func identity(_ id: Int) -> Color {
+        Color(hex: identities[abs(id) % identities.count])
+    }
+
     init(light: UInt32, dark: UInt32) {
         let light = UIColor(hex: light)
         let dark = UIColor(hex: dark)
@@ -42,6 +49,14 @@ struct Badge: View {
     init(lentTo name: String) {
         text = "bei \(name)"
         color = .warning
+    }
+
+    /// Bei Büchern anderer erfährt niemand, wer es gerade hat.
+    static let lent = Badge(text: "verliehen", color: .warning)
+
+    private init(text: String, color: Color) {
+        self.text = text
+        self.color = color
     }
 
     var body: some View {

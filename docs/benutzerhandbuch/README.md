@@ -33,7 +33,7 @@ Die Tour erscheint nur einmal. Noch einmal ansehen kannst du sie jederzeit in de
 | [Bücher teilen und entdecken](entdecken.md) | Bücher veröffentlichen, Bücher in der Nähe finden |
 | [Freunde und Nachrichten](freunde-und-nachrichten.md) | Freunde hinzufügen, chatten, jemanden sperren |
 | [Konto und Sicherheit](konto-und-sicherheit.md) | Jemanden melden, Konto löschen, Grenzen, Datenschutz |
-| [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Widget für den schnellen Scan |
+| [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Bücher in der Nähe, Nachrichten, Widget für den schnellen Scan |
 | [Kommandozeile und KI-Assistenten](kommandozeile-und-ki.md) | Das Programm `bookly`, Bookly mit Claude verbinden |
 
 ## Die Bereiche
@@ -57,6 +57,12 @@ Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 | Hell | Dunkel |
 |---|---|
 | <img src="bilder/bibliothek-handy.png" alt="Bibliothek am Handy, hell" width="300"> | <img src="bilder/bibliothek-dunkel.png" alt="Bibliothek am Handy, dunkel" width="300"> |
+
+## Wenn die Verbindung kurz weg ist
+
+Läuft am unteren Rand der Navigation ein feines rotes Licht hin und her, hat Bookly gerade keine Verbindung, zum Beispiel im Funkloch oder nachdem das Handy gesperrt war. Du musst nichts tun: Bookly verbindet sich von selbst wieder, dann verschwindet das Licht. Bis dahin kannst du weiterlesen, aber nichts antippen oder eingeben, damit keine Eingabe verloren geht.
+
+<img src="bilder/verbindung.png" alt="Navigation am Handy mit dem roten Lauflicht am unteren Rand" width="390">
 
 ## Bookly als App am Startbildschirm
 

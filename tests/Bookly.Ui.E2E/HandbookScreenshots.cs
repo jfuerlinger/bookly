@@ -62,6 +62,20 @@ public class HandbookScreenshots : BooklyPageTest
     }
 
     [Test]
+    public async Task LostConnection()
+    {
+        var page = await OpenAsync(Phone);
+        var connection = await ControlConnectionAsync(page);
+        await ShowAsync(page, "/", "Meine Bibliothek");
+        await connection.BreakAsync();
+        await Expect(page.Locator("html")).ToHaveClassAsync("is-reconnecting");
+        // Hold the running light where it is easy to see
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
+        await page.AddStyleTagAsync(new() { Content = ".app-nav::after { animation-play-state: paused !important; animation-delay: -0.8s !important; }" });
+        await page.Locator(".app-nav").ScreenshotAsync(new() { Path = PicturePath("verbindung") });
+    }
+
+    [Test]
     public async Task Search()
     {
         var page = await OpenAsync(DesktopWithHeight(620));

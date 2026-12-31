@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 
@@ -56,4 +57,31 @@ public abstract class BooklyPageTest : PageTest
           return stream;
         };
         """);
+
+    /// <summary>Makes the connection to the server breakable. Call it before opening a page.</summary>
+    protected static async Task<ServerConnection> ControlConnectionAsync(IPage page)
+    {
+        var connection = new ServerConnection();
+        await page.RouteWebSocketAsync(new Regex("/_blazor"), socket =>
+        {
+            socket.ConnectToServer();
+            connection.Socket = socket;
+        });
+        await page.RouteAsync(new Regex("/_blazor/negotiate"), route => connection.IsDown ? route.AbortAsync() : route.ContinueAsync());
+        return connection;
+    }
+
+    protected sealed class ServerConnection
+    {
+        internal IWebSocketRoute? Socket { get; set; }
+        internal bool IsDown { get; private set; }
+
+        public async Task BreakAsync()
+        {
+            IsDown = true;
+            await Socket!.CloseAsync();
+        }
+
+        public void Restore() => IsDown = false;
+    }
 }
