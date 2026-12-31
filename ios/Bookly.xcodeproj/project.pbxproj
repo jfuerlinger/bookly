@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D4D3E1978FBBF285136D5300 /* BooklyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 36D16F8FB2763862046E8B1A /* BooklyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9560FA24BB8DFA35273C0927 /* BooklyShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1C782D80251759B09BC5604E /* BooklyShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -18,6 +19,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				D4D3E1978FBBF285136D5300 /* BooklyWidget.appex in Embed Foundation Extensions */,
+				9560FA24BB8DFA35273C0927 /* BooklyShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -46,6 +48,13 @@
 			remoteGlobalIDString = 492F9B0D55F3BF07C68E915E;
 			remoteInfo = Bookly;
 		};
+		00F17A1B4ABC327006D52C8D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 874F91A01A64B6A30CDAB3C3;
+			remoteInfo = BooklyShare;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -56,11 +65,50 @@
 		06CF9B5775BCF621072FED01 /* Bookly.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Bookly.xcconfig; sourceTree = "<group>"; };
 		2CC56E5505E4EA612E91780B /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
 		BB5944C6515D6D2B678426AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1C782D80251759B09BC5604E /* BooklyShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BooklyShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8F1089BCF95100B262076BC6 /* Share-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Share-Info.plist"; sourceTree = "<group>"; };
+		BF77CC2C10E5711790E5792E /* Share.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Share.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		694A5F7D72D5FA2FC361FE0C /* Exceptions for "Bookly" folder in "BooklyShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Model/Book.swift,
+				Model/Community.swift,
+				Model/Day.swift,
+				Model/Genre.swift,
+				Server/HTTPLibrary.swift,
+				Server/JSON.swift,
+				Server/LibraryService.swift,
+				Server/LoginStore.swift,
+				Server/OAuth.swift,
+				Server/Session.swift,
+				Server/Transport.swift,
+				Share/ShareModel.swift,
+				Share/ShareView.swift,
+				Share/SharedLinks.swift,
+				Shared/CoverStore.swift,
+				Shared/CoverView.swift,
+				Shared/Theme.swift,
+			);
+			target = 874F91A01A64B6A30CDAB3C3 /* BooklyShare */;
+		};
+		AD2ED35D15091794B0C35DAE /* Exceptions for "QuickScan" folder in "BooklyShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppInfo.swift,
+			);
+			target = 874F91A01A64B6A30CDAB3C3 /* BooklyShare */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		255087314FD00225412C9C84 /* Bookly */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				694A5F7D72D5FA2FC361FE0C /* Exceptions for "Bookly" folder in "BooklyShare" target */,
+			);
 			path = Bookly;
 			sourceTree = "<group>";
 		};
@@ -81,7 +129,15 @@
 		};
 		6B81DABC2B65CE4AB9BDB569 /* QuickScan */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AD2ED35D15091794B0C35DAE /* Exceptions for "QuickScan" folder in "BooklyShare" target */,
+			);
 			path = QuickScan;
+			sourceTree = "<group>";
+		};
+		7746EF6D6031B74A488F4B95 /* BooklyShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BooklyShare;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -115,6 +171,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		24A031F3624D6DCEF6E9E2BC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -124,6 +187,7 @@
 				255087314FD00225412C9C84 /* Bookly */,
 				6B81DABC2B65CE4AB9BDB569 /* QuickScan */,
 				01209B162040E9E3AED2DE52 /* BooklyWidget */,
+				7746EF6D6031B74A488F4B95 /* BooklyShare */,
 				14CE64732645D832C0EB6FCD /* BooklyTests */,
 				48A0E92697045F39BB2FDDCC /* BooklyUITests */,
 				2245023265AE4CF87D02C8B6 /* Config */,
@@ -137,6 +201,8 @@
 				06CF9B5775BCF621072FED01 /* Bookly.xcconfig */,
 				BB5944C6515D6D2B678426AB /* Info.plist */,
 				2CC56E5505E4EA612E91780B /* Widget-Info.plist */,
+				8F1089BCF95100B262076BC6 /* Share-Info.plist */,
+				BF77CC2C10E5711790E5792E /* Share.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -146,6 +212,7 @@
 			children = (
 				A61DF57771F4AC6287BF76F4 /* Bookly.app */,
 				36D16F8FB2763862046E8B1A /* BooklyWidget.appex */,
+				1C782D80251759B09BC5604E /* BooklyShare.appex */,
 				309306AB57B218F7A139D358 /* BooklyTests.xctest */,
 				18211E4FE9EBE76E78C89769 /* BooklyUITests.xctest */,
 			);
@@ -168,6 +235,7 @@
 			);
 			dependencies = (
 				05A368F165A64B6FFC4DE5F5 /* PBXTargetDependency */,
+				56D345A64AF952965DB8C33B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				255087314FD00225412C9C84 /* Bookly */,
@@ -197,6 +265,26 @@
 			name = BooklyWidget;
 			productName = BooklyWidget;
 			productReference = 36D16F8FB2763862046E8B1A /* BooklyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		874F91A01A64B6A30CDAB3C3 /* BooklyShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D7215FB7121B676214F7C1E /* Build configuration list for PBXNativeTarget "BooklyShare" */;
+			buildPhases = (
+				DAFE403E5E6446203410EB4F /* Sources */,
+				24A031F3624D6DCEF6E9E2BC /* Frameworks */,
+				3FEF00007BAD14523B5526AC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7746EF6D6031B74A488F4B95 /* BooklyShare */,
+			);
+			name = BooklyShare;
+			productName = BooklyShare;
+			productReference = 1C782D80251759B09BC5604E /* BooklyShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		427F87C34D74E4D6306FFD7B /* BooklyTests */ = {
@@ -257,6 +345,9 @@
 					AC6DF112B32FB86A4C10EBEA = {
 						CreatedOnToolsVersion = 26.0;
 					};
+					874F91A01A64B6A30CDAB3C3 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 					427F87C34D74E4D6306FFD7B = {
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = 492F9B0D55F3BF07C68E915E;
@@ -283,6 +374,7 @@
 			targets = (
 				492F9B0D55F3BF07C68E915E /* Bookly */,
 				AC6DF112B32FB86A4C10EBEA /* BooklyWidget */,
+				874F91A01A64B6A30CDAB3C3 /* BooklyShare */,
 				427F87C34D74E4D6306FFD7B /* BooklyTests */,
 				A03E1C06D1FC72EC55A7F9E1 /* BooklyUITests */,
 			);
@@ -312,6 +404,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9432C29628BCAB00ADEC0E6E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3FEF00007BAD14523B5526AC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -349,6 +448,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DAFE403E5E6446203410EB4F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -366,6 +472,11 @@
 			isa = PBXTargetDependency;
 			target = 492F9B0D55F3BF07C68E915E /* Bookly */;
 			targetProxy = 5BEBB07FBE4CBD9EB08D09DC /* PBXContainerItemProxy */;
+		};
+		56D345A64AF952965DB8C33B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 874F91A01A64B6A30CDAB3C3 /* BooklyShare */;
+			targetProxy = 00F17A1B4ABC327006D52C8D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -496,6 +607,34 @@
 			};
 			name = Release;
 		};
+		F0D47F002F27CB928AF9AC0A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BOOKLY_BUNDLE_ID).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		9033FCA20D758B63B6FCA792 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BOOKLY_BUNDLE_ID).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -540,6 +679,15 @@
 			buildConfigurations = (
 				D5D9D448FD4D29C89577EE7C /* Debug */,
 				F098991E6F677ADCC55343A1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7D7215FB7121B676214F7C1E /* Build configuration list for PBXNativeTarget "BooklyShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0D47F002F27CB928AF9AC0A /* Debug */,
+				9033FCA20D758B63B6FCA792 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -80,6 +80,16 @@ final class DemoLibrary: LibraryService {
         return ScanResult(book: book, isNew: true)
     }
 
+    /// Wie ihn die Amazon-App teilt.
+    static let sharedLink = URL(string: "https://www.amazon.de/dp/3596215226")!
+
+    func addFromAmazon(link: String, status: ReadingStatus) async throws -> ScanResult {
+        guard link.contains("3596215226") else {
+            throw LibraryError(kind: .rejected, message: "Das ist kein Link zu einem Buch bei Amazon.")
+        }
+        return try await scan(isbn: "9783596215225", status: status)
+    }
+
     func add(_ input: BookInput) async throws -> Book {
         let id = (books.map(\.id).max() ?? 0) + 1
         let book = apply(input, to: Book(id: id, normalizedIsbn: input.isbn, title: input.title, createdAtUtc: .now))

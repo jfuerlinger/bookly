@@ -51,6 +51,20 @@ final class LibraryModel {
         }
     }
 
+    /// Ersetzt die Liste nur, wenn anderswo Bücher dazugekommen oder verschwunden sind. Sonst bleibt die Stelle erhalten.
+    func refreshIfChanged() async {
+        guard books != nil, loadedQuery == query else { return }
+        let current = generation
+        guard let page = try? await service.books(query, skip: 0, take: Self.pageSize),
+              current == generation, page.totalCount != total
+        else { return }
+        // Überholt ein gerade laufendes Nachladen
+        generation += 1
+        books = page.items
+        total = page.totalCount
+        error = nil
+    }
+
     func loadMore() async {
         guard hasMore, !isLoadingMore, let shown = books else { return }
         isLoadingMore = true

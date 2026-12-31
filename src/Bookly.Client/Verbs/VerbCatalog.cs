@@ -71,6 +71,21 @@ public static partial class VerbCatalog
                 return new AddedBook(!created, book);
             },
         },
+        new("book", "add-from-amazon", "Buch über einen Link zu Amazon anlegen, die Buchdaten kommen aus den Katalogen")
+        {
+            Effect = VerbEffect.Add,
+            Endpoints = ["AddFromAmazon"],
+            Parameters =
+            [
+                new("link", "Link zum Buch bei Amazon, auch ein kurzer wie https://amzn.eu/d/…") { Required = true, Positional = true },
+                Status,
+            ],
+            ExecuteAsync = async (api, input, ct) =>
+            {
+                var (book, created) = await api.PostOrFindAsync<BookDto>("amazon-link", input.ToBody(), ct);
+                return new AddedBook(!created, book);
+            },
+        },
         new("book", "add-manual", "Buch von Hand anlegen, auch ohne ISBN")
         {
             Effect = VerbEffect.Add,

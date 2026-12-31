@@ -33,6 +33,7 @@ public sealed class ParityTests
 
     [Theory]
     [InlineData("book add-by-isbn", typeof(IsbnScanRequest))]
+    [InlineData("book add-from-amazon", typeof(AmazonLinkRequest))]
     [InlineData("book add-manual", typeof(AddBookManuallyRequest))]
     [InlineData("book update", typeof(BookInput))]
     [InlineData("book list", typeof(BookQuery))]

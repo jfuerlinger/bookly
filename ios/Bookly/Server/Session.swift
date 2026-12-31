@@ -74,7 +74,22 @@ final class Session {
         return try await task.value
     }
 
-    private func renew(_ credentials: OAuth.Credentials) async throws -> String {
+    /// Die App und die Teilen-Erweiterung verwenden dieselbe Anmeldung. Hat die andere sie inzwischen erneuert,
+    /// ist das eigene Refresh-Token verbraucht und nur noch das gespeicherte gilt.
+    private func adoptStored(insteadOf credentials: OAuth.Credentials) -> OAuth.Credentials? {
+        guard let stored = store.load(), stored.server == login?.server,
+              let newer = stored.credentials, newer != credentials
+        else { return nil }
+        login = stored
+        return newer
+    }
+
+    private func renew(_ outdated: OAuth.Credentials) async throws -> String {
+        var credentials = outdated
+        if let newer = adoptStored(insteadOf: outdated) {
+            if newer.expiresAt.timeIntervalSinceNow > 30 { return newer.accessToken }
+            credentials = newer
+        }
         do {
             let renewed = try await OAuth(transport: transport).refresh(credentials)
             // Inzwischen abgemeldet?
@@ -83,6 +98,7 @@ final class Session {
             use(current)
             return renewed.accessToken
         } catch is OAuth.Rejected {
+            if let newer = adoptStored(insteadOf: credentials) { return newer.accessToken }
             expire()
             throw LibraryError.signedOut
         }

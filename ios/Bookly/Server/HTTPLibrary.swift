@@ -43,6 +43,15 @@ final class HTTPLibrary: LibraryService {
         return ScanResult(book: try decode(answer.data), isNew: answer.status == 201)
     }
 
+    func addFromAmazon(link: String, status: ReadingStatus) async throws -> ScanResult {
+        struct Request: Encodable {
+            var link: String
+            var status: ReadingStatus
+        }
+        let answer = try await send("POST", "amazon-link", body: Request(link: link, status: status))
+        return ScanResult(book: try decode(answer.data), isNew: answer.status == 201)
+    }
+
     func add(_ input: BookInput) async throws -> Book {
         try await decode(send("POST", "books", body: input).data)
     }

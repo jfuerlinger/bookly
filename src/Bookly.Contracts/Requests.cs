@@ -10,6 +10,13 @@ public sealed record IsbnScanRequest
     public List<string>? Authors { get; init; }
 }
 
+public sealed record AmazonLinkRequest
+{
+    /// <summary>Link zum Buch bei Amazon, auch ein kurzer aus der App. Text rundherum stört nicht.</summary>
+    public string? Link { get; init; }
+    public ReadingStatus Status { get; init; }
+}
+
 /// <summary>Alle vom Benutzer bearbeitbaren Felder eines Buchs.</summary>
 public record BookInput
 {

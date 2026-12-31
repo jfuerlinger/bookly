@@ -5,6 +5,8 @@ protocol LibraryService {
     func books(_ query: BookQuery, skip: Int, take: Int) async throws -> BookPage
     func book(id: Int) async throws -> Book
     func scan(isbn: String, status: ReadingStatus) async throws -> ScanResult
+    /// - Parameter link: geteilter Link zu Amazon, auch ein kurzer; mehrere sind durch Leerzeichen getrennt.
+    func addFromAmazon(link: String, status: ReadingStatus) async throws -> ScanResult
     func add(_ input: BookInput) async throws -> Book
     func update(id: Int, _ input: BookInput) async throws -> Book
     func delete(id: Int) async throws

@@ -139,6 +139,33 @@ nonisolated final class BooklyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["9 Bücher veröffentlicht."].waitForExistence(timeout: 5))
     }
 
+    @MainActor func testSharedBook() {
+        launch("-share")
+        XCTAssertTrue(app.staticTexts["In deine Bibliothek aufgenommen"].waitForExistence(timeout: 20))
+        capture("17-teilen")
+        app.buttons["Lieber auf die Merkliste"].tap()
+        XCTAssertTrue(app.staticTexts["Steht auf deiner Merkliste"].waitForExistence(timeout: 5))
+    }
+
+    /// Das echte Teilen-Menü: Die Erweiterung ist da, startet und findet die Anmeldung der App.
+    @MainActor func testShareSheetOpensTheExtension() {
+        launch("-share-sheet")
+        XCTAssertTrue(app.buttons["Anmelden"].waitForExistence(timeout: 20))
+        app.buttons["Anmelden"].tap()
+        defer { app.buttons["Abmelden"].tap() }
+
+        app.buttons["Teilen"].tap()
+        let target = app.cells["Büchernachbar"].firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 20), app.debugDescription)
+        capture("18-teilen-menue")
+        target.tap()
+
+        let answer = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'nicht erreichbar'")).firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 30), app.debugDescription)
+        app.buttons["Fertig"].tap()
+        XCTAssertTrue(answer.waitForNonExistence(timeout: 10))
+    }
+
     @MainActor func testSignInIsTheFirstScreen() {
         launch()
         XCTAssertTrue(app.textFields["server"].waitForExistence(timeout: 20))

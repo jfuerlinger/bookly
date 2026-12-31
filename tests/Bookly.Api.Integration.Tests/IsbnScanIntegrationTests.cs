@@ -108,4 +108,37 @@ public sealed class IsbnScanIntegrationTests(PostgresContainer postgres) : ApiTe
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task AmazonLink_AddsTheBookToTheOwnLibraryOnly()
+    {
+        using var anna = CreateClientFor("anna@example.com");
+        using var bert = CreateClientFor("bert@example.com");
+        var request = new AmazonLinkRequest
+        {
+            Link = "Schau mal: https://www.amazon.de/Buch/dp/0306406152?ref_=share", Status = ReadingStatus.Wishlist,
+        };
+
+        var added = await anna.PostAsJsonAsync("/api/library/amazon-link", request, Ct);
+        var again = await anna.PostAsJsonAsync("/api/library/amazon-link", request, Ct);
+
+        Assert.Equal((HttpStatusCode.Created, HttpStatusCode.OK), (added.StatusCode, again.StatusCode));
+        var book = (await added.Content.ReadFromJsonAsync<BookDto>(Ct))!;
+        Assert.Equal(("9780306406157", ReadingStatus.Wishlist), (book.NormalizedIsbn, book.Status));
+        Assert.Empty((await bert.GetFromJsonAsync<PagedResult<BookDto>>("/api/library/books", Ct))!.Items);
+        Assert.Equal(HttpStatusCode.Created, (await bert.PostAsJsonAsync("/api/library/amazon-link", request, Ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null, 400, "Bitte einen Link")]
+    [InlineData("https://example.com/dp/0306406152", 400, "kein Link zu einem Buch bei Amazon")]
+    // Amazon is switched off in the tests
+    [InlineData("https://amzn.eu/d/0aBcDeF", 424, "Amazon verrät gerade nicht")]
+    public async Task AmazonLink_ThatDoesNotWork_SaysWhy(string? link, int status, string message)
+    {
+        var response = await Client.PostAsJsonAsync("/api/library/amazon-link", new AmazonLinkRequest { Link = link }, Ct);
+
+        Assert.Equal(status, (int)response.StatusCode);
+        Assert.Contains(message, System.Text.RegularExpressions.Regex.Unescape(await response.Content.ReadAsStringAsync(Ct)));
+    }
 }

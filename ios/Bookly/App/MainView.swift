@@ -53,6 +53,8 @@ struct MainView: View {
         }
         // Neue Nachrichten, solange die App offen ist
         .task(id: scenePhase) {
+            // Aus dem Teilen-Menü einer anderen App kann inzwischen ein Buch dazugekommen sein
+            if scenePhase == .active { await library.refreshIfChanged() }
             while scenePhase == .active, !Task.isCancelled {
                 await community.refresh()
                 try? await Task.sleep(for: .seconds(20))
