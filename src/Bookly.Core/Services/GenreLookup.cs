@@ -13,7 +13,7 @@ public sealed class GenreLookup(IEnumerable<IBookMetadataProvider> providers, IL
     {
         var failed = false;
         // Amazon delivers no genres and must not be asked without need
-        foreach (var provider in providers.Where(p => p is not AmazonProvider))
+        foreach (var provider in providers.Where(p => p is not AmazonProvider).OrderByDescending(p => p.KnowsBest(isbn)))
         {
             try
             {

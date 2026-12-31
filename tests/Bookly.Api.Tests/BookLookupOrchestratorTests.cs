@@ -116,9 +116,24 @@ public class BookLookupOrchestratorTests
         Assert.Null(result);
     }
 
-    private sealed class FakeProvider(string name, BookMetadata? result) : IBookMetadataProvider
+    [Theory]
+    [InlineData(true, "Second")]
+    [InlineData(false, "First")]
+    public async Task LookupAsync_ProviderThatKnowsTheIsbnBest_GoesFirst(bool knowsBest, string expected)
+    {
+        var first = new FakeProvider("First", new BookMetadata { Title = "First", Source = "First" });
+        var second = new FakeProvider("Second", new BookMetadata { Title = "Second", Source = "Second" }, knowsBest);
+
+        var result = await new BookLookupOrchestrator([first, second], NullLogger<BookLookupOrchestrator>.Instance)
+            .LookupAsync("9783161484100", TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, result?.Title);
+    }
+
+    private sealed class FakeProvider(string name, BookMetadata? result, bool knowsBest = false) : IBookMetadataProvider
     {
         public string SourceName => name;
+        public bool KnowsBest(string isbn) => knowsBest;
         public bool WasCalled { get; private set; }
 
         public Task<BookMetadata?> LookupAsync(string isbn, CancellationToken cancellationToken = default)
