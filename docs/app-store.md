@@ -105,13 +105,13 @@ VERLEIHEN OHNE VERGESSEN
 Trag ein, wer sich ein Buch ausgeborgt hat. Du siehst jederzeit, was wo ist und seit wann.
 
 BÜCHER IN DER NÄHE
-Wenn du möchtest, zeigst du einzelne Bücher anderen in deiner Umgebung und findest ihre. Im Chat fragst du nach und machst dir alles Weitere selbst aus.
+Wenn du möchtest, zeigst du einzelne Bücher anderen in deiner Umgebung und findest ihre. Im Chat fragst du nach und machst dir alles Weitere selbst aus. Unter „Für dich“ stehen Bücher, die zu deinen Bewertungen passen, immer mit dem Grund dafür.
 
 DEINE DATEN GEHÖREN DIR
 • Alles ist privat, bis du ein Buch selbst veröffentlichst
 • Andere sehen nur die ungefähre Entfernung, nie deinen Standort
 • Personen kannst du sperren und melden
-• Keine Werbung und keine Auswertung deines Verhaltens
+• Keine Werbung. Empfehlungen entstehen nur aus deinen eigenen Bewertungen, und nur du siehst sie
 • Dein Konto löschst du direkt in der App
 
 SCHNELL ZUR HAND
@@ -140,7 +140,7 @@ Der Workflow [iOS Store-Bilder](../.github/workflows/ios-store.yml) erzeugt sie 
 
 ## Datenschutzangaben
 
-Unter **App-Datenschutz**: Ja, die App erfasst Daten. Alle folgenden Angaben sind **mit der Identität verknüpft**, dienen nur der **App-Funktionalität** und **nicht dem Tracking**. Sie entsprechen `ios/Bookly/PrivacyInfo.xcprivacy`, Änderungen immer an beiden Stellen machen.
+Unter **App-Datenschutz**: Ja, die App erfasst Daten. Alle folgenden Angaben sind **mit der Identität verknüpft**, dienen der **App-Funktionalität** und **nicht dem Tracking**. Standort und Benutzerinhalte dienen zusätzlich der **Produktpersonalisierung**, weil die Empfehlungen aus Bewertungen, Merkliste und Umkreis entstehen. Sie entsprechen `ios/Bookly/PrivacyInfo.xcprivacy`, Änderungen immer an beiden Stellen machen.
 
 | Datentyp | Warum |
 |---|---|
@@ -148,7 +148,7 @@ Unter **App-Datenschutz**: Ja, die App erfasst Daten. Alle folgenden Angaben sin
 | Benutzer-ID | Konto und Name im Profil |
 | Ungefährer Standort | Bücher in der Nähe, auf rund einen Kilometer gerundet |
 | E-Mails oder Textnachrichten | Chat |
-| Andere Benutzerinhalte | Bücher, Notizen, Meldungen |
+| Andere Benutzerinhalte | Bücher, Bewertungen, Notizen, Meldungen |
 
 ## Altersfreigabe
 

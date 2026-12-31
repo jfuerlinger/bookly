@@ -156,7 +156,7 @@ nonisolated final class BooklyUITests: XCTestCase {
         capture("store-2-buch")
 
         openTab("Entdecken")
-        XCTAssertTrue(app.staticTexts["4 Bücher rund um Linz"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["5 Bücher rund um Linz"].waitForExistence(timeout: 20))
         capture("store-3-entdecken")
 
         openTab("Nachrichten")
