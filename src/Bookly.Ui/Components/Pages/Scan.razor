@@ -1,5 +1,6 @@
 @page "/scan"
 @inject LibraryClient Library
+@inject WelcomeTour Tour
 
 <PageTitle>Scannen – Bookly</PageTitle>
 
@@ -8,7 +9,7 @@
     <p class="muted">Halte den Strichcode vor die Kamera. Du kannst ein Buch nach dem anderen scannen.</p>
 </header>
 
-<div class="card form scan">
+<div class="card form scan" data-tour="scan">
     <fieldset class="segmented">
         <legend>Aufnehmen in</legend>
         <label><input type="radio" name="target" checked="@(_target == ReadingStatus.Unread)" @onchange="() => _target = ReadingStatus.Unread" /><span>Bibliothek</span></label>
@@ -83,6 +84,12 @@
     private ReadingStatus _target = ReadingStatus.Unread;
     private BarcodeCamera? _camera;
     private string? _isbn;
+
+    protected override void OnInitialized()
+    {
+        if (Tour.Step is not null)
+            _scans.Add(new ScanEntry("") { Book = TourSamples.Library[0], IsNew = true });
+    }
 
     private async Task SubmitAsync()
     {

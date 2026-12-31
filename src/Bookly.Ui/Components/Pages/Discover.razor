@@ -30,7 +30,7 @@ else
             <input type="search" class="input" placeholder="Titel, Autor oder ISBN" aria-label="Bücher in der Nähe durchsuchen"
                    value="@_searchText" @oninput="OnSearchInputAsync" />
         </div>
-        <select class="input sort" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
+        <select class="input sort" data-tour="radius" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
             @foreach (var km in Radii)
             {
                 <option value="@km">im Umkreis von @km km</option>

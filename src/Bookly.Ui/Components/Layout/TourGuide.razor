@@ -1,0 +1,78 @@
+@implements IAsyncDisposable
+@inject Inbox Inbox
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+
+@* The page below is inert, so nothing in it can be changed by accident *@
+<div class="tour" @onkeydown="OnKeyDown">
+    <div class="tour-spot" @ref="_spot" hidden></div>
+    <section class="card tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" @ref="_card">
+        <p class="muted">@(Step.Number == 1 ? "Willkommen bei Bookly" : "Willkommenstour") · @Step.Number von @WelcomeTour.Steps.Count</p>
+        <h2 id="tour-title" tabindex="-1" @ref="_heading">@Step.Title</h2>
+        <p>@Step.Text</p>
+        <div class="tour-actions">
+            @if (Step.Number < WelcomeTour.Steps.Count)
+            {
+                <a href="" class="button button-ghost">Überspringen</a>
+                <a href="@WelcomeTour.Steps[Step.Number].Url" class="button button-primary">Weiter</a>
+            }
+            else
+            {
+                <a href="profil" class="button button-ghost">Hier eintragen</a>
+                <a href="scan" class="button button-primary"><Icon Name="scan-barcode" /> Buch scannen</a>
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private ElementReference _spot;
+    private ElementReference _card;
+    private ElementReference _heading;
+    private IJSObjectReference? _module;
+    private int _shown;
+
+    [Parameter, EditorRequired] public TourStep Step { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_shown == Step.Number)
+            return;
+        _shown = Step.Number;
+
+        try
+        {
+            _module ??= await Js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["tour.js"]}");
+            await _module.InvokeVoidAsync("show", Step.Target, _spot, _card);
+            // Screen readers continue with the new step instead of staying on the button
+            await _heading.FocusAsync(preventScroll: true);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            // Without the spotlight the text still explains the page
+        }
+        if (firstRender)
+            await Inbox.FinishWelcomeTourAsync();
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            Navigation.NavigateTo("");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+            return;
+        try
+        {
+            await _module.InvokeVoidAsync("hide");
+            await _module.DisposeAsync();
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+            // The browser is gone and the tour with it
+        }
+    }
+}

@@ -65,7 +65,7 @@ else
         {
             <p>Noch kein Standort festgelegt.</p>
         }
-        <div class="actions">
+        <div class="actions" data-tour="location">
             <button type="button" class="button button-ghost" disabled="@_busy" @onclick="LocateAsync"><Icon Name="map-pin" /> @(_locating ? "Wird ermittelt …" : "Aktuellen Standort verwenden")</button>
             @if (_profile.Location is not null)
             {

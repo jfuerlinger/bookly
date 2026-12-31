@@ -34,6 +34,7 @@ builder.Services.AddScoped<Visitor>();
 builder.Services.AddScoped<CircuitHandler, Visitor.CircuitWatcher>();
 
 builder.Services.AddScoped<Inbox>();
+builder.Services.AddScoped<WelcomeTour>();
 builder.Services.AddHttpClient<LibraryClient>(ConfigureApiClient);
 builder.Services.AddHttpClient(nameof(BooklyApi), ConfigureApiClient).AddTypedClient((client, services) =>
 {
@@ -76,6 +77,9 @@ OwnLogin.Map(app);
 // The address contains a version, so a browser never has to ask twice for the same cover.
 app.MapGet("/covers/{id:int}", async (int id, LibraryClient library, HttpContext context, CancellationToken cancellationToken) =>
 {
+    if (TourSamples.CoverAddress(id) is { } sample)
+        return Results.LocalRedirect(sample);
+
     if (await library.GetCoverAsync(id, cancellationToken) is not var (content, contentType))
     {
         // An image request has no use for the "not found" page

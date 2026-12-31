@@ -7,8 +7,13 @@ public sealed partial class LibraryClient
 {
     private const string Api = "api/library";
 
-    public Task<ApiResult<ProfileDto>> GetProfileAsync(CancellationToken ct = default) =>
-        SendAsync<ProfileDto>(HttpMethod.Get, $"{Api}/profile", null, ct);
+    public async Task<ApiResult<ProfileDto>> GetProfileAsync(CancellationToken ct = default)
+    {
+        var result = await SendAsync<ProfileDto>(HttpMethod.Get, $"{Api}/profile", null, ct);
+        return _tour.Step?.Path == "entdecken" && result.Value is { } profile
+            ? result with { Value = profile with { Location = TourSamples.Location } }
+            : result;
+    }
 
     public Task<ApiResult<ProfileDto>> UpdateProfileAsync(ProfileInput input, CancellationToken ct = default) =>
         SendAsync<ProfileDto>(HttpMethod.Put, $"{Api}/profile", input, ct);
@@ -30,13 +35,17 @@ public sealed partial class LibraryClient
             HttpMethod.Put, $"{Books}/visibility", new VisibilityInput { IsPublished = isPublished }, ct);
 
     public Task<ApiResult<PagedResult<SharedBookDto>>> FindNearbyAsync(NearbyQuery query, CancellationToken ct = default) =>
-        SendAsync<PagedResult<SharedBookDto>>(
+        SamplePage(TourSamples.Offered, _tour.Step is not null) is { } samples
+            ? Task.FromResult(samples)
+            : SendAsync<PagedResult<SharedBookDto>>(
             HttpMethod.Get,
             WithQuery($"{Api}/nearby", ("search", query.Search), ("radiusKm", query.RadiusKm), ("skip", query.Skip), ("take", query.Take)),
             null, ct);
 
     public Task<ApiResult<SharedBookDto>> GetSharedAsync(int id, CancellationToken ct = default) =>
-        SendAsync<SharedBookDto>(HttpMethod.Get, $"{Api}/shared/{id}", null, ct);
+        _tour.Step is not null
+            ? Task.FromResult(Sample(TourSamples.Offered.FirstOrDefault(b => b.Id == id)))
+            : SendAsync<SharedBookDto>(HttpMethod.Get, $"{Api}/shared/{id}", null, ct);
 
     public Task<ApiResult<PagedResult<PersonDto>>> FindPeopleAsync(string? search, CancellationToken ct = default) =>
         SendAsync<PagedResult<PersonDto>>(HttpMethod.Get, WithQuery($"{Api}/people", ("search", search)), null, ct);

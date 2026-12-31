@@ -2,10 +2,11 @@
 @implements IDisposable
 @inject Inbox Inbox
 @inject NavigationManager Navigation
+@inject WelcomeTour Tour
 
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 
-<header class="app-bar">
+<header class="app-bar" inert="@(Tour.Step is not null)">
     <a href="" class="brand" aria-label="Bookly, zur Bibliothek">
         <Icon Name="library" />
         <span>Bookly</span>
@@ -28,9 +29,15 @@
     </nav>
 </header>
 
-<main id="main" tabindex="-1">
+@* The key replaces the page when the tour starts or ends, so that sample books and own ones never mix *@
+<main id="main" tabindex="-1" @key="Tour.Step is null" inert="@(Tour.Step is not null)">
     @Body
 </main>
+
+@if (Tour.Step is { } step)
+{
+    <TourGuide Step="step" />
+}
 
 <div id="blazor-error-ui" data-nosnippet>
     Es ist ein unerwarteter Fehler aufgetreten.
@@ -43,6 +50,7 @@
 
     protected override void OnInitialized()
     {
+        Tour.Follow(Navigation);
         Inbox.Changed += OnInboxChanged;
         Navigation.LocationChanged += OnLocationChanged;
     }
