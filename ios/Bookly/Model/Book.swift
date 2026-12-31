@@ -40,6 +40,8 @@ struct Book: Codable, Identifiable, Hashable {
     var finishedOn: Day?
     var lentTo: String?
     var lentOn: Day?
+    /// nil bei einem Server, der das Veröffentlichen noch nicht kennt.
+    var isPublished: Bool?
     var createdAtUtc: Date
 
     var authorText: String { authors.joined(separator: ", ") }
@@ -53,10 +55,7 @@ struct Book: Codable, Identifiable, Hashable {
         }
     }
 
-    /// Kataloge kennen oft nur das Jahr und liefern dann den 1. Jänner.
-    var publishedText: String? {
-        publishedOn.map { $0.month == 1 && $0.day == 1 ? String($0.year) : $0.longText }
-    }
+    var publishedText: String? { publishedOn?.publishedText }
 
     var sourceText: String {
         switch metadataSource {
@@ -93,6 +92,7 @@ struct BookInput: Encodable, Equatable {
     var finishedOn: Day?
     var lentTo: String?
     var lentOn: Day?
+    var isPublished: Bool?
 
     init(isbn: String? = nil) {
         self.isbn = isbn
@@ -114,6 +114,7 @@ struct BookInput: Encodable, Equatable {
         finishedOn = book.finishedOn
         lentTo = book.lentTo
         lentOn = book.lentOn
+        isPublished = book.isPublished
     }
 }
 

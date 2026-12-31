@@ -29,6 +29,7 @@ struct BookDetailView: View {
             }
             reading
             lending
+            visibility
             notesSection
             if let description = book.description {
                 Section("Über das Buch") { Text(description) }
@@ -112,6 +113,23 @@ struct BookDetailView: View {
                     .onSubmit(lend)
                 Button("Verleihen", systemImage: "person.2", action: lend)
                     .disabled(lendTo.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+
+    private var visibility: some View {
+        Section {
+            Toggle("Veröffentlicht", isOn: Binding(
+                get: { book.isPublished ?? false }, set: { isPublished in save { $0.isPublished = isPublished } }))
+        } header: {
+            Text("Sichtbarkeit")
+        } footer: {
+            if book.isPublished != true {
+                Text("Nur du siehst dieses Buch.")
+            } else if book.status == .wishlist {
+                Text("Das Buch ist noch auf der Merkliste. Andere sehen es erst, wenn du es hast.")
+            } else {
+                Text("Andere sehen das Buch, aber nie Notizen, Bewertung oder an wen es verliehen ist.")
             }
         }
     }

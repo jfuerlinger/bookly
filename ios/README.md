@@ -7,6 +7,8 @@ Native App in SwiftUI, ab iOS 18. Sie spricht mit demselben Server wie die Web-O
 - Widget für Homescreen und Sperrbildschirm sowie ein Element im Kontrollzentrum, die direkt den Scanner öffnen
 - Lesestatus, Bewertung, Notizen und Verleih
 - Bücher von Hand anlegen, bearbeiten und löschen
+- Bücher veröffentlichen und in der Nähe finden, Freunde, Chat, Melden und Sperren
+- Profil mit Name, Standort, Sperrliste und Kontolöschung
 - Statistik
 - Benutzerhandbuch direkt in der App
 

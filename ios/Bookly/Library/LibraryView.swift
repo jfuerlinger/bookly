@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LibraryView: View {
     let scan: () -> Void
+    let openProfile: () -> Void
     let signOut: (() -> Void)?
 
     @Environment(LibraryModel.self) private var library
@@ -139,6 +140,9 @@ struct LibraryView: View {
     }
 
     @ToolbarContentBuilder private func toolbar(sort: Binding<BookSort>) -> some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Profil", systemImage: "person.crop.circle", action: openProfile)
+        }
         ToolbarItem(placement: .primaryAction) {
             Button("Von Hand eintragen", systemImage: "plus") { isAdding = true }
         }
