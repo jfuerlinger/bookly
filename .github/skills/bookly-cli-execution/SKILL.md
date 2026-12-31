@@ -20,6 +20,7 @@ Projekt: `src/Bookly.Cli`, Programmname `bookly`. Die CLI spricht nur mit der HT
 dotnet build src/Bookly.Cli
 export BOOKLY_SERVER=http://localhost:5199
 dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --status Finished --output json
+dotnet run --no-build --project src/Bookly.Cli -- book list --search 978-3-16-148410-0
 ```
 
 | Command | Zweck |

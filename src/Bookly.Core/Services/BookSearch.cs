@@ -5,13 +5,21 @@ namespace Bookly.Core.Services;
 
 internal static class BookSearch
 {
-    /// <summary>Every word has to match somewhere, so "tolkien ringe" finds "Der Herr der Ringe".</summary>
+    /// <summary>
+    /// Every word has to match somewhere, so "tolkien ringe" finds "Der Herr der Ringe".
+    /// A complete ISBN counts as one word, however it is written: books are stored with their ISBN-13.
+    /// </summary>
     public static IQueryable<Book> Matching(this IQueryable<Book> books, string? search)
     {
-        foreach (var word in (search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        var complete = IsbnValidator.Validate(search);
+        var words = complete.IsValid
+            ? [search!.Trim()]
+            : (search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        foreach (var word in words)
         {
             var term = word.ToLowerInvariant();
-            var isbn = IsbnValidator.Sanitize(term);
+            var isbn = complete.NormalizedIsbn ?? IsbnValidator.Sanitize(term);
             books = books.Where(b =>
                 b.Title.ToLower().Contains(term)
                 || (b.Subtitle != null && b.Subtitle.ToLower().Contains(term))

@@ -341,6 +341,9 @@ textarea.input { resize: vertical; }
 /* --- Library --- */
 .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .search { position: relative; flex: 1 1 18rem; }
+.search:has(+ .button-scan) { flex-basis: 11rem; }
+.button-scan { padding-inline: 0.875rem; }
+.toolbar ~ .camera { width: 100%; max-width: 32rem; }
 .search .icon { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--text-muted); }
 .search .input { padding-left: 2.75rem; }
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin-block: -0.75rem; }

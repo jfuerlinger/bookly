@@ -34,6 +34,7 @@ Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly log
 | Buch per ISBN aufnehmen | `bookly book add-by-isbn 978-3-15-009900-1` |
 | Buch von Hand anlegen | `bookly book add-manual "Rezepte von Oma" --author "Maria Muster"` |
 | Suchen und filtern | `bookly book list --search kafka --status Unread` |
+| Nach ISBN suchen | `bookly book list --search 978-3-16-148410-0` |
 | Verliehene Bücher zeigen | `bookly book list --lent` |
 | Ein Buch ansehen | `bookly book get 12` |
 | Gelesen und bewertet | `bookly book update 12 --status Finished --rating 5` |

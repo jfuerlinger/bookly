@@ -86,7 +86,7 @@ public static partial class VerbCatalog
             Endpoints = ["FindNearbyBooks"],
             Parameters =
             [
-                new("search", "Suchtext für Titel, Autor oder ISBN"),
+                new("search", "Suchtext für Titel, Autor oder ISBN (10- oder 13-stellig, auch mit Bindestrichen)"),
                 new("radiusKm", $"Umkreis in Kilometern, bis {NearbyQuery.MaxRadiusKm}", VerbValueKind.Integer),
                 Skip,
                 Take,
@@ -120,7 +120,7 @@ public static partial class VerbCatalog
         {
             Effect = VerbEffect.Read,
             Endpoints = ["ListBooksOfPerson"],
-            Parameters = [PersonId, new("search", "Suchtext für Titel, Autor oder ISBN"), Skip, Take],
+            Parameters = [PersonId, new("search", "Suchtext für Titel, Autor oder ISBN (10- oder 13-stellig, auch mit Bindestrichen)"), Skip, Take],
             ExecuteAsync = async (api, input, ct) =>
                 await api.GetAsync<PagedResult<SharedBookDto>>($"people/{input.Id}/books{input.ToQueryString()}", ct),
         },

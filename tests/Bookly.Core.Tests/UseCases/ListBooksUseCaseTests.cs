@@ -79,6 +79,23 @@ public class ListBooksUseCaseTests : LibraryTestBase
         Assert.Equal("Der Herr der Ringe", book.Title);
     }
 
+    [Theory]
+    [InlineData("9780306406157")]
+    [InlineData("978 0 306 40615 7")]
+    [InlineData("0306406152")]
+    [InlineData("0-306-40615-2")]
+    [InlineData(" 0 306 40615 2 ")]
+    public async Task Search_FindsCompleteIsbnInAnyNotation(string search)
+    {
+        await SeedAsync(
+            Book("Found").WithIsbn(TestData.ValidIsbn13).With(b => b.Isbn10 = null),
+            Book("978 0 306"));
+
+        var book = Assert.Single((await ListAsync(new BookQuery { Search = search })).Items);
+
+        Assert.Equal("Found", book.Title);
+    }
+
     [Fact]
     public async Task Filters_ByStatusAndLent()
     {

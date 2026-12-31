@@ -86,6 +86,16 @@ public class HandbookScreenshots : BooklyPageTest
         await ShowAsync(page, "/?filter=Lent", "Meine Bibliothek");
         await Expect(page.GetByText("2 Bücher")).ToBeVisibleAsync();
         await SaveAsync(page, "filter-verliehen");
+
+        var phone = await OpenAsync(Phone);
+        await ShowBarcodeToCameraAsync(phone, KnownIsbn);
+        // The reader never finishes loading, because the camera closes with the first code
+        await phone.RouteAsync("**/*.wasm", _ => Task.CompletedTask);
+        await ShowAsync(phone, "/", "Meine Bibliothek");
+        await phone.GetByRole(AriaRole.Button, new() { Name = "Strichcode scannen und suchen" }).ClickAsync();
+        await Expect(phone.GetByLabel("Kamerabild")).ToBeVisibleAsync();
+        await Expect(phone.GetByRole(AriaRole.Button, new() { Name = "Kamera beenden" })).ToBeEnabledAsync();
+        await SaveAsync(phone, "suche-strichcode");
     }
 
     [Test]

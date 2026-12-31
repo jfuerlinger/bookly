@@ -50,6 +50,16 @@ nonisolated final class BooklyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["10 Bücher"].waitForExistence(timeout: 5))
     }
 
+    @MainActor func testBarcodeSearchOpensAndCloses() {
+        launch("-demo")
+        XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
+        app.buttons["Strichcode suchen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Strichcode suchen"].waitForExistence(timeout: 5))
+        capture("15-strichcode-suchen")
+        app.buttons["Abbrechen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Strichcode suchen"].waitForNonExistence(timeout: 5))
+    }
+
     @MainActor func testWidgetLinkOpensTheScanner() {
         launch("-demo")
         XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
