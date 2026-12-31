@@ -136,7 +136,7 @@ Die App ist kostenlos. Sie braucht eine Internetverbindung und ein Konto, das du
 
 ## Bilder
 
-Der Workflow [iOS Store-Bilder](../.github/workflows/ios-store.yml) erzeugt sie mit erfundenen Beispieldaten in den verlangten Größen und legt sie als Artefakte `store-iphone` (1206 x 2622) und `store-ipad` (2064 x 2752) ab. Die Reihenfolge ergibt sich aus der Nummer im Dateinamen.
+Der Workflow [iOS Store-Bilder](../.github/workflows/ios-store.yml) erzeugt sie mit erfundenen Beispieldaten in den verlangten Größen und legt sie als Artefakte `store-iphone` (1206 x 2622) und `store-ipad` (2064 x 2752) ab. Die Reihenfolge ergibt sich aus der Nummer im Dateinamen. Für das iPad genügen 1, 2 und 5, die anderen zeigen auf dem großen Bildschirm viel leere Fläche.
 
 ## Datenschutzangaben
 
