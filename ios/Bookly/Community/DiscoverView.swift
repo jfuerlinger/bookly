@@ -1,11 +1,15 @@
 import SwiftUI
 
-/// Bücher anderer Benutzer im Umkreis.
+/// Bücher anderer Benutzer im Umkreis, alle oder passend zu den eigenen Bewertungen.
 struct DiscoverView: View {
     private struct Query: Equatable {
         var search = ""
         var radiusKm = 25
         var location: Profile.Location?
+        var isForMe = false
+
+        /// Eine Suche gilt immer für alle Bücher.
+        var showsRecommendations: Bool { isForMe && search.isEmpty }
     }
 
     let openProfile: () -> Void
@@ -18,6 +22,13 @@ struct DiscoverView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if community.profile?.location != nil, query.search.isEmpty {
+                        Picker("Auswahl", selection: $query.isForMe) {
+                            Text("Alle").tag(false)
+                            Text("Für dich").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     if let error = books.error {
                         ErrorText(error)
                     }
@@ -60,14 +71,20 @@ struct DiscoverView: View {
                     .buttonStyle(.borderedProminent)
             }
         } else if let found = books.books {
-            if found.isEmpty {
+            if found.isEmpty && query.showsRecommendations {
+                ContentUnavailableView {
+                    Label("Gerade nichts Passendes", systemImage: "star")
+                } description: {
+                    Text("Bewerte in der Bibliothek Bücher, die du gelesen hast. Daraus lernt Bookly deinen Geschmack und empfiehlt dir ähnliche Bücher aus der Nähe.")
+                }
+            } else if found.isEmpty {
                 ContentUnavailableView {
                     Label("Hier gibt es noch nichts", systemImage: "safari")
                 } description: {
                     Text("Versuch es mit einem größeren Umkreis oder einem anderen Suchwort.")
                 }
             } else {
-                Text("\(books.total == 1 ? "1 Buch" : "\(books.total.formatted(.number.locale(.bookly))) Bücher") rund um \(query.location?.place ?? "deinen Standort")")
+                Text(query.showsRecommendations ? "Passend zu deinen Bewertungen" : "\(books.total == 1 ? "1 Buch" : "\(books.total.formatted(.number.locale(.bookly))) Bücher") rund um \(query.location?.place ?? "deinen Standort")")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 SharedBookGrid(model: books, showsOwner: true)
@@ -92,7 +109,9 @@ struct DiscoverView: View {
         guard community.profile?.location != nil || community.profile == nil else { return }
         let (service, query) = (community.service, query)
         await books.show { skip in
-            try await service.nearby(query.search, radiusKm: query.radiusKm, skip: skip)
+            try await query.showsRecommendations
+                ? service.recommendations(radiusKm: query.radiusKm, skip: skip)
+                : service.nearby(query.search, radiusKm: query.radiusKm, skip: skip)
         }
     }
 }

@@ -13,6 +13,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Eigene Bibliothek für jeden angemeldeten Benutzer
 - Bücher einzeln oder alle veröffentlichen, sonst bleiben sie privat
 - Veröffentlichte Bücher anderer Benutzer im Umkreis des eigenen Standorts finden
+- Bücher bewerten und daraus Empfehlungen aus der Umgebung bekommen, mit Begründung
 - Freunde, Chat und persönliche Sperrliste
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON

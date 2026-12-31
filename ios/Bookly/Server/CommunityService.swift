@@ -12,6 +12,8 @@ protocol CommunityService {
     func deleteAccount() async throws
 
     func nearby(_ search: String, radiusKm: Int, skip: Int) async throws -> Page<SharedBook>
+    /// Bücher in der Nähe, die zu den eigenen Bewertungen passen, mit Begründung.
+    func recommendations(radiusKm: Int, skip: Int) async throws -> Page<SharedBook>
     func sharedBook(id: Int) async throws -> SharedBook
     func books(ofPerson id: Int, skip: Int) async throws -> Page<SharedBook>
 
@@ -77,6 +79,18 @@ extension HTTPLibrary: CommunityService {
     func nearby(_ search: String, radiusKm: Int, skip: Int) async throws -> Page<SharedBook> {
         let query = [URLQueryItem(name: "radiusKm", value: String(radiusKm))] + Self.query(search, skip: skip)
         return try await decode(send("GET", "nearby", query: query).data)
+    }
+
+    func recommendations(radiusKm: Int, skip: Int) async throws -> Page<SharedBook> {
+        let query = [URLQueryItem(name: "radiusKm", value: String(radiusKm))] + Self.query("", skip: skip)
+        let page: Page<Recommendation> = try await decode(
+            send("GET", "recommendations", query: query, missing: "Dieser Server kennt noch keine Empfehlungen.").data)
+        let books = page.items.map { item in
+            var book = item.book
+            book.reason = item.reason
+            return book
+        }
+        return Page(items: books, totalCount: page.totalCount)
     }
 
     func sharedBook(id: Int) async throws -> SharedBook {

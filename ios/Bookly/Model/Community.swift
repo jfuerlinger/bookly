@@ -71,13 +71,21 @@ nonisolated struct SharedBook: Codable, Identifiable, Hashable, Sendable {
     var language: String?
     var pageCount: Int?
     var description: String?
+    var genres: [String]?
     var coverPath: String?
     var isLent: Bool
     var ownerId: Int
     var ownerName: String
     var distanceKm: Int?
+    /// Nur bei Empfehlungen: warum das Buch passen könnte.
+    var reason: String?
 
     var authorText: String { authors.joined(separator: ", ") }
+}
+
+nonisolated struct Recommendation: Codable, Sendable {
+    var book: SharedBook
+    var reason: String
 }
 
 nonisolated struct Page<Item: Codable & Sendable>: Codable, Sendable {

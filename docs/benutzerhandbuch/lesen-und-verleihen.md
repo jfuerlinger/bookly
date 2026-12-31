@@ -17,7 +17,19 @@ Tippe auf den passenden Status. Bei **Lese ich** merkt sich Bookly den heutigen 
 
 ## Bewertung
 
-Tippe auf einen der fünf Sterne. Tippst du denselben Stern noch einmal an, ist die Bewertung wieder weg.
+Tippe auf einen der fünf Sterne:
+
+| Sterne | Bedeutung |
+|---|---|
+| 1 | Gar nicht mein Fall |
+| 2 | Nicht so meins |
+| 3 | Ganz in Ordnung |
+| 4 | Hat mir gut gefallen |
+| 5 | Großartig |
+
+Tippst du denselben Stern noch einmal an, ist die Bewertung wieder weg. Andere sehen deine Bewertungen nie.
+
+Aus deinen Sternen leitet Bookly ab, was dir gefällt, und empfiehlt dir ähnliche [Bücher aus der Nähe](entdecken.md#empfehlungen-für-dich). Dort kannst du auch mehrere gelesene Bücher hintereinander bewerten.
 
 ## Notizen
 

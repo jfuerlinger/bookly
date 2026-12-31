@@ -218,10 +218,12 @@ public class HandbookScreenshots : BooklyPageTest
     {
         var mine = (await GetBooksAsync()).ToDictionary(b => b.GetProperty("title").GetString()!, b => b.GetProperty("id").GetInt32());
         // Only books that the reader does not own can be recommended
-        foreach (var title in new[] { "Der Schimmelreiter", "Radetzkymarsch", "Der Prozess", "Effi Briest" })
+        foreach (var title in new[] { "Der Schimmelreiter", "Der Prozess", "Effi Briest" })
             await SendAsync(Api, HttpMethod.Delete, $"books/{mine[title]}");
-        var books = SampleBooks().Where(b => JsonSerializer.SerializeToElement(b).GetProperty("title").GetString()
-            is "Der Schimmelreiter" or "Radetzkymarsch" or "Effi Briest");
+        var books = SampleBooks().Select(b => JsonSerializer.SerializeToNode(b)!)
+            .Where(b => (string?)b["title"] is "Der Schimmelreiter" or "Radetzkymarsch" or "Effi Briest").ToList();
+        foreach (var book in books)
+            (book["status"], book["lentTo"], book["lentOn"]) = ("Unread", null, null);
         await SendAsync(neighbour, HttpMethod.Post, "import", new { version = 1, books });
         await SendAsync(neighbour, HttpMethod.Put, "books/visibility", new { isPublished = true });
         foreach (var title in new[] { "Traumnovelle", "Krambambuli" })
@@ -233,6 +235,14 @@ public class HandbookScreenshots : BooklyPageTest
         await SaveAsync(page, "empfehlungen");
         await SaveAsync(page.Locator("section.card").Filter(new() { HasText = "Noch nicht bewertet" }), "noch-nicht-bewertet");
         await SaveAsync(page.Locator("#geschmack"), "geschmack");
+
+        // The other pictures show the libraries as they were
+        foreach (var book in (await GetBooksAsync(neighbour)).Where(b => b.GetProperty("title").GetString()
+                     is "Der Schimmelreiter" or "Radetzkymarsch" or "Effi Briest"))
+            await DeleteAsync(book, neighbour);
+        foreach (var book in await GetBooksAsync())
+            await DeleteAsync(book);
+        await SendAsync(Api, HttpMethod.Post, "import", new { version = 1, books = SampleBooks() });
     }
 
     [Test]

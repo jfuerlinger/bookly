@@ -78,6 +78,10 @@ struct BookDetailView: View {
             }
             .multilineTextAlignment(.center)
             StarRating(value: book.rating) { rating in save { $0.rating = rating } }
+            Text(StarRating.meaning(book.rating))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
@@ -151,6 +155,7 @@ struct BookDetailView: View {
     private var facts: some View {
         Section("Details") {
             let facts: [(name: String, value: String?)] = [
+                ("Genres", Genre.text(book.genres)),
                 ("ISBN", book.normalizedIsbn),
                 ("Seiten", book.pageCount?.formatted(.number.locale(.bookly))),
                 ("Verlag", book.publisher),

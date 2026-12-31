@@ -38,6 +38,10 @@ Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly log
 | Verliehene Bücher zeigen | `bookly book list --lent` |
 | Ein Buch ansehen | `bookly book get 12` |
 | Gelesen und bewertet | `bookly book update 12 --status Finished --rating 5` |
+| Nur die Sterne ändern | `bookly book rate 12 4`, mit `""` statt der Zahl sind sie wieder weg |
+| Gelesene ohne Sterne zeigen | `bookly book list --unrated` |
+| Genres festlegen | `bookly book update 12 --genre Fantasy --genre Children` |
+| Eigenen Geschmack ansehen | `bookly library taste` |
 | Verleihen | `bookly book update 12 --lent-to Anna --lent-on 2026-12-24` |
 | Zurückbekommen | `bookly book update 12 --lent-to=` |
 | Coverbild speichern | `bookly book cover 12 --file cover.jpg` |
@@ -61,6 +65,7 @@ Auch andere Benutzer erreichst du im Terminal:
 | Standort festlegen | `bookly profile set-location --latitude 48.19 --longitude 14.11 --place Marchtrenk` |
 | Willkommenstour der Website noch einmal zeigen | `bookly profile set-welcome-tour --show` |
 | Bücher in der Nähe suchen | `bookly shared nearby --search kafka --radius-km 25` |
+| Empfehlungen nach dem eigenen Geschmack | `bookly shared recommend --radius-km 25` |
 | Benutzer suchen | `bookly person find Anna` |
 | Bücher eines Benutzers | `bookly person books 5` |
 | Freundschaft anfragen oder annehmen | `bookly friend add 5` |
@@ -94,7 +99,7 @@ bookly book list `
 
 ## Claude mit Bookly verbinden
 
-Danach kannst du zum Beispiel fragen: „Welche Bücher habe ich Anna geborgt?“ oder „Trag die Schachnovelle als gelesen ein.“ Claude kann dabei dasselbe wie die Kommandozeile, also auch Bücher ändern und löschen, Bücher veröffentlichen und Nachrichten schicken. Lass dir Nachrichten vor dem Senden zeigen.
+Danach kannst du zum Beispiel fragen: „Welche Bücher habe ich Anna geborgt?“ „Trag die Schachnovelle als gelesen ein.“ oder „Was könnte mir aus der Nachbarschaft gefallen?“ Claude kann dabei dasselbe wie die Kommandozeile, also auch Bücher ändern und löschen, Bücher veröffentlichen und Nachrichten schicken. Lass dir Nachrichten vor dem Senden zeigen.
 
 **In claude.ai, auch am Handy:** Füge in den Einstellungen unter den Connectors einen eigenen Connector mit der Adresse `https://bookly.example.com/mcp` hinzu und melde dich an. Bookly fragt dabei, ob Claude auf deine Bibliothek zugreifen darf. Stimm nur zu, wenn dort **claude.ai** oder **claude.com** steht und du die Verbindung selbst gestartet hast.
 

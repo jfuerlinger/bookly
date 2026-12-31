@@ -39,6 +39,24 @@ struct CommunityTests {
             "https://books.example.com/api/library/nearby?radiusKm=50&search=Ende&skip=24")
     }
 
+    @Test func recommendationsCarryTheirReason() async throws {
+        let (library, server) = make { _ in
+            (200, #"{"items":[{"book":\#(Self.sharedBook),"reason":"Fantasy, wie „Krabat“"}],"totalCount":1}"#)
+        }
+
+        let page = try await library.recommendations(radiusKm: 10, skip: 0)
+        #expect(page.items.first?.title == "Momo")
+        #expect(page.items.first?.reason == "Fantasy, wie „Krabat“")
+        #expect(server.requests.first?.url?.absoluteString ==
+            "https://books.example.com/api/library/recommendations?radiusKm=10&skip=0")
+    }
+
+    @Test func unknownGenresAreLeftOut() {
+        #expect(Genre.text(["Children", "SomethingNew", "Fantasy"]) == "Kinderbücher, Fantasy")
+        #expect(Genre.text(["SomethingNew"]) == nil)
+        #expect(Genre.text(nil) == nil)
+    }
+
     @Test func peopleAndChatsAreRead() async throws {
         let (library, server) = make { request in
             switch request.url?.path() {
