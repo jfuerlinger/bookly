@@ -50,7 +50,7 @@ internal static class LoginPages
 
     private static string SignIn(string? returnUrl, bool failed, bool hasLegalPages) => PlainPage.Render("Anmelden", $"""
         <div class="welcome">
-            <p class="brand"><img src="favicon.svg" alt="">Bookly</p>
+            <p class="brand"><img src="/favicon.svg" alt="">Bookly</p>
             <div class="columns">
                 <div>
                     <h1>Was steht bei dir im Regal?</h1>
