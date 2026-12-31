@@ -1,5 +1,7 @@
 # Bookly für iPhone und iPad
 
+Am iPhone und im App Store heißt die App „Büchernachbar“, siehe `BOOKLY_APP_NAME` in `Config/Bookly.xcconfig`.
+
 Native App in SwiftUI, ab iOS 18. Sie spricht mit demselben Server wie die Web-Oberfläche und verwendet dieselbe Anmeldung.
 
 - Bibliothek mit Suche, Filter und Sortierung

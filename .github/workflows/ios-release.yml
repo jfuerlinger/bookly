@@ -27,7 +27,6 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-      APP_NAME: ${{ vars.BOOKLY_APP_NAME }}
       SERVER: ${{ vars.BOOKLY_SERVER }}
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -37,7 +36,7 @@ jobs:
         env:
           KEY: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          for name in TEAM_ID APP_NAME SERVER KEY_ID ISSUER_ID KEY; do
+          for name in TEAM_ID SERVER KEY_ID ISSUER_ID KEY; do
             [ -n "${!name}" ] || { echo "::error::$name fehlt, siehe docs/app-store.md"; exit 1; }
           done
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Ungültige Version"; exit 1; }
@@ -47,7 +46,6 @@ jobs:
             echo "DEVELOPMENT_TEAM = $TEAM_ID"
             echo "MARKETING_VERSION = $VERSION"
             echo "CURRENT_PROJECT_VERSION = ${{ github.run_number }}"
-            echo "BOOKLY_APP_NAME = $APP_NAME"
             echo "BOOKLY_SERVER = $SERVER"
           } > Config/Local.xcconfig
       - name: Archive

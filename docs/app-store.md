@@ -2,7 +2,7 @@
 
 So kommt die iOS-App in den App Store. Der erste Teil ist die Reihenfolge der Schritte, der zweite enthält alle Texte und Antworten zum Einfügen. Stand der Vorgaben von Apple: 31. Dezember 2026.
 
-`<Name>` steht für den Namen der App im Store, `<adresse>` für die Adresse von Bookly.
+Die App heißt im Store und am iPhone **Büchernachbar**, denn „Bookly“ ist dort vergeben. Die Website heißt weiter Bookly. Den Namen legt `BOOKLY_APP_NAME` in `ios/Config/Bookly.xcconfig` fest. `<adresse>` steht für die Adresse von Bookly.
 
 ## Schritte
 
@@ -22,7 +22,7 @@ Ohne „Mit Apple anmelden“ lehnt Apple die App ab, weil es sonst nur die Goog
 
 ### 3. App anlegen
 
-In [App Store Connect](https://appstoreconnect.apple.com/apps) unter **Apps > + > Neue App**: Plattform iOS, Name `<Name>`, Primärsprache Deutsch, Bundle-ID `io.github.jfuerlinger.bookly`, SKU `bookly-ios`. Erst hier zeigt sich endgültig, ob der Name frei ist.
+In [App Store Connect](https://appstoreconnect.apple.com/apps) unter **Apps > + > Neue App**: Plattform iOS, Name `Büchernachbar`, Primärsprache Deutsch, Bundle-ID `io.github.jfuerlinger.bookly`, SKU `bookly-ios`. Erst hier zeigt sich endgültig, ob der Name frei ist.
 
 Unter **Business** den Vertrag für kostenlose Apps annehmen und beim Digital Services Act den Händlerstatus angeben. Ohne diese Angabe gibt es die App in der EU nicht. Für ein privates, kostenloses Angebot kommt „kein Händler“ in Frage, das musst du selbst einschätzen.
 
@@ -39,7 +39,6 @@ Der Workflow [iOS Release](../.github/workflows/ios-release.yml) baut, signiert 
 | Secret | `ASC_ISSUER_ID` | Issuer-ID |
 | Secret | `ASC_KEY_P8` | Inhalt der Datei `.p8` |
 | Variable | `APPLE_TEAM_ID` | Team-ID |
-| Variable | `BOOKLY_APP_NAME` | Name am Startbildschirm |
 | Variable | `BOOKLY_SERVER` | `<adresse>` ohne `https://` |
 
 Danach unter **Actions > iOS Release > Run workflow** die Version eingeben. Nach einigen Minuten Verarbeitung ist der Build in TestFlight. Ohne den Workflow geht es auch am Mac: dieselben Werte in `ios/Config/Local.xcconfig` eintragen, dann in Xcode **Product > Archive** und **Distribute App**.
@@ -51,6 +50,7 @@ In TestFlight sich selbst als internen Tester hinzufügen und auf einem echten G
 - [ ] Anmelden mit Apple, mit Google und „Ohne Anmeldung ausprobieren“
 - [ ] Buch scannen, Kamerabild ist zu sehen
 - [ ] Widget öffnet den Scanner
+- [ ] Der Name ist am Home-Bildschirm vollständig zu lesen
 - [ ] Standort setzen, Entdecken, Nachricht schicken, melden, sperren
 - [ ] Mit einem Testkonto von Apple das Konto löschen. Danach fehlt die App in den Einstellungen des iPhones unter „Mit Apple anmelden“
 
@@ -66,7 +66,7 @@ Danach: Meldungen von Benutzern in der Regel innerhalb von 24 Stunden bearbeiten
 
 ## Texte
 
-**Name** (höchstens 30 Zeichen): `<Name>`
+**Name** (höchstens 30 Zeichen): `Büchernachbar`
 
 **Untertitel** (30):
 
@@ -115,7 +115,7 @@ DEINE DATEN GEHÖREN DIR
 • Dein Konto löschst du direkt in der App
 
 SCHNELL ZUR HAND
-Ein Widget für Home-Bildschirm, Sperrbildschirm und Kontrollzentrum öffnet direkt den Scanner. Deine Bibliothek steht dir auch im Browser zur Verfügung.
+Ein Widget für Home-Bildschirm, Sperrbildschirm und Kontrollzentrum öffnet direkt den Scanner. Deine Bibliothek steht dir auch im Browser zur Verfügung, dort unter dem Namen Bookly.
 
 Die App ist kostenlos. Sie braucht eine Internetverbindung und ein Konto, das du mit Apple oder Google anlegst. Ausprobieren kannst du sie auch ohne Anmeldung.
 ```
@@ -174,7 +174,7 @@ Die Nutzungsbedingungen erlauben ein eigenes Konto ab 14 Jahren. Liegt die errec
 ```text
 HOW TO SIGN IN WITHOUT AN ACCOUNT
 1. Open the app and tap "Anmelden" (sign in).
-2. On the web page that opens, tap "Ohne Anmeldung ausprobieren" (try without signing in).
+2. On the web page that opens (our website is called Bookly), tap "Ohne Anmeldung ausprobieren" (try without signing in).
 3. Tap "Erlauben" (allow) to return to the app.
 You get your own sample library with books, nearby books, friends and a chat. All features work, including reporting, blocking and account deletion. The sample data starts over after about an hour without use. You can also use "Mit Apple anmelden" (Sign in with Apple) to create a real account.
 

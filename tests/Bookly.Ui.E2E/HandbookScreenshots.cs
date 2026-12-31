@@ -324,7 +324,7 @@ public class HandbookScreenshots : BooklyPageTest
         const string Redirect = "io.github.jfuerlinger.bookly:/oauth/callback";
         using var google = new GoogleStandIn();
         var registration = await Api.PostAsJsonAsync($"{url.TrimEnd('/')}/oauth/register",
-            new { client_name = "Bookly für iOS", redirect_uris = new[] { Redirect } });
+            new { client_name = "Büchernachbar für iOS", redirect_uris = new[] { Redirect } });
         registration.EnsureSuccessStatusCode();
         var client = (await registration.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("client_id").GetString();
 

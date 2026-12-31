@@ -17,7 +17,7 @@ CURRENT_PROJECT_VERSION = 1
 EXCLUDED_SOURCE_FILE_NAMES[config=Release] = demo-*.jpg
 BOOKLY_BUNDLE_ID = io.github.jfuerlinger.bookly
 // Name am Startbildschirm und in den Texten der App
-BOOKLY_APP_NAME = Bookly
+BOOKLY_APP_NAME = Büchernachbar
 // Vorgegebener Server ohne "https://", z. B. books.example.com. Leer fragt die App nach der Adresse.
 BOOKLY_SERVER =
 
