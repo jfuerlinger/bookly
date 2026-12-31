@@ -10,6 +10,10 @@
         <a href="willkommen" class="button button-ghost tour-again"><Icon Name="compass" /> Willkommenstour ansehen</a>
     }
     <article class="manual">@((MarkupString)_page.Html)</article>
+    @if (Chapter is null && AppVersion.Revision is { } revision)
+    {
+        <p class="hint">Stand der Website: @revision</p>
+    }
 }
 
 @code {

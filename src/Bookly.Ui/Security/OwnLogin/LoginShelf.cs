@@ -97,6 +97,8 @@ internal static class LoginShelf
                           font-weight: 600; text-decoration: none; color: light-dark(#e3e3e3, #1f1f1f); background: light-dark(#131314, #fff); transition: transform .2s; }
                 .google:hover { transform: translateY(-2px); }
                 .google svg { width: 1.25rem; height: 1.25rem; flex: none; }
+                .try { display: flex; align-items: center; justify-content: center; min-height: 3rem; padding: .5rem 1.5rem; border-radius: 2rem; font-weight: 600;
+                       text-decoration: none; background: light-dark(#e3e8f0, #2a3444); }
                 .enter .muted { font-size: .875rem; line-height: 1.5; }
                 .enter .error { padding: .75rem 1rem; border-radius: .75rem; background: light-dark(#f7e6e8, #40252a); }
                 @media (min-width: 60rem) {

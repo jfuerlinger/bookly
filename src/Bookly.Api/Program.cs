@@ -1,4 +1,5 @@
 using Bookly.Api;
+using Bookly.Api.Demo;
 using Bookly.Api.Endpoints;
 using Bookly.Api.Security;
 using Bookly.Core;
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<BooklyDbContext>("booklydb");
+builder.Services.AddDemo();
 builder.AddApiKey();
 builder.Services.AddBooklyCore();
 builder.Services.AddHostedService<CoverWorker>();
@@ -25,6 +27,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<ApiKeyMiddleware>();
+app.UseMiddleware<DemoMiddleware>();
 app.UseMiddleware<UserMiddleware>();
 app.UseRateLimiter();
 

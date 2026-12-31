@@ -60,10 +60,13 @@ public sealed class Community(BooklyDbContext dbContext, CurrentUser user)
                 p.Latitude,
                 p.Longitude,
                 Books = books.Count(b => b.OwnerId == p.Id),
-                Friendship = dbContext.Friendships
+                // Two single values instead of one row, which SQLite (demo) could not translate
+                RequestedById = dbContext.Friendships
                     .Where(f => (f.LowerId == me && f.HigherId == p.Id) || (f.LowerId == p.Id && f.HigherId == me))
-                    .Select(f => new { f.RequestedById, Accepted = f.AcceptedAtUtc != null })
+                    .Select(f => (int?)f.RequestedById)
                     .FirstOrDefault(),
+                IsFriend = dbContext.Friendships.Any(f => f.AcceptedAtUtc != null
+                    && ((f.LowerId == me && f.HigherId == p.Id) || (f.LowerId == p.Id && f.HigherId == me))),
             })
             .ToListAsync(cancellationToken);
 
@@ -75,11 +78,11 @@ public sealed class Community(BooklyDbContext dbContext, CurrentUser user)
                 Name = p.Name!,
                 PublishedBooks = p.Books,
                 DistanceKm = Distance(here, p.Latitude, p.Longitude),
-                Relationship = p.Friendship switch
+                Relationship = p.RequestedById switch
                 {
                     null => Relationship.None,
-                    { Accepted: true } => Relationship.Friend,
-                    { RequestedById: var by } => by == me ? Relationship.RequestSent : Relationship.RequestReceived,
+                    _ when p.IsFriend => Relationship.Friend,
+                    var by => by == me ? Relationship.RequestSent : Relationship.RequestReceived,
                 },
             }),
         ];

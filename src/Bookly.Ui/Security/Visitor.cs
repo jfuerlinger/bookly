@@ -13,16 +13,27 @@ public sealed class Visitor(IHttpContextAccessor http, IHostEnvironment environm
 {
     private ClaimsPrincipal? _openedCircuit;
 
-    public string Email =>
-        (_openedCircuit ?? http.HttpContext?.User)?.FindFirstValue(CloudflareAccess.EmailClaim)
+    private ClaimsPrincipal? User => _openedCircuit ?? http.HttpContext?.User;
+
+    /// <summary>Looks around without an account, in a sample library of their own.</summary>
+    public bool IsDemo => User?.HasClaim(c => c.Type == OwnLogin.OwnLogin.DemoClaim) == true;
+
+    private string Email =>
+        User?.FindFirstValue(CloudflareAccess.EmailClaim)
         ?? (environment.IsDevelopment()
             ? UserHeader.DevelopmentUser
             : throw new InvalidOperationException("Nobody is signed in."));
 
     public void AddTo(HttpClient client)
     {
+        if (User?.FindFirstValue(OwnLogin.OwnLogin.DemoClaim) is { } demo)
+        {
+            client.DefaultRequestHeaders.Add(UserHeader.Demo, demo);
+            return;
+        }
+
         client.DefaultRequestHeaders.Add(UserHeader.Name, UserHeader.Encode(Email));
-        if ((_openedCircuit ?? http.HttpContext?.User)?.FindFirstValue(OwnLogin.OwnLogin.SignedInAtClaim) is { } signedInAt)
+        if (User?.FindFirstValue(OwnLogin.OwnLogin.SignedInAtClaim) is { } signedInAt)
             client.DefaultRequestHeaders.Add(UserHeader.SignedInAt, signedInAt);
     }
 

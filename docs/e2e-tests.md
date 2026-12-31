@@ -94,6 +94,22 @@ Der Testlauf bekommt dazu `BOOKLY_LOGIN_UI_URL=http://localhost:5045`. Vor jedem
 
 Die Bilder `ios-*.png` stammen aus den Tests der App mit der eingebauten Beispielbibliothek. Der Workflow `iOS` legt sie als Artefakt `ios-screenshots` ab, siehe [ios/README.md](../ios/README.md#entwickeln). Die Cover unter `ios/Bookly/DemoCovers` sind dieselben wie in `SampleCovers`, als JPEG mit 400x600 Pixeln.
 
+## 7) Demo und Live-Seite pruefen
+
+`DemoTests` prueft die Demo ohne Anmeldung. Der Test braucht die zweite UI aus Abschnitt 6 und `BOOKLY_LOGIN_UI_URL`, ohne sie wird er uebersprungen. Die CI startet sie selbst.
+
+Mit der Demo laesst sich auch eine Auslieferung pruefen, ohne Google-Konto und ohne Daten von Benutzern zu beruehren:
+
+1. `https://<adresse>/demo` in einem Browser ohne Anmeldung oeffnen. Jeder Aufruf beginnt mit frischen Beispieldaten.
+2. Unter `/hilfe` steht ganz unten der Commit, aus dem die Website gebaut ist.
+3. Danach jede Seite wie ein angemeldeter Benutzer verwenden. Aenderungen sieht nur dieser Browser.
+
+```bash
+BOOKLY_LOGIN_UI_URL="https://<adresse>" dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~DemoTests"
+```
+
+Nicht enthalten sind die Anmeldung mit Google, die Seiten des Betreibers und der Hintergrunddienst fuer Cover.
+
 ## Troubleshooting
 
 - Browser fehlt: Playwright-Installskript erneut ausfuehren.

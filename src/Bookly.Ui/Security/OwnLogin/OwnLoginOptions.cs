@@ -10,6 +10,8 @@ public sealed class OwnLoginOptions
     public Uri? PublicUrl { get; set; }
     public string? GoogleClientId { get; set; }
     public string? GoogleClientSecret { get; set; }
+    /// <summary>Offers a sample library to visitors who are not signed in.</summary>
+    public bool Demo { get; set; } = true;
     /// <summary>Only tests use another one.</summary>
     public string GoogleAuthority { get; set; } = "https://accounts.google.com";
 
