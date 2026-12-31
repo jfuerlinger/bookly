@@ -36,6 +36,13 @@ private extension UIColor {
     }
 }
 
+extension SearchFieldPlacement {
+    /// Ab iOS 27 bleibt das Suchfeld am iPhone sonst verborgen, bis man die Liste nach unten zieht. Das iPad zeigt eine Lupe.
+    @MainActor static var visible: SearchFieldPlacement {
+        UIDevice.current.userInterfaceIdiom == .phone ? .navigationBarDrawer(displayMode: .always) : .automatic
+    }
+}
+
 /// Schlichter Text statt farbiger Schilder, damit eine Seite voller Bücher ruhig bleibt.
 struct Badge: View {
     let text: String
