@@ -16,6 +16,7 @@ nonisolated final class BooklyUITests: XCTestCase {
     @MainActor func testBrowseSearchAndRead() {
         launch("-demo")
         XCTAssertTrue(app.staticTexts["9 Bücher"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.searchFields["Titel, Autor, Verlag oder ISBN"].isHittable)
         capture("1-bibliothek")
 
         // Der Filter liegt auf dem iPhone rechts außerhalb des Bildschirms

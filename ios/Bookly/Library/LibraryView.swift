@@ -31,7 +31,7 @@ struct LibraryView: View {
             }
             .navigationTitle("Bibliothek")
             .navigationDestination(for: Book.self) { BookDetailView(book: $0) }
-            .searchable(text: $library.query.search, prompt: "Titel, Autor, Verlag oder ISBN")
+            .searchable(text: $library.query.search, placement: .visible, prompt: "Titel, Autor, Verlag oder ISBN")
             .autocorrectionDisabled()
             .refreshable { await library.reload() }
             .toolbar { toolbar(sort: $library.query.sort) }
