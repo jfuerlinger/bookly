@@ -42,7 +42,8 @@ final class DemoLibrary: LibraryService {
             case .lent: book.lentTo != nil
             }
             return isInFilter && (query.search.isEmpty
-                || "\(book.title) \(book.authorText)".localizedStandardContains(query.search))
+                || "\(book.title) \(book.authorText)".localizedStandardContains(query.search)
+                || book.normalizedIsbn == query.search)
         }
         let sorted = matches.sorted {
             switch query.sort {

@@ -1,7 +1,5 @@
 @page "/scan"
-@implements IAsyncDisposable
 @inject LibraryClient Library
-@inject IJSRuntime Js
 
 <PageTitle>Scannen – Bookly</PageTitle>
 
@@ -17,21 +15,11 @@
         <label><input type="radio" name="target" checked="@(_target == ReadingStatus.Wishlist)" @onchange="() => _target = ReadingStatus.Wishlist" /><span>Merkliste</span></label>
     </fieldset>
 
-    <div class="camera" hidden="@(!_cameraOn)">
-        <video @ref="_video" playsinline muted aria-label="Kamerabild"></video>
-        <div class="camera-frame" aria-hidden="true"></div>
-        @* Shown by scanner.js; screen readers get the list of scanned books instead *@
-        <p class="camera-hint" aria-hidden="true"><Icon Name="circle-check" /> ISBN erkannt</p>
-    </div>
-
-    <button type="button" class="button @(_cameraOn ? "button-ghost" : "button-primary")" disabled="@_cameraStarting" @onclick="ToggleCameraAsync">
-        <Icon Name="@(_cameraOn ? "camera-off" : "camera")" /> @(_cameraOn ? "Kamera beenden" : "Kamera starten")
-    </button>
-    @if (_cameraReserved)
-    {
-        <p class="muted">Die Kamera bleibt noch bis zu 5 Minuten bereit, damit nicht erneut nach der Erlaubnis gefragt wird.</p>
-    }
-    <Alert Text="@_cameraError" />
+    <BarcodeCamera @ref="_camera" OnScanned="AddAsync">
+        <button type="button" class="button @(_camera?.IsOn == true ? "button-ghost" : "button-primary")" disabled="@(_camera?.IsStarting == true)" @onclick="() => _camera!.ToggleAsync()">
+            <Icon Name="@(_camera?.IsOn == true ? "camera-off" : "camera")" /> @(_camera?.IsOn == true ? "Kamera beenden" : "Kamera starten")
+        </button>
+    </BarcodeCamera>
 
     <form class="isbn-row" @onsubmit="SubmitAsync">
         <div class="field">
@@ -93,50 +81,8 @@
 @code {
     private readonly List<ScanEntry> _scans = [];
     private ReadingStatus _target = ReadingStatus.Unread;
-    private ElementReference _video;
-    private IJSObjectReference? _scanner;
-    private DotNetObjectReference<Scan>? _self;
+    private BarcodeCamera? _camera;
     private string? _isbn;
-    private string? _cameraError;
-    private bool _cameraOn;
-    private bool _cameraStarting;
-    private bool _cameraReserved;
-
-    private async Task ToggleCameraAsync()
-    {
-        _cameraError = null;
-        if (_cameraOn)
-        {
-            _cameraOn = false;
-            await StopCameraAsync();
-            return;
-        }
-
-        _cameraReserved = false;
-        _cameraStarting = true;
-        _cameraOn = true;
-        try
-        {
-            _scanner ??= await Js.InvokeAsync<IJSObjectReference>("import", $"./{Assets["scanner.js"]}");
-            _self ??= DotNetObjectReference.Create(this);
-            // The permission prompt can stay open for a while, so no timeout
-            _cameraError = await _scanner.InvokeAsync<string?>("start", Timeout.InfiniteTimeSpan, _video, _self);
-        }
-        catch (JSException)
-        {
-            _cameraError = "Der Scanner konnte nicht geladen werden.";
-        }
-        _cameraStarting = false;
-        _cameraOn = _cameraError is null;
-    }
-
-    [JSInvokable]
-    public Task OnScannedAsync(string isbn)
-    {
-        // Not awaited, so the camera keeps scanning during the lookup
-        _ = InvokeAsync(() => AddAsync(isbn));
-        return Task.CompletedTask;
-    }
 
     private async Task SubmitAsync()
     {
@@ -152,41 +98,12 @@
     {
         var entry = new ScanEntry(isbn);
         _scans.Insert(0, entry);
-        StateHasChanged();
 
         var result = await Library.ScanAsync(isbn, _target);
         entry.Book = result.Value;
         entry.Error = result.Error;
         entry.IsNew = result.StatusCode == HttpStatusCode.Created;
         entry.NotFound = result.StatusCode == HttpStatusCode.NotFound;
-        StateHasChanged();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await StopCameraAsync();
-        _self?.Dispose();
-    }
-
-    private async Task StopCameraAsync()
-    {
-        if (_scanner is null)
-            return;
-
-        try
-        {
-            _cameraReserved = await _scanner.InvokeAsync<bool>("stop");
-            await _scanner.DisposeAsync();
-        }
-        catch (JSException)
-        {
-            // Nothing left to stop
-        }
-        catch (JSDisconnectedException)
-        {
-            // The browser is gone and the camera with it
-        }
-        _scanner = null;
     }
 
     private sealed class ScanEntry(string isbn)

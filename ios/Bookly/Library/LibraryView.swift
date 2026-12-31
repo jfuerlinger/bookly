@@ -9,6 +9,9 @@ struct LibraryView: View {
     @Environment(\.helpURL) private var helpURL
     @State private var isAdding = false
     @State private var isShowingHelp = false
+    @State private var isScanning = false
+    /// Zählt hoch, damit das iPhone beim Erkennen vibriert.
+    @State private var recognized = 0
     @State private var path: [Book] = []
 
     var body: some View {
@@ -42,6 +45,13 @@ struct LibraryView: View {
                 Task { await library.loadIfNeeded() }
             }
             .help(isPresented: $isShowingHelp)
+            .sheet(isPresented: $isScanning) {
+                BarcodeSearchView { isbn in
+                    recognized += 1
+                    library.search(isbn: isbn)
+                }
+            }
+            .sensoryFeedback(.success, trigger: recognized)
             .sheet(isPresented: $isAdding) {
                 BookFormView(title: "Neues Buch", input: BookInput(), showsISBN: true) { input in
                     let book = try await library.service.add(input)
@@ -142,6 +152,9 @@ struct LibraryView: View {
     @ToolbarContentBuilder private func toolbar(sort: Binding<BookSort>) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Profil", systemImage: "person.crop.circle", action: openProfile)
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button("Strichcode suchen", systemImage: "barcode.viewfinder") { isScanning = true }
         }
         ToolbarItem(placement: .primaryAction) {
             Button("Von Hand eintragen", systemImage: "plus") { isAdding = true }

@@ -85,7 +85,7 @@ public static partial class VerbCatalog
             Endpoints = ["ListBooks"],
             Parameters =
             [
-                new("search", "Suchtext für Titel, Autor oder ISBN"),
+                new("search", "Suchtext für Titel, Autor oder ISBN (10- oder 13-stellig, auch mit Bindestrichen)"),
                 Status,
                 new("lentOnly", "Nur verliehene Bücher", VerbValueKind.Flag) { OptionName = "lent" },
                 new("publishedOnly", "Nur veröffentlichte Bücher", VerbValueKind.Flag) { OptionName = "published" },

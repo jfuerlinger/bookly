@@ -1,3 +1,6 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Bookly.Ui.E2E;
@@ -126,6 +129,37 @@ public class IsbnScanTests : BooklyPageTest
         await StopCameraAsync();
 
         Assert.That(await Page.EvaluateAsync<string>("window.cameraTrack.readyState"), Is.EqualTo("ended"));
+    }
+
+    [Test]
+    public async Task LibrarySearch_ByBarcode_ShowsOwnBookAndTurnsCameraOff()
+    {
+        const string isbn = "9783161484100";
+        using var api = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        var response = await api.PostAsJsonAsync("/api/library/books", new { title = UniqueTitle("Strichcode"), isbn });
+        response.EnsureSuccessStatusCode();
+        var book = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        try
+        {
+            await ShowBarcodeToCameraAsync(Page, isbn);
+            await Page.GotoAsync($"{UiBaseUrl}/?filter=Lent");
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Strichcode scannen und suchen" }).ClickAsync();
+
+            await Expect(Page.GetByLabel("Bibliothek durchsuchen")).ToHaveValueAsync(isbn, new() { Timeout = 15000 });
+            await Expect(Page.GetByRole(AriaRole.Link, new() { Name = book.GetProperty("title").GetString() })).ToBeVisibleAsync();
+            await Expect(Page.GetByText("1 Buch", new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(Page.GetByLabel("Kamerabild")).ToBeHiddenAsync();
+            await Page.WaitForFunctionAsync("window.cameraTrack.readyState === 'ended'");
+
+            await Page.GetByLabel("Bibliothek durchsuchen").FillAsync("3-16-148410-X");
+            await Expect(Page).ToHaveURLAsync(new Regex("q=3-16-148410-X"));
+            await Expect(Page.GetByText("1 Buch", new() { Exact = true })).ToBeVisibleAsync();
+        }
+        finally
+        {
+            await api.DeleteAsync($"/api/library/books/{book.GetProperty("id").GetInt32()}");
+        }
     }
 
     private async Task StopCameraAsync()
