@@ -54,7 +54,7 @@ else
         <Alert Text="@_nameSaved" Success />
     </form>
 
-    <section class="card form" data-tour="location">
+    <section class="card form">
         <h2>Dein Standort</h2>
         <p class="muted">Damit findest du Bücher in der Nähe. Bookly speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung.</p>
         @if (_profile.Location is { } location)
@@ -65,7 +65,7 @@ else
         {
             <p>Noch kein Standort festgelegt.</p>
         }
-        <div class="actions">
+        <div class="actions" data-tour="location">
             <button type="button" class="button button-ghost" disabled="@_busy" @onclick="LocateAsync"><Icon Name="map-pin" /> @(_locating ? "Wird ermittelt …" : "Aktuellen Standort verwenden")</button>
             @if (_profile.Location is not null)
             {
