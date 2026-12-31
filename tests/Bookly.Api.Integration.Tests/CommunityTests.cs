@@ -211,6 +211,21 @@ public sealed class CommunityTests(PostgresContainer postgres) : ApiTestBase(pos
     }
 
     [Fact]
+    public async Task WelcomeTour_IsShownToANewUser_UntilSeen()
+    {
+        using var anna = await JoinAsync("Anna");
+        using var bert = await JoinAsync("Bert");
+        Assert.True((await GetAsync<ProfileDto>(anna, "profile")).ShowWelcomeTour);
+
+        var seen = await ReadAsync<ProfileDto>(await anna.PutAsJsonAsync($"{Api}/profile/welcome-tour", new { show = false }, Ct));
+
+        Assert.False(seen.ShowWelcomeTour);
+        Assert.False((await GetAsync<ProfileDto>(anna, "profile")).ShowWelcomeTour);
+        Assert.True((await GetAsync<ProfileDto>(bert, "profile")).ShowWelcomeTour);
+        Assert.Equal(HttpStatusCode.BadRequest, (await anna.PutAsJsonAsync($"{Api}/profile/welcome-tour", new { }, Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Location_IsRounded_AndCanBeDeleted()
     {
         using var anna = await JoinAsync("Anna", 48.23456, 14.10987);

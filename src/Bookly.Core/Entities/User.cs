@@ -23,5 +23,8 @@ public class User
     /// <summary>Set by the operator. The account can no longer do anything and is invisible to others.</summary>
     public DateTime? SuspendedAtUtc { get; set; }
 
+    /// <summary>True for a new account until the website has shown its tour once.</summary>
+    public bool ShowWelcomeTour { get; set; } = true;
+
     public DateTime CreatedAtUtc { get; set; }
 }

@@ -33,6 +33,7 @@ public sealed class ProfileUseCase(
                     && people.Any(p => p.Id == f.RequestedById)),
                 IsOperator = isOperator,
                 OpenReports = isOperator ? dbContext.Reports.Count(r => r.ClosedAtUtc == null) : 0,
+                ShowWelcomeTour = u.ShowWelcomeTour,
             })
             .SingleAsync(cancellationToken);
     }
@@ -84,6 +85,14 @@ public sealed class ProfileUseCase(
         var account = await dbContext.Users.SingleAsync(u => u.Id == me, cancellationToken);
         (account.Place, account.Latitude, account.Longitude) = (null, null, null);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<ProfileDto> SetWelcomeTourAsync(bool show, CancellationToken cancellationToken = default)
+    {
+        var me = user.Id;
+        await dbContext.Users.Where(u => u.Id == me)
+            .ExecuteUpdateAsync(u => u.SetProperty(x => x.ShowWelcomeTour, show), cancellationToken);
+        return await GetAsync(cancellationToken);
     }
 
     public async Task<UseCaseResult<IReadOnlyList<PlaceDto>>> FindPlacesAsync(

@@ -9,6 +9,19 @@ public sealed class Inbox(LibraryClient library)
     public int FriendRequests { get; private set; }
     public int OpenReports { get; private set; }
 
+    private bool? _showWelcomeTour;
+
+    /// <summary>Asks the API only once per open page, so the library does not wait for it again.</summary>
+    public async Task<bool> ShouldShowWelcomeTourAsync() =>
+        _showWelcomeTour ??= (await library.GetProfileAsync()).Value?.ShowWelcomeTour ?? false;
+
+    /// <summary>From now on the library opens directly, even if saving fails.</summary>
+    public async Task FinishWelcomeTourAsync()
+    {
+        _showWelcomeTour = false;
+        await library.SetWelcomeTourAsync(show: false);
+    }
+
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
         // On failure the last known numbers stay

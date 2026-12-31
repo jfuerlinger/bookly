@@ -16,6 +16,8 @@ public sealed record ProfileDto
     public bool IsOperator { get; init; }
     /// <summary>Noch nicht erledigte Meldungen, nur für den Betreiber.</summary>
     public int OpenReports { get; init; }
+    /// <summary>Die Website zeigt beim nächsten Öffnen der Bibliothek die Willkommenstour.</summary>
+    public bool ShowWelcomeTour { get; init; }
 }
 
 /// <summary>Auf rund einen Kilometer gerundet.</summary>
@@ -24,6 +26,11 @@ public sealed record LocationDto(string? Place, double Latitude, double Longitud
 public sealed record ProfileInput
 {
     public string? Name { get; init; }
+}
+
+public sealed record WelcomeTourInput
+{
+    public bool? Show { get; init; }
 }
 
 public sealed record LocationInput

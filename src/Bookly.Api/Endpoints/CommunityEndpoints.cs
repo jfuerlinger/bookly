@@ -46,6 +46,18 @@ public static class CommunityEndpoints
             .WithName("ClearLocation")
             .WithSummary("Eigenen Standort löschen");
 
+        group.MapPut("/profile/welcome-tour", async (WelcomeTourInput input, IProfileUseCase profile, CancellationToken ct) =>
+                input.Show is { } show
+                    ? Results.Ok(await profile.SetWelcomeTourAsync(show, ct))
+                    : Results.ValidationProblem(new Dictionary<string, string[]>
+                    {
+                        ["show"] = ["Bitte angeben, ob die Willkommenstour gezeigt werden soll."],
+                    }))
+            .WithName("SetWelcomeTour")
+            .Produces<ProfileDto>()
+            .ProducesValidationProblem()
+            .WithSummary("Festlegen, ob die Website beim nächsten Öffnen die Willkommenstour zeigt");
+
         group.MapGet("/places", async (string? search, IProfileUseCase profile, CancellationToken ct) =>
                 ToResult(await profile.FindPlacesAsync(search, ct)))
             .WithName("FindPlaces")

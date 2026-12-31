@@ -95,6 +95,7 @@ internal static class ResultWriter
             ("Ungelesen", profile.UnreadMessages),
             ("Anfragen", profile.FriendRequests),
             ("Meldungen", profile.IsOperator ? profile.OpenReports : null),
+            ("Willkommenstour", profile.ShowWelcomeTour ? "beim nächsten Öffnen der Website" : null),
         ]),
         SharedBookDto book => Fields(
         [

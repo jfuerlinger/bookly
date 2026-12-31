@@ -1,6 +1,7 @@
 @page "/"
 @implements IDisposable
 @inject LibraryClient Library
+@inject Inbox Inbox
 @inject NavigationManager Navigation
 
 <PageTitle>Bibliothek – Bookly</PageTitle>
@@ -122,6 +123,12 @@ else
     [SupplyParameterFromQuery(Name = "sort")] private string? SortText { get; set; }
 
     private BookSort Sort => Enum.TryParse<BookSort>(SortText, out var sort) && Enum.IsDefined(sort) ? sort : BookSort.Newest;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Inbox.ShouldShowWelcomeTourAsync())
+            Navigation.NavigateTo("willkommen", replace: true);
+    }
 
     protected override async Task OnParametersSetAsync()
     {

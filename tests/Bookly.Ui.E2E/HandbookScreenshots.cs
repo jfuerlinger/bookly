@@ -203,6 +203,16 @@ public class HandbookScreenshots : BooklyPageTest
     }
 
     [Test]
+    public async Task WelcomeTour()
+    {
+        var phone = await OpenAsync(Phone);
+        await ShowAsync(phone, "/willkommen", "Bücher erkennen");
+        await SaveAsync(phone, "willkommen");
+        await ShowAsync(phone, "/willkommen?schritt=3", "Bücher in deiner Nähe");
+        await SaveAsync(phone, "willkommen-naehe");
+    }
+
+    [Test]
     public async Task ManualEntry()
     {
         var page = await OpenAsync(DesktopWithHeight(640));

@@ -67,6 +67,7 @@ public sealed class CliLibraryTests(PostgresContainer postgres) : ApiTestBase(po
         Assert.Equal("Geänderte Bücher: 1", (await other.RunAsync("library", "set-visibility", "--published")).Out);
 
         await JsonAsync("profile", "update", "--name", "Bert");
+        Assert.False((await JsonAsync("profile", "set-welcome-tour", "--show=false")).GetProperty("showWelcomeTour").GetBoolean());
         var location = (await JsonAsync("profile", "set-location", "--latitude", "48.234", "--longitude=14.106")).GetProperty("location");
         Assert.Equal(48.23, location.GetProperty("latitude").GetDouble());
         var book = Assert.Single((await JsonAsync("shared", "nearby", "--radius-km", "20")).GetProperty("items").EnumerateArray());

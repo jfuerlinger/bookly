@@ -61,6 +61,17 @@ public static partial class VerbCatalog
                 return await api.GetAsync<ProfileDto>("profile", ct);
             },
         },
+        new("profile", "set-welcome-tour", "Willkommenstour der Website beim nächsten Öffnen zeigen oder nicht")
+        {
+            Effect = VerbEffect.Change,
+            Endpoints = ["SetWelcomeTour"],
+            Parameters =
+            [
+                new("show", "true zeigt sie noch einmal, false überspringt sie", VerbValueKind.Flag) { Required = true },
+            ],
+            ExecuteAsync = async (api, input, ct) =>
+                await api.PutAsync<ProfileDto>("profile/welcome-tour", input.ToBody(), ct),
+        },
         new("place", "find", "Orte und ihre Koordinaten suchen")
         {
             Effect = VerbEffect.Read,

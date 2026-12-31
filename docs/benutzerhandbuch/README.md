@@ -10,6 +10,16 @@ Bookly ist deine Bibliothek für zu Hause. Du scannst ein Buch mit dem Handy, Bo
 2. Tippe auf **Kamera starten** und erlaube den Zugriff auf die Kamera.
 3. Halte den Strichcode auf der Buchrückseite vor die Kamera. Sobald „Aufgenommen“ erscheint, steht das Buch in der Bibliothek.
 
+## Willkommenstour
+
+Beim ersten Öffnen der Website zeigt dir Bookly in vier kurzen Schritten, was es kann: Bücher erkennen, die Bibliothek aufbauen, Bücher in der Nähe finden, ausborgen und verborgen. **Weiter** führt zum nächsten Schritt, **Überspringen** gleich in die Bibliothek.
+
+| Erster Schritt | Bücher in der Nähe |
+|---|---|
+| <img src="bilder/willkommen.png" alt="Willkommenstour am Handy: Bücher erkennen" width="300"> | <img src="bilder/willkommen-naehe.png" alt="Willkommenstour am Handy: Bücher in deiner Nähe" width="300"> |
+
+Die Tour erscheint nur einmal. Noch einmal ansehen kannst du sie jederzeit in der Website unter **Hilfe** mit **Willkommenstour ansehen**.
+
 ## Kapitel
 
 | Kapitel | Inhalt |

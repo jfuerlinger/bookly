@@ -12,6 +12,10 @@ public interface IProfileUseCase
 
     Task<UseCaseResult<ProfileDto>> SetLocationAsync(LocationInput input, CancellationToken cancellationToken = default);
     Task ClearLocationAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Legt fest, ob die Website beim nächsten Öffnen die Willkommenstour zeigt.</summary>
+    Task<ProfileDto> SetWelcomeTourAsync(bool show, CancellationToken cancellationToken = default);
+
     Task<UseCaseResult<IReadOnlyList<PlaceDto>>> FindPlacesAsync(string? search, CancellationToken cancellationToken = default);
 }
 

@@ -11,6 +11,7 @@ Verantwortlich für die Verarbeitung ist {Name}, {Place}, E-Mail: [{Email}](mail
 | Name im Profil, freiwillig | Damit dich andere finden | Ja |
 | Standort, freiwillig, auf rund einen Kilometer gerundet | Bücher in der Nähe suchen | Nur die Entfernung in ganzen Kilometern |
 | Freundschaften und Sperrliste | Freunde und Schutz vor unerwünschtem Kontakt | Freundschaften nur für die Beteiligten, die Sperrliste nur für dich |
+| Ob du die Willkommenstour schon gesehen hast | Damit sie nur einmal erscheint | Nein |
 | Nachrichten | Chat | Nur für die beiden Beteiligten |
 | Meldungen mit den letzten Nachrichten der gemeldeten Person | Missbrauch prüfen | Nein, nur für den Betreiber |
 
