@@ -48,6 +48,12 @@ Bookly richtet sich nach der hellen oder dunklen Einstellung deines Geräts.
 |---|---|
 | <img src="bilder/bibliothek-handy.png" alt="Bibliothek am Handy, hell" width="300"> | <img src="bilder/bibliothek-dunkel.png" alt="Bibliothek am Handy, dunkel" width="300"> |
 
+## Wenn die Verbindung kurz weg ist
+
+Läuft am unteren Rand der Navigation ein feines rotes Licht hin und her, hat Bookly gerade keine Verbindung, zum Beispiel im Funkloch oder nachdem das Handy gesperrt war. Du musst nichts tun: Bookly verbindet sich von selbst wieder, dann verschwindet das Licht. Bis dahin kannst du weiterlesen, aber nichts antippen oder eingeben, damit keine Eingabe verloren geht.
+
+<img src="bilder/verbindung.png" alt="Navigation am Handy mit dem roten Lauflicht am unteren Rand" width="390">
+
 ## Bookly als App am Startbildschirm
 
 Für iPhone und iPad gibt es eine eigene [App](ios-app.md). Ohne Installation geht es so:
