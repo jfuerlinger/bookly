@@ -36,9 +36,11 @@ Unter **Gerade gescannt** steht zu jedem Buch das Ergebnis:
 | **War schon da** | Das Buch gibt es schon, in Klammern steht sein Lesestatus. Es ändert sich nichts. |
 | **keine Buchdaten gefunden** | Kein Katalog kennt die ISBN. Mit **Von Hand eintragen** legst du das Buch selbst an, die ISBN ist schon ausgefüllt. |
 
+Tippe auf die **ISBN**, um sie in die Zwischenablage zu kopieren. Daneben erscheint kurz „Kopiert“, dann kannst du sie in jeder anderen App einfügen.
+
 **Entfernen** räumt einen fehlgeschlagenen Eintrag aus der Liste. In der Bibliothek ändert sich dadurch nichts, denn gespeichert war davon noch nichts.
 
-Die Buchdaten kommen aus der Deutschen Nationalbibliothek, Open Library und Google Books. Fehlt danach noch etwas, versucht Bookly es zusätzlich bei Amazon. Amazon sperrt solche Abfragen manchmal, dann bleibt die Lücke. Woher der Titel stammt, steht beim Buch unter **Details**.
+Die Buchdaten kommen aus der Deutschen Nationalbibliothek, Open Library und Google Books. Das gilt für deutsche wie für fremdsprachige Bücher. Kennt keiner davon das Buch oder fehlt danach noch etwas, versucht Bookly es zuletzt bei Amazon. Amazon sperrt solche Abfragen manchmal, dann bleibt die Lücke. Woher der Titel stammt, steht beim Buch unter **Details**.
 
 Hat kein Katalog ein Cover, sucht Bookly es über die ISBN zuerst bei Amazon, dann bei Google.
 

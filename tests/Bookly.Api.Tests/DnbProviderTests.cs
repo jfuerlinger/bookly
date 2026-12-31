@@ -54,10 +54,22 @@ public class DnbProviderTests
     }
 
     [Fact]
-    public async Task LookupAsync_NonGermanIsbn_IsNotAsked()
+    public async Task LookupAsync_ForeignIsbn_IsFound()
     {
-        var provider = Create("", HttpStatusCode.InternalServerError);
+        var provider = Create(Response(
+            Field("020", ("a", "9780135957059"))
+            + Field("041", ("a", "eng"))
+            + Field("245", ("a", "Pragmatic Programmer, The: Your journey to mastery"))));
 
-        Assert.Null(await provider.LookupAsync("9780306406157"));
+        var result = await provider.LookupAsync("9780135957059", TestContext.Current.CancellationToken);
+
+        Assert.Equal("The Pragmatic Programmer: Your journey to mastery", result?.Title);
+        Assert.Equal("en", result?.Language);
     }
+
+    [Theory]
+    [InlineData("9783161484100", true)]
+    [InlineData("9780135957059", false)]
+    public void KnowsBest_OnlyGermanPublishers(string isbn, bool expected) =>
+        Assert.Equal(expected, ((IBookMetadataProvider)Create("")).KnowsBest(isbn));
 }

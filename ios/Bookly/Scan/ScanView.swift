@@ -124,6 +124,8 @@ private struct ScanRow: View {
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
+                        CopyISBNButton(isbn: entry.isbn)
+                            .font(.subheadline)
                         Label(isNew ? "Aufgenommen" : "War schon da (\(book.status.label))", systemImage: "checkmark.circle")
                             .labelStyle(.inline)
                             .font(.caption)
@@ -133,7 +135,7 @@ private struct ScanRow: View {
             }
         case .failed(let message, let canAddManually):
             VStack(alignment: .leading, spacing: 6) {
-                Text(entry.isbn)
+                CopyISBNButton(isbn: entry.isbn)
                     .font(.headline)
                 ErrorText(message)
                 if canAddManually {
@@ -142,5 +144,55 @@ private struct ScanRow: View {
                 }
             }
         }
+    }
+}
+
+/// Legt die ISBN beim Antippen in die Zwischenablage.
+private struct CopyISBNButton: View {
+    let isbn: String
+
+    @State private var copies = 0
+    @State private var isCopied = false
+
+    var body: some View {
+        Button(action: copy) {
+            HStack(spacing: 6) {
+                Text(isbn)
+                    .monospacedDigit()
+                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                    .imageScale(.small)
+                if isCopied {
+                    Text("Kopiert")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 6)
+            .contentShape(.rect)
+        }
+        // Eigener Knopf in der Zeile, sonst würde der Tipp das Buch öffnen
+        .buttonStyle(.borderless)
+        .accessibilityLabel("ISBN \(isbn) kopieren")
+        .accessibilityValue(isCopied ? "Kopiert" : "")
+        .sensoryFeedback(.success, trigger: copies)
+        .task(id: copies) {
+            guard isCopied else { return }
+            try? await Task.sleep(for: Self.confirmationTime)
+            if !Task.isCancelled { isCopied = false }
+        }
+    }
+
+    private static var confirmationTime: Duration {
+        #if DEBUG
+        // Der Simulator der UI-Tests braucht nach einem Tipp oft mehrere Sekunden bis zur Prüfung
+        if CommandLine.arguments.contains("-demo") { return .seconds(30) }
+        #endif
+        return .seconds(2)
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = isbn
+        isCopied = true
+        copies += 1
+        AccessibilityNotification.Announcement("ISBN kopiert").post()
     }
 }

@@ -1,0 +1,11 @@
+<span class="copy">
+    <button type="button" aria-label="ISBN @Isbn kopieren" data-copy="@Isbn">
+        @Isbn <Icon Name="copy" /><Icon Name="check" />
+    </button>
+    @* Filled by copy.js *@
+    <span class="copy-status"></span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Isbn { get; set; } = "";
+}

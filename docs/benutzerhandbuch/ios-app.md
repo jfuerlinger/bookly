@@ -43,7 +43,7 @@ Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kann
 
 Das Bild stammt von einem Gerät ohne Kamera. Bei dir ist oben das Kamerabild zu sehen.
 
-Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeuten dasselbe wie auf der Website, siehe [Bücher scannen](scannen.md#was-nach-dem-scan-passiert). Einen fehlgeschlagenen Eintrag entfernst du, indem du ihn nach links wischst.
+Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeuten dasselbe wie auf der Website, siehe [Bücher scannen](scannen.md#was-nach-dem-scan-passiert). Einen fehlgeschlagenen Eintrag entfernst du, indem du ihn nach links wischst. Tippst du auf eine ISBN in der Liste, wird sie in die Zwischenablage kopiert.
 
 ## Bücher aus Amazon übernehmen
 

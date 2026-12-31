@@ -6,7 +6,7 @@ namespace Bookly.Core.Services;
 
 /// <summary>
 /// Catalog of the German National Library (SRU, MARC 21, free and without registration).
-/// It knows practically every book from a German-language publisher, but has no
+/// It knows practically every book from a German-language publisher and many foreign ones, but has no
 /// descriptions and no reusable covers; the other providers fill those in.
 /// </summary>
 public sealed partial class DnbProvider(HttpClient httpClient) : IBookMetadataProvider
@@ -22,11 +22,11 @@ public sealed partial class DnbProvider(HttpClient httpClient) : IBookMetadataPr
 
     public string SourceName => "DNB";
 
+    /// <summary>Foreign books are often only listed with the raw data of the book trade, so others go first there.</summary>
+    public bool KnowsBest(string isbn) => isbn.StartsWith(GermanIsbnPrefix, StringComparison.Ordinal);
+
     public async Task<BookMetadata?> LookupAsync(string isbn, CancellationToken cancellationToken = default)
     {
-        if (!isbn.StartsWith(GermanIsbnPrefix, StringComparison.Ordinal))
-            return null;
-
         var url = "https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve"
             + $"&query=NUM%3D{isbn}&recordSchema=MARC21-xml&maximumRecords=5";
         await using var stream = await httpClient.GetStreamAsync(url, cancellationToken);
@@ -43,6 +43,9 @@ public sealed partial class DnbProvider(HttpClient httpClient) : IBookMetadataPr
     {
         if (Value(record, "245", "a") is not { } title)
             return null;
+
+        // The book trade lists "Pragmatic Programmer, The: Your journey to mastery"
+        title = TrailingArticle().Replace(title, "$2 $1");
 
         // Volumes of a series carry their own title in $p
         if (Value(record, "245", "p") is { } part)
@@ -97,6 +100,9 @@ public sealed partial class DnbProvider(HttpClient httpClient) : IBookMetadataPr
         Fields(record, tag).SelectMany(f => Subfields(f, code));
 
     private static string? Value(XElement record, string tag, string code) => Values(record, tag, code).FirstOrDefault();
+
+    [GeneratedRegex(@"^([^:]+), (The|An?)(?=:|$)")]
+    private static partial Regex TrailingArticle();
 
     [GeneratedRegex(@"\p{Cc}")]
     private static partial Regex ControlCharacters();

@@ -50,6 +50,35 @@ public class IsbnScanTests : BooklyPageTest
     }
 
     [Test]
+    public async Task Isbn_IsCopiedOnClick()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await Page.GotoAsync($"{UiBaseUrl}/scan");
+        await Page.GetByLabel("oder ISBN eintippen").FillAsync("123");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Hinzufügen" }).ClickAsync();
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "ISBN 123 kopieren" }).ClickAsync();
+
+        var confirmation = Page.GetByText("Kopiert", new() { Exact = true });
+        await Expect(confirmation).ToBeVisibleAsync();
+        Assert.That(await Page.EvaluateAsync<string>("navigator.clipboard.readText()"), Is.EqualTo("123"));
+        await Expect(confirmation).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task Isbn_WithoutClipboard_SaysSo()
+    {
+        await Page.AddInitScriptAsync("navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));");
+        await Page.GotoAsync($"{UiBaseUrl}/scan");
+        await Page.GetByLabel("oder ISBN eintippen").FillAsync("123");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Hinzufügen" }).ClickAsync();
+
+        await Page.GetByRole(AriaRole.Button, new() { Name = "ISBN 123 kopieren" }).ClickAsync();
+
+        await Expect(Page.GetByText("Kopieren nicht möglich")).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task ScanPage_IsLinkedInNavigation()
     {
         await Page.GotoAsync(UiBaseUrl);

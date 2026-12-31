@@ -15,7 +15,7 @@ public sealed class BookLookupOrchestrator(
     {
         BookMetadata? merged = null;
 
-        foreach (var provider in providers)
+        foreach (var provider in providers.OrderByDescending(p => p.KnowsBest(isbn)))
         {
             var result = await TryLookupAsync(provider, isbn, cancellationToken);
             if (result is null)
