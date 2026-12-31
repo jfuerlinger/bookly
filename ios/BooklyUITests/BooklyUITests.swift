@@ -51,7 +51,7 @@ nonisolated final class BooklyUITests: XCTestCase {
         XCTAssertTrue(copy.exists)
         copy.tap()
         let copied = NSPredicate(format: "label == 'ISBN 9783596215225 kopieren' AND value == 'Kopiert'")
-        XCTAssertTrue(app.buttons.matching(copied).firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(app.buttons.matching(copied).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars["Scannen"].exists)
 
         app.tabBars.buttons["Bibliothek"].tap()

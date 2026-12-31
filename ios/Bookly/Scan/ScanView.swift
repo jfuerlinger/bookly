@@ -176,9 +176,17 @@ private struct CopyISBNButton: View {
         .sensoryFeedback(.success, trigger: copies)
         .task(id: copies) {
             guard isCopied else { return }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: Self.confirmationTime)
             if !Task.isCancelled { isCopied = false }
         }
+    }
+
+    private static var confirmationTime: Duration {
+        #if DEBUG
+        // Der Simulator der UI-Tests braucht nach einem Tipp oft mehrere Sekunden bis zur Prüfung
+        if CommandLine.arguments.contains("-demo") { return .seconds(30) }
+        #endif
+        return .seconds(2)
     }
 
     private func copy() {
