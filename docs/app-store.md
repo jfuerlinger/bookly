@@ -60,9 +60,9 @@ Texte, Bilder und Antworten von unten eintragen, den Build w채hlen und **Zur Pr�
 
 Danach: Meldungen von Benutzern in der Regel innerhalb von 24 Stunden bearbeiten, das versprechen die Nutzungsbedingungen, und Apple verlangt rasche Reaktion. Im [Benutzerhandbuch](benutzerhandbuch/ios-app.md) den Hinweis ersetzen, dass es die App nicht im App Store gibt.
 
-## Was vor dem Einreichen zu entscheiden ist
+## Bekanntes Risiko
 
-**Cover und Texte von Amazon:** Amazons Nutzungsbedingungen erlauben den automatischen Abruf nicht. Richtlinie 5.2.2 verlangt, dass eine App fremde Dienste nur mit deren Erlaubnis verwendet, und kann einen Nachweis fordern. Empfohlen ist `Amazon__Enabled=false` am Server, bevor die App in den Store geht. B체cher ohne Cover zeigen dann den Titel als Buchdeckel.
+**Cover und Texte von Amazon:** Die Quelle bleibt eingeschaltet (Entscheidung vom 31. Dezember 2026). Amazons Nutzungsbedingungen erlauben den automatischen Abruf nicht, und Richtlinie 5.2.2 verlangt f체r fremde Dienste deren Erlaubnis. Fordert Apple einen Nachweis, hilft `Amazon__Enabled=false` am Server und ein erneutes Einreichen, eine neue Version der App braucht es daf체r nicht. B체cher ohne Cover zeigen dann den Titel als Buchdeckel.
 
 ## Texte
 
