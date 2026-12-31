@@ -39,7 +39,7 @@ struct DiscoverView: View {
             }
             .navigationTitle("Entdecken")
             .communityDestinations()
-            .searchable(text: $query.search, prompt: "Titel, Autor oder ISBN")
+            .searchable(text: $query.search, placement: .visible, prompt: "Titel, Autor oder ISBN")
             .autocorrectionDisabled()
             .refreshable { await load() }
             .toolbar {
