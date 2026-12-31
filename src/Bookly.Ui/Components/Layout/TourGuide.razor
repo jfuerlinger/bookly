@@ -6,20 +6,38 @@
 @* The page below is inert, so nothing in it can be changed by accident *@
 <div class="tour" @onkeydown="OnKeyDown">
     <div class="tour-spot" @ref="_spot" hidden></div>
-    <section class="card tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" @ref="_card">
-        <p class="muted">@(Step.Number == 1 ? "Willkommen bei Bookly" : "Willkommenstour") · @Step.Number von @WelcomeTour.Steps.Count</p>
+    <section class="tour-card @(IsGreeting ? "tour-greeting" : null)" role="dialog" aria-modal="true" aria-labelledby="tour-title" @ref="_card">
+        @if (IsGreeting)
+        {
+            <div class="tour-covers" aria-hidden="true">
+                @foreach (var id in (int[])[-3, -2, -1, -6, -7])
+                {
+                    <img src="@TourSamples.CoverAddress(id)" alt="" />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="tour-progress">Willkommenstour <span>Schritt @Step.Number von @WelcomeTour.Steps.Count</span></p>
+            <div class="tour-bar" aria-hidden="true">
+                @foreach (var step in WelcomeTour.Steps)
+                {
+                    <span class="@(step.Number <= Step.Number ? "is-done" : null)"></span>
+                }
+            </div>
+        }
         <h2 id="tour-title" tabindex="-1" @ref="_heading">@Step.Title</h2>
         <p>@Step.Text</p>
         <div class="tour-actions">
             @if (Step.Number < WelcomeTour.Steps.Count)
             {
-                <a href="" class="button button-ghost">Überspringen</a>
-                <a href="@WelcomeTour.Steps[Step.Number].Url" class="button button-primary">Weiter</a>
+                <a href="" class="button tour-skip">Überspringen</a>
+                <a href="@WelcomeTour.Steps[Step.Number].Url" class="button tour-next">@(IsGreeting ? "Tour starten" : "Weiter")</a>
             }
             else
             {
-                <a href="profil" class="button button-ghost">Hier eintragen</a>
-                <a href="scan" class="button button-primary"><Icon Name="scan-barcode" /> Buch scannen</a>
+                <a href="profil" class="button tour-skip">Hier eintragen</a>
+                <a href="scan" class="button tour-next"><Icon Name="scan-barcode" /> Buch scannen</a>
             }
         </div>
     </section>
@@ -30,9 +48,11 @@
     private ElementReference _card;
     private ElementReference _heading;
     private IJSObjectReference? _module;
-    private int _shown;
+    private int? _shown;
 
     [Parameter, EditorRequired] public TourStep Step { get; set; } = default!;
+
+    private bool IsGreeting => Step.Target is null;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

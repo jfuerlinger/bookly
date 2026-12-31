@@ -41,6 +41,7 @@ public class WelcomeTourTests : BooklyPageTest
     {
         await Page.GotoAsync($"{UiBaseUrl}/hilfe");
         await Page.GetByRole(AriaRole.Link, new() { Name = "Willkommenstour ansehen" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Tour starten" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Weiter" }).ClickAsync();
 
         var sample = Page.Locator("a.book-card[href='book/-1']");
@@ -72,6 +73,8 @@ public class WelcomeTourTests : BooklyPageTest
     /// <summary>In every step the spotlight is on its element, and the explanation beside it does not cover it.</summary>
     private async Task WalkThroughAsync(IPage page)
     {
+        await Expect(Title(page, "Willkommen bei Bookly")).ToBeFocusedAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Tour starten" }).ClickAsync();
         foreach (var (title, target) in Steps)
         {
             await Expect(Title(page, title)).ToBeFocusedAsync();
