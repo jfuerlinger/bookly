@@ -32,7 +32,7 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search ende --stat
 | `book update <id>` | Nur genannte Felder aendern, `--lent-to ""` leert ein Feld |
 | `author add <name>`, `author list`, `author get <id>`, `author update <id> --name <name>`, `author delete <id>` | Autoren |
 | `library set-visibility --published` | Alle Buecher veroeffentlichen, `--published=false` macht alle privat; einzeln ueber `book update` |
-| `profile get`, `profile update --name`, `profile set-location`, `profile clear-location`, `place find <ort>` | Eigenes Profil und Standort |
+| `profile get`, `profile update --name`, `profile set-location`, `profile clear-location`, `profile set-welcome-tour --show[=false]`, `place find <ort>` | Eigenes Profil, Standort und Willkommenstour der Website |
 | `shared nearby`, `shared get <id>`, `person find <name>`, `person get <id>`, `person books <id>` | Andere Benutzer und ihre veroeffentlichten Buecher |
 | `friend list`, `friend add <id>`, `friend remove <id>`, `block list`, `block add <id>`, `block remove <id>` | Freunde und Sperrliste |
 | `person report <id> --reason <grund>`, `account delete` | Dem Betreiber melden, eigenes Konto endgueltig loeschen (nur auf ausdruecklichen Wunsch) |

@@ -41,6 +41,7 @@ public sealed class ParityTests
     [InlineData("library set-visibility", typeof(VisibilityInput))]
     [InlineData("profile update", typeof(ProfileInput))]
     [InlineData("profile set-location", typeof(LocationInput))]
+    [InlineData("profile set-welcome-tour", typeof(WelcomeTourInput))]
     [InlineData("shared nearby", typeof(NearbyQuery))]
     [InlineData("person books", typeof(SharedBookQuery))]
     [InlineData("chat send", typeof(MessageInput))]

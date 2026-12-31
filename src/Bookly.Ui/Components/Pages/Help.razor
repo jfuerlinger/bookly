@@ -5,6 +5,10 @@
 @if (_page is not null)
 {
     <PageTitle>@_page.Title – Bookly</PageTitle>
+    @if (Chapter is null)
+    {
+        <a href="willkommen" class="button button-ghost tour-again"><Icon Name="compass" /> Willkommenstour ansehen</a>
+    }
     <article class="manual">@((MarkupString)_page.Html)</article>
 }
 

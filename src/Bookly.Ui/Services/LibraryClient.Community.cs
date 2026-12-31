@@ -19,6 +19,9 @@ public sealed partial class LibraryClient
     public Task<ApiResult<object>> ClearLocationAsync(CancellationToken ct = default) =>
         SendAsync<object>(HttpMethod.Delete, $"{Api}/profile/location", null, ct);
 
+    public Task<ApiResult<ProfileDto>> SetWelcomeTourAsync(bool show, CancellationToken ct = default) =>
+        SendAsync<ProfileDto>(HttpMethod.Put, $"{Api}/profile/welcome-tour", new WelcomeTourInput { Show = show }, ct);
+
     public Task<ApiResult<List<PlaceDto>>> FindPlacesAsync(string? search, CancellationToken ct = default) =>
         SendAsync<List<PlaceDto>>(HttpMethod.Get, WithQuery($"{Api}/places", ("search", search)), null, ct);
 

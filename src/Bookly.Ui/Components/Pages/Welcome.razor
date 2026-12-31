@@ -1,0 +1,125 @@
+@page "/willkommen"
+@inject Inbox Inbox
+
+<PageTitle>Willkommen – Bookly</PageTitle>
+
+<section class="card tour" aria-label="Willkommenstour">
+    @* The pictures only repeat what the text says *@
+    <div class="tour-picture" aria-hidden="true">
+        @switch (_step)
+        {
+            case 1:
+                <div class="tour-barcode"><i></i></div>
+                <span class="tour-arrow"></span>
+                <div class="tour-cover"><Cover Book="Sample(1)" Decorative /></div>
+                break;
+            case 2:
+                @foreach (var (index, status) in new[] { ReadingStatus.Finished, ReadingStatus.Reading, ReadingStatus.Unread }.Index())
+                {
+                    <div class="tour-cover">
+                        <Cover Book="Sample(index)" Decorative />
+                        <span class="badge @status.CssClass()">@status.Text()</span>
+                    </div>
+                }
+                break;
+            case 3:
+                <div class="tour-map">
+                    <Icon Name="user-round" />
+                    @for (var i = 0; i < 3; i++)
+                    {
+                        <div class="tour-cover"><Cover Book="Sample(i + 2)" Decorative /></div>
+                    }
+                </div>
+                break;
+            default:
+                <div class="tour-cover">
+                    <Cover Book="Sample(3)" Decorative />
+                    <span class="badge badge-lent">bei Anna</span>
+                </div>
+                <div class="tour-chat">
+                    <span class="bubble">Würdest du mir das Buch borgen?</span>
+                    <span class="bubble bubble-mine">Gern! Hol es am Samstag ab.</span>
+                </div>
+                break;
+        }
+    </div>
+
+    <div class="tour-text">
+        <p class="muted">@(_step == 1 ? "Willkommen bei Bookly" : "Willkommenstour") · Schritt @_step von @Steps</p>
+        @switch (_step)
+        {
+            case 1:
+                <h1 tabindex="-1" @ref="_heading">Bücher erkennen</h1>
+                <p>Halte den Strichcode auf der Buchrückseite vor die Kamera. Bookly erkennt das Buch und holt Titel, Autor und Cover selbst.</p>
+                <p>Kein Strichcode? Tippe die ISBN ein oder leg das Buch unter <strong>Neu</strong> von Hand an.</p>
+                break;
+            case 2:
+                <h1 tabindex="-1" @ref="_heading">Deine Bibliothek aufbauen</h1>
+                <p>Jedes Buch landet in deiner Bibliothek. Dort suchst und filterst du, hältst fest, was du gelesen hast, vergibst Sterne und schreibst Notizen.</p>
+                <p>Was du noch haben möchtest, kommt auf die <strong>Merkliste</strong>. Alles ist privat, bis du ein Buch veröffentlichst.</p>
+                break;
+            case 3:
+                <h1 tabindex="-1" @ref="_heading">Bücher in deiner Nähe</h1>
+                <p>Unter <strong>Entdecken</strong> siehst du, welche Bücher andere in deinem Umkreis anbieten. Dafür legst du im Profil deinen Standort fest.</p>
+                <p>Andere sehen nur die ungefähre Entfernung. Damit sie deine Bücher finden, wähle einen Namen und veröffentliche, was du herborgen möchtest.</p>
+                break;
+            default:
+                <h1 tabindex="-1" @ref="_heading">Ausborgen und verborgen</h1>
+                <p>Gefällt dir ein Buch, wähle <strong>Nachfragen</strong> und mach dir im Chat mit dem Besitzer die Übergabe aus.</p>
+                <p>Verborgst du selbst eines, trag auf der Buchseite ein, wer es hat. So weißt du immer, wo deine Bücher sind.</p>
+                break;
+        }
+    </div>
+
+    <div class="tour-actions">
+        @if (_step < Steps)
+        {
+            <a href="" class="button button-ghost">Überspringen</a>
+            <span class="tour-dots" aria-hidden="true">
+                @for (var i = 1; i <= Steps; i++)
+                {
+                    <i class="@(i == _step ? "is-current" : null)"></i>
+                }
+            </span>
+            <a href="willkommen?schritt=@(_step + 1)" class="button button-primary">Weiter</a>
+        }
+        else
+        {
+            <a href="" class="button button-ghost">Zur Bibliothek</a>
+            <a href="scan" class="button button-primary"><Icon Name="scan-barcode" /> Buch scannen</a>
+        }
+    </div>
+</section>
+
+@code {
+    private const int Steps = 4;
+
+    private static readonly string[] Titles = ["Schachnovelle", "Momo", "Heidi", "Der Prozess", "Effi Briest"];
+
+    private int _step = 1;
+    private int _focusedStep;
+    private ElementReference _heading;
+
+    // The step lives in the URL, so "back" returns to the previous one
+    [SupplyParameterFromQuery(Name = "schritt")] private int? Step { get; set; }
+
+    protected override void OnParametersSet() => _step = Math.Clamp(Step ?? 1, 1, Steps);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Screen readers continue with the new step instead of staying on the button
+        var isNewStep = _focusedStep != _step;
+        _focusedStep = _step;
+        if (isNewStep && !firstRender)
+            await _heading.FocusAsync();
+        if (firstRender)
+            await Inbox.FinishWelcomeTourAsync();
+    }
+
+    private static SampleBook Sample(int index) => new(index, Titles[index]);
+
+    private sealed record SampleBook(int Id, string Title) : IHasCover
+    {
+        public string? CoverPath => null;
+    }
+}

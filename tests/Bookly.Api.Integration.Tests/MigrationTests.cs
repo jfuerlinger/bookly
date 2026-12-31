@@ -71,6 +71,24 @@ public sealed class MigrationTests(PostgresContainer postgres)
     }
 
     [Fact]
+    public async Task ExistingUsers_DoNotGetTheWelcomeTour()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var connectionString = new NpgsqlConnectionStringBuilder(postgres.ConnectionString) { Database = "bookly_tour" }.ToString();
+        await using var db = new BooklyDbContext(
+            new DbContextOptionsBuilder<BooklyDbContext>().UseNpgsql(connectionString).Options);
+        await db.Database.EnsureDeletedAsync(ct);
+        var beforeUpgrade = db.Database.GetMigrations().TakeWhile(m => !m.EndsWith("_AddWelcomeTour")).Last();
+        await db.GetService<IMigrator>().MigrateAsync(beforeUpgrade, ct);
+        await db.Database.ExecuteSqlRawAsync(
+            """INSERT INTO "Users" ("Email", "CreatedAtUtc") VALUES ('anna@example.com', now())""", ct);
+
+        await db.Database.MigrateAsync(ct);
+
+        Assert.False((await db.Users.SingleAsync(ct)).ShowWelcomeTour);
+    }
+
+    [Fact]
     public async Task BooksWithoutCover_AreDueAgainAfterTheUpgrade()
     {
         var ct = TestContext.Current.CancellationToken;

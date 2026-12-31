@@ -58,6 +58,7 @@ Auch andere Benutzer erreichst du im Terminal:
 | Namen wählen | `bookly profile update --name Maria` |
 | Ort suchen | `bookly place find Marchtrenk` |
 | Standort festlegen | `bookly profile set-location --latitude 48.19 --longitude 14.11 --place Marchtrenk` |
+| Willkommenstour der Website noch einmal zeigen | `bookly profile set-welcome-tour --show` |
 | Bücher in der Nähe suchen | `bookly shared nearby --search kafka --radius-km 25` |
 | Benutzer suchen | `bookly person find Anna` |
 | Bücher eines Benutzers | `bookly person books 5` |

@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 
@@ -9,6 +10,16 @@ public abstract class BooklyPageTest : PageTest
     protected static string ApiBaseUrl => Environment.GetEnvironmentVariable("BOOKLY_API_URL") ?? "http://localhost:5199";
 
     public override BrowserNewContextOptions ContextOptions() => new() { IgnoreHTTPSErrors = true };
+
+    /// <summary>In a new database the library would open with the tour.</summary>
+    [OneTimeSetUp]
+    public Task SkipWelcomeTourAsync() => SetWelcomeTourAsync(show: false);
+
+    protected static async Task SetWelcomeTourAsync(bool show)
+    {
+        using var api = new HttpClient { BaseAddress = new Uri(ApiBaseUrl) };
+        (await api.PutAsJsonAsync("/api/library/profile/welcome-tour", new { show })).EnsureSuccessStatusCode();
+    }
 
     /// <summary>Unique per run, because the tests share the library of the running application.</summary>
     protected static string UniqueTitle(string name) => $"E2E {name} {Guid.NewGuid():N}";
