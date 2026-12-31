@@ -257,7 +257,7 @@ public class HandbookScreenshots : BooklyPageTest
             return;
         }
 
-        var page = await OpenAsync(new() { Width = 390, Height = 420 });
+        var page = await OpenAsync(new() { Width = 390, Height = 844 });
         await page.GotoAsync($"{url.TrimEnd('/')}/anmelden");
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Mit Google anmelden" })).ToBeVisibleAsync();
         await SaveAsync(page, "anmelden");

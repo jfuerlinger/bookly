@@ -10,9 +10,9 @@ Jeder, der sich bei Bookly anmeldet, hat eine eigene Bibliothek. Sie entsteht be
 
 ## Anmelden und abmelden
 
-Wähle **Mit Google anmelden** und dann dein Google-Konto. Beim ersten Mal entsteht dabei dein Konto bei Bookly. Bookly erfährt von Google nur deine E-Mail-Adresse, kein Passwort, und zeigt sie anderen nie.
+Ohne Anmeldung zeigt Bookly eine Startseite mit einem Bücherregal. Die Bücher darin sind nur Zierde. Wähle dort **Mit Google anmelden** und dann dein Google-Konto. Beim ersten Mal entsteht dabei dein Konto bei Bookly. Bookly erfährt von Google nur deine E-Mail-Adresse, kein Passwort, und zeigt sie anderen nie.
 
-<img src="bilder/anmelden.png" alt="Anmeldeseite mit der Schaltfläche „Mit Google anmelden“" width="300">
+<img src="bilder/anmelden.png" alt="Anmeldeseite mit der Schaltfläche „Mit Google anmelden“ über einem Bücherregal" width="300">
 
 Du bleibst auf dem Gerät angemeldet, solange du Bookly mindestens alle 30 Tage öffnest. **Abmelden** findest du oben im **Profil**. Das gilt nur für diesen Browser, die iPhone-App und andere Programme meldest du dort ab.
 

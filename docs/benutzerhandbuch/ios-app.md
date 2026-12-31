@@ -30,7 +30,7 @@ Du bleibst angemeldet, solange du die App regelmäßig verwendest. Abmelden kann
 
 ## Scannen
 
-Öffne **Scannen** und halte den Strichcode vor die Kamera, sie startet von selbst. Bei jedem erkannten Buch vibriert das iPhone, der Rand wird grün und die ISBN erscheint. Du kannst gleich das nächste Buch davorhalten. Die Kamera musst du nur beim ersten Mal erlauben.
+Öffne **Scannen** und halte den Strichcode vor die Kamera, sie startet von selbst. Bei jedem erkannten Buch vibriert das iPhone, der Rand wird grün und die ISBN erscheint. Etwa 15 bis 20 cm Abstand passen am besten. Du kannst gleich das nächste Buch davorhalten. Die Kamera musst du nur beim ersten Mal erlauben.
 
 <img src="bilder/ios-scannen.png" alt="Scannen in der App mit einem aufgenommenen Buch und einer unbekannten ISBN" width="300">
 
@@ -98,5 +98,5 @@ Dieses Handbuch öffnest du in der **Bibliothek** im Menü mit den drei Punkten 
 | „Dieser Server erlaubt keine Anmeldung aus der App“ | Die Anmeldung für Apps ist am Server noch nicht eingeschaltet, siehe [Server vorbereiten](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md#server-vorbereiten). |
 | „Bookly darf deinen Standort nicht verwenden“ | Erlaube den Standort in den Einstellungen des iPhones bei Bookly oder such nach deinem Ort. |
 | „Kein Zugriff auf die Kamera“ | Tippe auf **Einstellungen öffnen** und erlaube dort die Kamera. |
-| „Kein Scanner auf diesem Gerät“ | Der Scanner braucht ein iPhone ab Baujahr 2018. Tippe die ISBN ein. |
+| „Kein Scanner auf diesem Gerät“ | Das Gerät hat keine Kamera. Tippe die ISBN ein. |
 | Die App öffnet sich nicht mehr | Bei Installation mit einer kostenlosen Apple-ID läuft sie nach sieben Tagen ab und muss neu aufgespielt werden. |
