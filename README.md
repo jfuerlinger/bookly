@@ -57,6 +57,7 @@ Fertige Programme für Windows (x64), macOS (Apple Silicon) und Linux (x64) lieg
 ```powershell
 bookly login https://bookly.example.com
 bookly book add-by-isbn 978-3-15-009900-1 --status Reading
+bookly book add-from-amazon https://www.amazon.de/dp/3150099005
 bookly book list --search kafka --output json
 bookly library export --file backup.json
 ```

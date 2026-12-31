@@ -20,6 +20,10 @@ Am iPhone und in Safari am Mac bleibt die Kamera danach noch bis zu 5 Minuten re
 
 Tippe die Nummer bei **oder ISBN eintippen** ein und wähle **Hinzufügen**. Bindestriche und Leerzeichen sind egal, auch die alten zehnstelligen ISBN funktionieren.
 
+## Aus Amazon
+
+Mit der [App für iPhone und iPad](ios-app.md#bücher-aus-amazon-übernehmen) nimmst du ein Buch über das Teilen-Menü von Amazon auf, ganz ohne Strichcode.
+
 ## Was nach dem Scan passiert
 
 Unter **Gerade gescannt** steht zu jedem Buch das Ergebnis:

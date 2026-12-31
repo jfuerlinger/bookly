@@ -32,6 +32,7 @@ Die Anmeldung bleibt am Gerät gespeichert, bis sie abläuft oder du `bookly log
 | Aufgabe | Befehl |
 |---|---|
 | Buch per ISBN aufnehmen | `bookly book add-by-isbn 978-3-15-009900-1` |
+| Buch über einen Link zu Amazon aufnehmen | `bookly book add-from-amazon https://www.amazon.de/dp/3150099005` |
 | Buch von Hand anlegen | `bookly book add-manual "Rezepte von Oma" --author "Maria Muster"` |
 | Suchen und filtern | `bookly book list --search kafka --status Unread` |
 | Nach ISBN suchen | `bookly book list --search 978-3-16-148410-0` |
