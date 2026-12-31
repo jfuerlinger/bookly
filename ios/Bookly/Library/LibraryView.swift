@@ -132,7 +132,7 @@ struct LibraryView: View {
             ContentUnavailableView {
                 Label("Noch keine Bücher", systemImage: "book")
             } description: {
-                Text("Scanne den Strichcode auf der Rückseite, den Rest holt Bookly selbst.")
+                Text("Scanne den Strichcode auf der Rückseite, den Rest holt \(AppInfo.name) selbst.")
             } actions: {
                 Button("Erstes Buch scannen", action: scan)
                     .buttonStyle(.borderedProminent)

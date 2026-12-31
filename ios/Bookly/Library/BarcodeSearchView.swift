@@ -12,7 +12,7 @@ struct BarcodeSearchView: View {
             VStack(spacing: 16) {
                 CameraArea(isVisible: !isDone, typingHint: "Tippe die ISBN in das Suchfeld der Bibliothek.", onBarcode: recognize)
                     .clipShape(.rect(cornerRadius: 12))
-                Text("Halte den Strichcode vor die Kamera. Bookly zeigt dir, ob du das Buch schon hast.")
+                Text("Halte den Strichcode vor die Kamera. \(AppInfo.name) zeigt dir, ob du das Buch schon hast.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

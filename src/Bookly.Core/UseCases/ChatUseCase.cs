@@ -65,6 +65,7 @@ public sealed class ChatUseCase(
         var text = BookMapper.Clean(input.Text);
         var error = text is null ? "Bitte eine Nachricht eingeben."
             : text.Length > UserLimits.Message ? $"Höchstens {UserLimits.Message} Zeichen."
+            : WordFilter.Rejects(text) ? WordFilter.Message
             : null;
         if (error is not null)
             return UseCaseResult.Invalid<MessageDto>(new Dictionary<string, string[]> { ["text"] = [error] });

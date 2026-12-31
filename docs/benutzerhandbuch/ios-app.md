@@ -2,7 +2,7 @@
 
 [Zurück zur Übersicht](README.md)
 
-Die Bookly-App zeigt dieselbe Bibliothek wie die Website. Was du in der einen änderst, siehst du auch in der anderen. Sie braucht iOS 18 oder neuer und eine Internetverbindung.
+Die App heißt **Büchernachbar** und zeigt dieselbe Bibliothek wie die Website Bookly. Was du in der einen änderst, siehst du auch in der anderen. Sie braucht iOS 18 oder neuer und eine Internetverbindung.
 
 Die App gibt es nicht im App Store. Wie sie auf das iPhone kommt, steht in der [Anleitung zur Installation](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md).
 
@@ -12,7 +12,7 @@ Du erkennst die App am Bücherregal, das du auch von der Anmeldeseite kennst. Im
 
 ## Anmelden
 
-1. Gib beim ersten Start die Adresse deiner Bibliothek ein, dieselbe wie im Browser.
+1. Fragt die App beim ersten Start nach der Adresse deiner Bibliothek, gib dieselbe ein wie im Browser. Ist die Adresse schon vorgegeben, erreichst du das Feld über **Eigenen Server verwenden**.
 2. Tippe auf **Anmelden** und melde dich mit demselben Konto an wie im Browser.
 3. Bookly fragt, ob die App auf dein Regal zugreifen darf. Sie erscheint dabei als rotes Buch, das über einer Lücke im Regal wartet. Hast du die Anmeldung gerade selbst gestartet, wähle **Erlauben**, sonst **Ablehnen**.
 
@@ -73,7 +73,7 @@ Mehr dazu unter [Freunde und Nachrichten](freunde-und-nachrichten.md).
 
 <img src="bilder/ios-profil.png" alt="Profil in der App mit Name und Standort" width="300">
 
-Dein Profil öffnest du in der **Bibliothek** links oben. Dort stellst du Name und Standort ein, veröffentlichst alle Bücher auf einmal, hebst Sperren auf und löschst dein Konto. Für **Aktuellen Standort verwenden** fragt das iPhone einmal um Erlaubnis. Es ist dasselbe Profil wie auf der [Website](benutzer.md#dein-profil).
+Dein Profil öffnest du in der **Bibliothek** links oben. Dort stellst du Name und Standort ein, veröffentlichst alle Bücher auf einmal, hebst Sperren auf und löschst dein Konto. Ganz unten stehen Datenschutz, Nutzungsbedingungen und Kontakt. Für **Aktuellen Standort verwenden** fragt das iPhone einmal um Erlaubnis. Es ist dasselbe Profil wie auf der [Website](benutzer.md#dein-profil).
 
 ## Schnell scannen mit dem Widget
 
@@ -83,8 +83,8 @@ Das Widget öffnet mit einem Tipp direkt den Scanner.
 
 | Wo | So fügst du es hinzu |
 |---|---|
-| **Home-Bildschirm** | Halte eine freie Stelle gedrückt, tippe auf **Bearbeiten**, dann auf **Widget hinzufügen** und suche nach Bookly. |
-| **Sperrbildschirm** | Halte den Sperrbildschirm gedrückt, tippe auf **Anpassen** und füge bei den Widgets Bookly hinzu. |
+| **Home-Bildschirm** | Halte eine freie Stelle gedrückt, tippe auf **Bearbeiten**, dann auf **Widget hinzufügen** und suche nach Büchernachbar. |
+| **Sperrbildschirm** | Halte den Sperrbildschirm gedrückt, tippe auf **Anpassen** und füge bei den Widgets Büchernachbar hinzu. |
 | **Kontrollzentrum** | Öffne es, tippe links oben auf **+**, dann auf **Steuerelement hinzufügen** und suche nach **Buch scannen**. |
 
 Die Namen der Menüs können je nach iOS-Version etwas abweichen. Auf iPhones mit Aktionstaste lässt sich das Steuerelement auch dort hinterlegen.
@@ -105,7 +105,7 @@ Dieses Handbuch öffnest du in der **Bibliothek** im Menü mit den drei Punkten 
 |---|---|
 | „Unter dieser Adresse antwortet kein Bookly“ | Prüfe die Adresse auf Tippfehler. |
 | „Dieser Server erlaubt keine Anmeldung aus der App“ | Die Anmeldung für Apps ist am Server noch nicht eingeschaltet, siehe [Server vorbereiten](https://github.com/jfuerlinger/bookly/blob/main/ios/README.md#server-vorbereiten). |
-| „Bookly darf deinen Standort nicht verwenden“ | Erlaube den Standort in den Einstellungen des iPhones bei Bookly oder such nach deinem Ort. |
+| „Büchernachbar darf deinen Standort nicht verwenden“ | Erlaube den Standort in den Einstellungen des iPhones bei Büchernachbar oder such nach deinem Ort. |
 | „Kein Zugriff auf die Kamera“ | Tippe auf **Einstellungen öffnen** und erlaube dort die Kamera. |
 | „Kein Scanner auf diesem Gerät“ | Das Gerät hat keine Kamera. Tippe die ISBN ein. |
 | Die App öffnet sich nicht mehr | Bei Installation mit einer kostenlosen Apple-ID läuft sie nach sieben Tagen ab und muss neu aufgespielt werden. |

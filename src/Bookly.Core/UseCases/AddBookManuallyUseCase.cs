@@ -18,6 +18,9 @@ public sealed class AddBookManuallyUseCase(
     {
         var errors = BookInputValidator.Validate(request);
 
+        if (request.IsPublished == true && !BookInputValidator.IsPublishable(request))
+            errors["isPublished"] = [BookInputValidator.NotPublishable];
+
         IsbnValidationResult? isbn = null;
         if (!string.IsNullOrWhiteSpace(request.Isbn))
         {

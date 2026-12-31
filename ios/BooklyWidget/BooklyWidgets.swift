@@ -17,7 +17,7 @@ struct ScanWidget: Widget {
             Content()
         }
         .configurationDisplayName("Buch scannen")
-        .description("Öffnet Bookly direkt mit der Kamera.")
+        .description("Öffnet die App direkt mit der Kamera.")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 
@@ -60,6 +60,6 @@ struct ScanControl: ControlWidget {
             }
         }
         .displayName("Buch scannen")
-        .description("Öffnet Bookly direkt mit der Kamera.")
+        .description("Öffnet die App direkt mit der Kamera.")
     }
 }

@@ -245,6 +245,29 @@ public sealed class CommunityTests(PostgresContainer postgres) : ApiTestBase(pos
     }
 
     [Fact]
+    public async Task AbusiveWords_ReachNobody()
+    {
+        using var anna = await JoinAsync("Anna", 48.23, 14.1);
+        using var bert = await JoinAsync("Bert", 48.23, 14.1);
+        var bad = await AddBookAsync(anna, new() { Title = "Du Arschloch", MetadataSource = "test" });
+        await AddBookAsync(anna, new() { Title = "Momo", MetadataSource = "test" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, await RenameAsync(anna, "Arschloch"));
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await anna.PostAsJsonAsync($"{Api}/chats/{await IdAsync(bert)}", new { text = "Du Arschloch!" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await anna.PutAsJsonAsync($"{Api}/books/{bad.Id}", BookInput.From(bad) with { IsPublished = true }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await anna.PostAsJsonAsync($"{Api}/books", new { title = "Du Arschloch 2", isPublished = true }, Ct)).StatusCode);
+
+        // Private books may be called anything
+        await ReadAsync<BookDto>(await anna.PutAsJsonAsync($"{Api}/books/{bad.Id}", BookInput.From(bad) with { Notes = "x" }, Ct));
+        Assert.Equal(1, (await ReadAsync<VisibilityResult>(
+            await anna.PutAsJsonAsync($"{Api}/books/visibility", new { isPublished = true }, Ct))).Changed);
+        Assert.Equal("Momo", Assert.Single((await NearbyAsync(bert)).Items).Title);
+    }
+
+    [Fact]
     public async Task Messages_AreLimited()
     {
         using var anna = await JoinAsync("Anna");

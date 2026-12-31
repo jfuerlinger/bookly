@@ -13,8 +13,11 @@ public sealed class SharedBooksUseCase(
     {
         var me = user.Id;
         var books = await dbContext.Books
+            .Include(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Where(b => b.OwnerId == me && b.IsPublished != isPublished)
             .ToListAsync(cancellationToken);
+        if (isPublished)
+            books.RemoveAll(b => !BookInputValidator.IsPublishable(BookInput.From(b.ToDto())));
         var now = timeProvider.GetUtcNow().UtcDateTime;
         foreach (var book in books)
             (book.IsPublished, book.UpdatedAtUtc) = (isPublished, now);

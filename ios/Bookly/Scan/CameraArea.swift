@@ -48,7 +48,7 @@ struct CameraArea: View {
                 .animation(.easeOut(duration: 0.15), value: flash)
                 .accessibilityLabel("Kamerabild. Halte den Strichcode des Buchs davor.")
         case .denied:
-            hint("Kein Zugriff auf die Kamera", "Erlaube Bookly in den Einstellungen, die Kamera zu verwenden.") {
+            hint("Kein Zugriff auf die Kamera", "Erlaube \(AppInfo.name) in den Einstellungen, die Kamera zu verwenden.") {
                 Button("Einstellungen öffnen") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
                     .buttonStyle(.bordered)
             }

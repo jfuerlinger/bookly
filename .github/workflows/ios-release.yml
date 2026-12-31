@@ -1,0 +1,78 @@
+# Baut die App, signiert sie und lädt sie zu App Store Connect. Einrichtung: docs/app-store.md
+name: iOS Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, zum Beispiel 1.0 oder 1.0.1
+        required: true
+        default: "1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    environment: app-store
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      VERSION: ${{ inputs.version }}
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      SERVER: ${{ vars.BOOKLY_SERVER }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the settings
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in TEAM_ID SERVER KEY_ID ISSUER_ID KEY; do
+            [ -n "${!name}" ] || { echo "::error::$name fehlt, siehe docs/app-store.md"; exit 1; }
+          done
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Ungültige Version"; exit 1; }
+          [[ "$SERVER" != *://* ]] || { echo "::error::BOOKLY_SERVER ohne https:// angeben"; exit 1; }
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.p8"
+          {
+            echo "DEVELOPMENT_TEAM = $TEAM_ID"
+            echo "MARKETING_VERSION = $VERSION"
+            echo "CURRENT_PROJECT_VERSION = ${{ github.run_number }}"
+            echo "BOOKLY_SERVER = $SERVER"
+          } > Config/Local.xcconfig
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Bookly.xcodeproj -scheme Bookly -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Bookly.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            | grep -E "error:|warning:|\*\*"
+      - name: Upload to App Store Connect
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Bookly.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

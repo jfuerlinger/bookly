@@ -18,7 +18,7 @@ Die Bibliothek für zu Hause: Bücher per Handykamera erfassen, den Überblick �
 - Suche, Filter, Sortierung und Statistik
 - Export und Import der gesamten Bibliothek als JSON
 - Für Handy und PC, hell und dunkel, als App am Startbildschirm installierbar
-- Native [App für iPhone und iPad](ios/README.md)
+- Native [App für iPhone und iPad](ios/README.md), Schritte und Texte für den [App Store](docs/app-store.md)
 - Kommandozeile (`bookly`) und MCP-Server für KI-Assistenten mit allen Funktionen der API
 
 Wie alles funktioniert, steht mit Bildern im [Benutzerhandbuch](docs/benutzerhandbuch/README.md). In der Anwendung liegt es unter **Hilfe** (`/hilfe`).
@@ -96,11 +96,12 @@ Jeder Push auf `main` baut nach erfolgreichen Tests die Images `ghcr.io/jfuerlin
 | `ApiBaseUrl` | ui | Adresse der API, z. B. `http://bookly-api:8080` |
 | `Login__PublicUrl` | ui | Adresse im Browser, z. B. `https://bookly.example.com`, siehe [Anmeldung](#anmeldung) |
 | `Login__GoogleClientId`, `Login__GoogleClientSecret` | ui | OAuth-Client aus der Google Cloud Console |
+| `Login__AppleClientId`, `Login__AppleTeamId`, `Login__AppleKeyId`, `Login__ApplePrivateKey` | ui | Optional, zusätzlich „Mit Apple anmelden“, siehe [Anmeldung](#anmeldung). Entweder alle vier oder keine |
 | `Login__Demo` | ui | `false` schaltet die Demo ohne Anmeldung ab, siehe [Demo](#demo) |
 | `CloudflareAccess__TeamDomain` | ui | Statt der Google-Anmeldung, z. B. `https://example.cloudflareaccess.com` |
 | `CloudflareAccess__Audience` | ui | AUD-Tag der Access-Anwendung |
 | `DataProtection__KeyPath` | ui | Ordner für Sitzungsschlüssel und Anmeldungen von Programmen, im Image `/keys` |
-| `Legal__Name`, `Legal__Place`, `Legal__Email` | ui | Angaben für Impressum und Datenschutzerklärung. Fehlt eine, gibt es beide Seiten nicht |
+| `Legal__Name`, `Legal__Place`, `Legal__Email` | ui | Angaben für Impressum und Datenschutzerklärung. Damit gibt es auch Nutzungsbedingungen und Kontaktseite. Fehlt eine Angabe, gibt es keine der vier Seiten |
 | `Legal__BackupWeeks` | ui | Nach wie vielen Wochen auch die letzte Sicherung gelöschte Daten nicht mehr enthält, sonst 4 |
 | `TZ` | api, ui | Zeitzone, z. B. `Europe/Vienna` |
 | `GoogleBooks__ApiKey` | api | Optional, ohne Schlüssel ist das Tageskontingent von Google oft erschöpft |
@@ -117,6 +118,15 @@ Die UI stellt fest, wer angemeldet ist, und gibt es an die API weiter. Jede E-Ma
 1. In der [Google Cloud Console](https://console.cloud.google.com/auth/clients) einen OAuth-Client vom Typ „Webanwendung“ anlegen, mit der Weiterleitungs-URI `https://<adresse>/signin-google`.
 2. Unter „Zielgruppe“ den Typ „Extern“ wählen und die App veröffentlichen. Bookly fragt nur nach der E-Mail-Adresse, dafür verlangt Google keine Prüfung.
 3. `Login__PublicUrl`, `Login__GoogleClientId` und `Login__GoogleClientSecret` setzen.
+
+**Apple-Anmeldung (zusätzlich):** Der App Store verlangt sie neben der Google-Anmeldung. Sie braucht das Apple Developer Program.
+
+1. Unter [Identifiers](https://developer.apple.com/account/resources/identifiers/list) bei der App-ID der iOS-App „Sign in with Apple“ einschalten.
+2. Dort eine „Services ID“ anlegen, zum Beispiel `io.github.jfuerlinger.bookly.login`. Bei „Sign in with Apple“ die App-ID wählen, als Domain die Adresse von Bookly und als Return URL `https://<adresse>/signin-apple` eintragen.
+3. Unter [Keys](https://developer.apple.com/account/resources/authkeys/list) einen Schlüssel mit „Sign in with Apple“ anlegen und die Datei `.p8` herunterladen. Das geht nur einmal.
+4. Die Services ID als `Login__AppleClientId`, Team-ID und Schlüssel-ID als `Login__AppleTeamId` und `Login__AppleKeyId` setzen. `Login__ApplePrivateKey` ist der Inhalt der Datei `.p8`, in einer Zeile ohne die Zeilen mit `-----`.
+
+Wer seine E-Mail-Adresse bei Apple verbirgt, bekommt eine eigene Bibliothek unter der Weiterleitungsadresse. Mit derselben Adresse wie bei Google ist es dieselbe Bibliothek. Löscht jemand sein Konto, beendet Bookly auch die Verbindung bei Apple. Den Schlüssel dafür hält es verschlüsselt im Volume `/keys`.
 
 Für iOS-App, CLI und MCP-Server ist die UI dabei selbst der OAuth-Server. Programme registrieren sich von allein, und jeder Benutzer bestätigt im Browser, dass sie auf seine Bibliothek zugreifen dürfen. Die UI darf nur über den Reverse Proxy erreichbar sein. Grenzen je IP-Adresse richten sich nach dem Header `CF-Connecting-IP` von Cloudflare.
 

@@ -176,7 +176,7 @@ private struct ReportFormView: View {
                     TextField("Was ist passiert? (freiwillig)", text: $text, axis: .vertical)
                         .lineLimit(4...)
                 } footer: {
-                    Text("Die Meldung geht an den Betreiber von Bookly. Mit dabei sind die letzten zehn Nachrichten, die \(name) dir geschickt hat. \(name) erfährt nichts davon.")
+                    Text("Die Meldung geht an den Betreiber von \(AppInfo.name). Mit dabei sind die letzten zehn Nachrichten, die \(name) dir geschickt hat. \(name) erfährt nichts davon.")
                 }
             }
             .disabled(isBusy)

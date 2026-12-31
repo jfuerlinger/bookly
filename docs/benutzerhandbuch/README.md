@@ -69,7 +69,7 @@ Läuft am unteren Rand der Navigation ein feines rotes Licht hin und her, hat Bo
 
 ## Bookly als App am Startbildschirm
 
-Für iPhone und iPad gibt es eine eigene [App](ios-app.md). Ohne Installation geht es so:
+Für iPhone und iPad gibt es eine eigene App namens [Büchernachbar](ios-app.md). Ohne Installation geht es so:
 
 - **iPhone (Safari):** Öffne das Teilen-Menü und wähle **Zum Home-Bildschirm**.
 - **Android (Chrome):** Öffne das Menü mit den drei Punkten und wähle **Zum Startbildschirm hinzufügen**.

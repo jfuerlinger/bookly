@@ -1,0 +1,68 @@
+# Bilder für den App Store in den Größen, die Apple verlangt (iPhone 6,3 Zoll und iPad 13 Zoll)
+name: iOS Store-Bilder
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/ios-store.yml, docs/app-store.md]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-store-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: iphone, name: "^iPhone 17$", size: 1206x2622 }
+          - { device: ipad, name: "^iPad Pro 13-inch", size: 2064x2752 }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the simulator
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -r --arg name "$NAME" '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test($name))] | last.udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+      - name: Take the pictures
+        run: |
+          set -o pipefail
+          xcodebuild test -project Bookly.xcodeproj -scheme Bookly \
+            -only-testing BooklyUITests/BooklyUITests/testStoreScreenshots \
+            -destination "id=$SIMULATOR" -derivedDataPath build -resultBundlePath store.xcresult \
+            | grep --line-buffered -E "error:|failed|passed|\*\*"
+      - name: Export them without transparency
+        if: always()
+        env:
+          SIZE: ${{ matrix.size }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          xcrun xcresulttool export attachments --path store.xcresult --output-path raw
+          mkdir -p "store/$DEVICE"
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' raw/manifest.json \
+            | while IFS=$'\t' read -r file name; do
+                case "$name" in store-*) ;; *) continue ;; esac
+                target="store/$DEVICE/$(echo "$name" | sed -E 's/^(store-[0-9]-[a-z]+).*/\1/').jpg"
+                sips -s format jpeg -s formatOptions 95 "raw/$file" --out "$target" > /dev/null
+                actual=$(sips -g pixelWidth -g pixelHeight "$target" | awk '/pixel/ {print $2}' | paste -sd x -)
+                [ "$actual" = "$SIZE" ] || { echo "::error::$target is $actual instead of $SIZE"; exit 1; }
+              done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: store-${{ matrix.device }}
+          path: ios/store
+          retention-days: 90

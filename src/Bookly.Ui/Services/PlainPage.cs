@@ -18,6 +18,7 @@ internal static class PlainPage
                 body { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; font: 1rem/1.6 system-ui, sans-serif;
                        color: light-dark(#2b3038, #dde1e6); background: light-dark(#f6f7f8, #15181c); overflow-wrap: break-word; }
                 h1, h2 { line-height: 1.2; }
+                h1 { font-size: clamp(1.5rem, 7.5vw, 2rem); }
                 h2 { margin-top: 2.5rem; }
                 a { color: light-dark(#46587a, #b0bfd8); }
                 li + li { margin-top: .5rem; }
