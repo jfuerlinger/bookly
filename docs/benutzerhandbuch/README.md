@@ -33,7 +33,7 @@ Die Tour erscheint nur einmal. Noch einmal ansehen kannst du sie jederzeit in de
 | [Lesen und verleihen](lesen-und-verleihen.md) | Lesestatus, Bewertung, Notizen, Verleih |
 | [Statistik und Sicherung](statistik-und-sicherung.md) | Kennzahlen, Export, Import |
 | [Mehrere Benutzer](benutzer.md) | Eigene Bibliothek für jeden, Name, Standort, wer was sieht |
-| [Bücher teilen und entdecken](entdecken.md) | Bücher veröffentlichen, Bücher in der Nähe finden |
+| [Bücher teilen und entdecken](entdecken.md) | Bücher veröffentlichen, Bücher in der Nähe finden, Empfehlungen nach deinem Geschmack |
 | [Freunde und Nachrichten](freunde-und-nachrichten.md) | Freunde hinzufügen, chatten, jemanden sperren |
 | [Konto und Sicherheit](konto-und-sicherheit.md) | Jemanden melden, Konto löschen, Grenzen, Datenschutz |
 | [App für iPhone und iPad](ios-app.md) | Anmelden, scannen, Bücher in der Nähe, Nachrichten, Widget für den schnellen Scan |
@@ -48,7 +48,7 @@ Am PC liegt die Navigation oben, am Handy unten. Freunde, Statistik, Hilfe und P
 | **Bibliothek** | Alle Bücher ansehen, suchen und filtern |
 | **Scannen** | Bücher per Kamera oder ISBN aufnehmen |
 | **Neu** | Bücher von Hand anlegen |
-| **Entdecken** | Bücher anderer Benutzer in der Nähe |
+| **Entdecken** | Bücher anderer Benutzer in der Nähe und Empfehlungen für dich |
 | **Nachrichten** | Mit anderen Benutzern schreiben |
 | **Freunde** | Benutzer suchen, Anfragen beantworten |
 | **Statistik** | Zahlen zur Bibliothek, Export und Import |

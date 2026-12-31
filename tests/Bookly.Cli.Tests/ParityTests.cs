@@ -36,6 +36,8 @@ public sealed class ParityTests
     [InlineData("book add-manual", typeof(AddBookManuallyRequest))]
     [InlineData("book update", typeof(BookInput))]
     [InlineData("book list", typeof(BookQuery))]
+    [InlineData("book rate", typeof(RatingInput))]
+    [InlineData("shared recommend", typeof(RecommendationQuery))]
     [InlineData("author add", typeof(AuthorInput))]
     [InlineData("author update", typeof(AuthorInput))]
     [InlineData("library set-visibility", typeof(VisibilityInput))]

@@ -99,6 +99,12 @@ struct SharedBookGrid: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            if let reason = book.reason {
+                Text(reason)
+                    .font(.caption)
+                    .foregroundStyle(.tint)
+                    .lineLimit(3)
+            }
             if showsOwner {
                 Text(book.distanceKm.map { "\(book.ownerName), \(Distance.text($0))" } ?? book.ownerName)
                     .font(.caption)

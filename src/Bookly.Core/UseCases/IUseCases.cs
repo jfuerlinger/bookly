@@ -34,6 +34,18 @@ public interface IUpdateBookUseCase
     Task<UseCaseResult<BookDto>> ExecuteAsync(int id, BookInput input, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Vergibt Sterne oder nimmt sie zurück, alles andere am Buch bleibt.</summary>
+public interface IRateBookUseCase
+{
+    Task<UseCaseResult<BookDto>> ExecuteAsync(int id, RatingInput input, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Leitet aus den eigenen Bewertungen ab, welche Genres und Autoren gefallen.</summary>
+public interface IGetTasteUseCase
+{
+    Task<TasteDto> ExecuteAsync(CancellationToken cancellationToken = default);
+}
+
 public interface IDeleteBookUseCase
 {
     Task<bool> ExecuteAsync(int id, CancellationToken cancellationToken = default);
@@ -100,6 +112,13 @@ public interface IGetCoverUseCase
 public interface IFillMissingCoversUseCase
 {
     /// <returns>Anzahl der neu gespeicherten Cover.</returns>
+    Task<int> ExecuteAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>Holt Genres aus den Katalogen für alle Bücher mit ISBN, die noch keine haben.</summary>
+public interface IFillMissingGenresUseCase
+{
+    /// <returns>Anzahl der ergänzten Bücher.</returns>
     Task<int> ExecuteAsync(CancellationToken cancellationToken = default);
 }
 

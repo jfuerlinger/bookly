@@ -30,7 +30,8 @@ public sealed class BooklyApiFactory(string connectionString, string? apiKey = n
             services.RemoveAll<ICoverDownloader>();
             services.AddSingleton<ICoverDownloader, StubCoverDownloader>();
             // Would work on the books of the tests at the same time
-            services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType?.Name == "CoverWorker"));
+            foreach (var worker in services.Where(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType?.Name is "CoverWorker" or "GenreWorker").ToList())
+                services.Remove(worker);
         });
     }
 

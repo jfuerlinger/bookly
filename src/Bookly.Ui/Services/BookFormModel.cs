@@ -6,11 +6,13 @@ namespace Bookly.Ui.Services;
 public sealed class BookFormModel
 {
     private const char AuthorSeparator = ';';
+    private IReadOnlyList<Genre> _originalGenres = [];
 
     public string? Title { get; set; }
     public string? Subtitle { get; set; }
     public string? Authors { get; set; }
     public string? Isbn { get; set; }
+    public List<Genre> Genres { get; private init; } = [];
     public ReadingStatus Status { get; set; }
     public int? PageCount { get; set; }
     public string? Publisher { get; set; }
@@ -25,6 +27,8 @@ public sealed class BookFormModel
         Title = book.Title,
         Subtitle = book.Subtitle,
         Authors = string.Join($"{AuthorSeparator} ", book.Authors),
+        Genres = [.. book.Genres],
+        _originalGenres = book.Genres,
         Status = book.Status,
         PageCount = book.PageCount,
         Publisher = book.Publisher,
@@ -42,6 +46,8 @@ public sealed class BookFormModel
         Subtitle = Subtitle,
         Authors = [.. (Authors ?? "").Split(
             AuthorSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)],
+        // Untouched genres stay open for what the catalogs find later
+        Genres = Genres.SequenceEqual(_originalGenres) ? null : Genres,
         Status = Status,
         PageCount = PageCount,
         Publisher = Publisher,

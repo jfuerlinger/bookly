@@ -82,7 +82,7 @@ public sealed class VerbInput
     private static JsonNode? Parse(VerbParameter parameter, IReadOnlyList<string> values, string label)
     {
         if (parameter.Repeatable)
-            return new JsonArray([.. values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => (JsonNode)v)]);
+            return new JsonArray([.. values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => ParseOne(parameter, v, label))]);
         if (values.Count != 1)
             throw new VerbInputException($"{label} darf nur einmal angegeben werden.");
 
@@ -94,7 +94,11 @@ public sealed class VerbInput
             throw new VerbInputException($"{label} darf nicht leer sein.");
         }
 
-        return parameter.Kind switch
+        return ParseOne(parameter, value, label);
+    }
+
+    private static JsonNode ParseOne(VerbParameter parameter, string value, string label) =>
+        parameter.Kind switch
         {
             VerbValueKind.Integer => int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
                 ? number
@@ -114,7 +118,6 @@ public sealed class VerbInput
             VerbValueKind.Json => ParseJson(value, label),
             _ => value,
         };
-    }
 
     private static JsonNode ParseJson(string value, string label)
     {

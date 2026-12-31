@@ -81,7 +81,8 @@ else
 
     private (string Name, string? Value)[] Facts =>
     [
-        ("ISBN", _book!.Isbn),
+        ("Genres", _book!.Genres.Text()),
+        ("ISBN", _book.Isbn),
         ("Seiten", _book.PageCount?.ToString("N0")),
         ("Verlag", _book.Publisher),
         ("Erschienen", _book.PublishedOn?.Text()),

@@ -44,7 +44,10 @@ else
                 <p class="muted">@period</p>
             }
 
-            <StarRating Value="_book.Rating" ValueChanged="rating => SaveAsync(b => b with { Rating = rating })" Disabled="_busy" />
+            <div class="rating">
+                <StarRating Value="_book.Rating" ValueChanged="RateAsync" Disabled="_busy" />
+                <span class="muted" role="status">@Labels.RatingText(_book.Rating)</span>
+            </div>
 
             <Alert Text="@_error" />
 
@@ -169,7 +172,8 @@ else
 
     private (string Name, string? Value)[] Facts =>
     [
-        ("ISBN", _book!.NormalizedIsbn),
+        ("Genres", _book!.Genres.Text()),
+        ("ISBN", _book.NormalizedIsbn),
         ("Seiten", _book.PageCount?.ToString("N0")),
         ("Verlag", _book.Publisher),
         ("Erschienen", _book.PublishedOn?.Text()),
@@ -186,11 +190,17 @@ else
         _notes = _book?.Notes;
     }
 
-    private async Task<bool> SaveAsync(Func<BookInput, BookInput> change)
+    // The genres stay out of it, because Bookly may have filled them in since the page was opened
+    private Task<bool> SaveAsync(Func<BookInput, BookInput> change) =>
+        SaveAsync(Library.UpdateAsync(Id, change(BookInput.From(_book!) with { Genres = null })));
+
+    private Task RateAsync(int? rating) => SaveAsync(Library.RateAsync(Id, rating));
+
+    private async Task<bool> SaveAsync(Task<ApiResult<BookDto>> request)
     {
         _busy = true;
         _notesSaved = false;
-        var result = await Library.UpdateAsync(Id, change(BookInput.From(_book!)));
+        var result = await request;
         _busy = false;
         _error = result.Error;
         if (result.Value is not null)

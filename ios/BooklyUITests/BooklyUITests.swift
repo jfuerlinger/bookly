@@ -80,7 +80,7 @@ nonisolated final class BooklyUITests: XCTestCase {
     @MainActor func testAskForABookNearby() {
         launch("-demo")
         app.tabBars.buttons["Entdecken"].tap()
-        XCTAssertTrue(app.staticTexts["4 Bücher rund um Linz"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["5 Bücher rund um Linz"].waitForExistence(timeout: 20))
         capture("9-entdecken")
 
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Schachnovelle'")).firstMatch.tap()
@@ -94,6 +94,18 @@ nonisolated final class BooklyUITests: XCTestCase {
         app.buttons["Senden"].tap()
         let sent = NSPredicate(format: "label CONTAINS 'Du: Hallo Anna'")
         XCTAssertTrue(app.descendants(matching: .any).matching(sent).element(boundBy: 1).waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testRecommendations() {
+        launch("-demo")
+        app.tabBars.buttons["Entdecken"].tap()
+        let forMe = app.buttons["Für dich"].firstMatch
+        XCTAssertTrue(forMe.waitForExistence(timeout: 20))
+        forMe.tap()
+        XCTAssertTrue(app.staticTexts["Passend zu deinen Bewertungen"].waitForExistence(timeout: 5))
+        let wish = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Steht auf deiner Merkliste'")).firstMatch
+        XCTAssertTrue(wish.waitForExistence(timeout: 5))
+        capture("16-fuer-dich")
     }
 
     @MainActor func testMessagesAndFriends() {
@@ -144,7 +156,7 @@ nonisolated final class BooklyUITests: XCTestCase {
         capture("store-2-buch")
 
         openTab("Entdecken")
-        XCTAssertTrue(app.staticTexts["4 Bücher rund um Linz"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["5 Bücher rund um Linz"].waitForExistence(timeout: 20))
         capture("store-3-entdecken")
 
         openTab("Nachrichten")

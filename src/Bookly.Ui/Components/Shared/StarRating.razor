@@ -1,12 +1,12 @@
 @* Mit ValueChanged bedienbar, sonst reine Anzeige. *@
 @if (ValueChanged.HasDelegate)
 {
-    <div class="stars" role="group" aria-label="Bewertung">
+    <div class="stars" role="group" aria-label="@Label">
         @for (var i = 1; i <= 5; i++)
         {
             var star = i;
             <button type="button" class="star @(star <= Value ? "star-on" : "")"
-                    aria-label="@(star == 1 ? "1 Stern" : $"{star} Sterne")" aria-pressed="@(star == Value ? "true" : "false")"
+                    aria-label="@(star == 1 ? "1 Stern" : $"{star} Sterne"): @Labels.RatingText(star)" title="@Labels.RatingText(star)" aria-pressed="@(star == Value ? "true" : "false")"
                     disabled="@Disabled" @onclick="() => ValueChanged.InvokeAsync(star == Value ? null : star)">
                 <Icon Name="star" />
             </button>
@@ -27,4 +27,5 @@ else if (Value is { } rating)
     [Parameter] public int? Value { get; set; }
     [Parameter] public EventCallback<int?> ValueChanged { get; set; }
     [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string Label { get; set; } = "Bewertung";
 }

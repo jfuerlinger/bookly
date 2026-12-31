@@ -42,6 +42,12 @@ public sealed partial class LibraryClient
             WithQuery($"{Api}/nearby", ("search", query.Search), ("radiusKm", query.RadiusKm), ("skip", query.Skip), ("take", query.Take)),
             null, ct);
 
+    public Task<ApiResult<PagedResult<RecommendationDto>>> RecommendAsync(RecommendationQuery query, CancellationToken ct = default) =>
+        SendAsync<PagedResult<RecommendationDto>>(
+            HttpMethod.Get,
+            WithQuery($"{Api}/recommendations", ("radiusKm", query.RadiusKm), ("skip", query.Skip), ("take", query.Take)),
+            null, ct);
+
     public Task<ApiResult<SharedBookDto>> GetSharedAsync(int id, CancellationToken ct = default) =>
         _tour.Step is not null
             ? Task.FromResult(Sample(TourSamples.Offered.FirstOrDefault(b => b.Id == id)))

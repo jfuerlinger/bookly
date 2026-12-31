@@ -94,6 +94,19 @@ public static partial class VerbCatalog
             ExecuteAsync = async (api, input, ct) =>
                 await api.GetAsync<PagedResult<SharedBookDto>>("nearby" + input.ToQueryString(), ct),
         },
+        new("shared", "recommend", "Bücher in der Nähe empfehlen, die zu den eigenen Bewertungen passen")
+        {
+            Effect = VerbEffect.Read,
+            Endpoints = ["RecommendBooks"],
+            Parameters =
+            [
+                new("radiusKm", $"Umkreis in Kilometern, bis {NearbyQuery.MaxRadiusKm}", VerbValueKind.Integer),
+                Skip,
+                Take,
+            ],
+            ExecuteAsync = async (api, input, ct) =>
+                await api.GetAsync<PagedResult<RecommendationDto>>("recommendations" + input.ToQueryString(), ct),
+        },
         new("shared", "get", "Ein veröffentlichtes Buch eines anderen Benutzers anzeigen")
         {
             Effect = VerbEffect.Read,

@@ -27,10 +27,12 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search 978-3-16-14
 |---|---|
 | `book add-by-isbn <isbn>` | Anlegen mit Daten aus den Katalogen; `--status`, `--title`, `--author` |
 | `book add-manual <title>` | Von Hand anlegen, alle Felder als Optionen |
-| `book list` | `--search`, `--status`, `--lent`, `--published`, `--sort`, `--skip`, `--take` |
+| `book list` | `--search`, `--status`, `--lent`, `--published`, `--unrated`, `--sort`, `--skip`, `--take` |
 | `book get <id>`, `book delete <id>` | Anzeigen, loeschen |
 | `book cover <id> --file <datei>` | Coverbild speichern |
 | `book update <id>` | Nur genannte Felder aendern, `--lent-to ""` leert ein Feld |
+| `book rate <id> <1-5>` | Sterne vergeben, `""` nimmt sie zurueck |
+| `library taste`, `shared recommend` | Geschmack laut eigenen Bewertungen, passende Buecher in der Naehe |
 | `author add <name>`, `author list`, `author get <id>`, `author update <id> --name <name>`, `author delete <id>` | Autoren |
 | `library set-visibility --published` | Alle Buecher veroeffentlichen, `--published=false` macht alle privat; einzeln ueber `book update` |
 | `profile get`, `profile update --name`, `profile set-location`, `profile clear-location`, `profile set-welcome-tour --show[=false]`, `place find <ort>` | Eigenes Profil, Standort und Willkommenstour der Website |

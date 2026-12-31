@@ -83,6 +83,7 @@ struct SharedBookView: View {
     private var facts: some View {
         Section("Details") {
             let facts: [(name: String, value: String?)] = [
+                ("Genres", Genre.text(book.genres)),
                 ("ISBN", book.isbn),
                 ("Seiten", book.pageCount?.formatted(.number.locale(.bookly))),
                 ("Verlag", book.publisher),

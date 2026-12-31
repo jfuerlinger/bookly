@@ -38,6 +38,10 @@ public static partial class VerbCatalog
         new("language", "Sprache, z. B. de") { Clearable = true },
         new("pageCount", "Seitenzahl", VerbValueKind.Integer) { Clearable = true },
         new("description", "Beschreibung") { Clearable = true },
+        new("genres", $"Genre, mehrfach möglich, höchstens {Genres.MaxPerBook}", VerbValueKind.Choice)
+        {
+            OptionName = "genre", Repeatable = true, Choices = Enum.GetNames<Genre>(),
+        },
         Status,
         new("rating", "Bewertung von 1 bis 5", VerbValueKind.Integer) { Clearable = true },
         new("notes", "Eigene Notizen") { Clearable = true },
@@ -89,6 +93,7 @@ public static partial class VerbCatalog
                 Status,
                 new("lentOnly", "Nur verliehene Bücher", VerbValueKind.Flag) { OptionName = "lent" },
                 new("publishedOnly", "Nur veröffentlichte Bücher", VerbValueKind.Flag) { OptionName = "published" },
+                new("unratedOnly", "Nur gelesene Bücher ohne Bewertung", VerbValueKind.Flag) { OptionName = "unrated" },
                 Choice<BookSort>("sort", "Sortierung"),
                 Skip,
                 Take,
@@ -127,6 +132,21 @@ public static partial class VerbCatalog
                 var book = await api.GetAsync<JsonObject>($"books/{input.Id}", ct);
                 return await api.PutAsync<BookDto>($"books/{input.Id}", input.ApplyTo(book), ct);
             },
+        },
+        new("book", "rate", "Buch mit 1 bis 5 Sternen bewerten; leer nimmt die Bewertung zurück")
+        {
+            Effect = VerbEffect.Change,
+            Endpoints = ["RateBook"],
+            Parameters =
+            [
+                Id,
+                new("rating", "1 (gar nicht) bis 5 (großartig)", VerbValueKind.Integer)
+                {
+                    Required = true, Positional = true, Clearable = true,
+                },
+            ],
+            ExecuteAsync = async (api, input, ct) =>
+                await api.PutAsync<BookDto>($"books/{input.Id}/rating", input.ToBody(), ct),
         },
         new("book", "delete", "Buch löschen")
         {
@@ -184,6 +204,12 @@ public static partial class VerbCatalog
             Effect = VerbEffect.Read,
             Endpoints = ["GetStats"],
             ExecuteAsync = async (api, _, ct) => await api.GetAsync<LibraryStatsDto>("stats", ct),
+        },
+        new("library", "taste", "Beliebte Genres und Autoren laut den eigenen Bewertungen")
+        {
+            Effect = VerbEffect.Read,
+            Endpoints = ["GetTaste"],
+            ExecuteAsync = async (api, _, ct) => await api.GetAsync<TasteDto>("taste", ct),
         },
         new("library", "export", "Gesamte Bibliothek als JSON ausgeben")
         {

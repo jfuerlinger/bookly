@@ -5,6 +5,18 @@ struct StarRating: View {
     let value: Int?
     let onChange: (Int?) -> Void
 
+    /// Dieselben Worte wie auf der Website.
+    static func meaning(_ rating: Int?) -> String {
+        switch rating {
+        case 1: "Gar nicht mein Fall"
+        case 2: "Nicht so meins"
+        case 3: "Ganz in Ordnung"
+        case 4: "Hat mir gut gefallen"
+        case 5: "Großartig"
+        default: "Wie hat es dir gefallen?"
+        }
+    }
+
     var body: some View {
         HStack(spacing: 4) {
             ForEach(1...5, id: \.self) { star in
@@ -21,7 +33,7 @@ struct StarRating: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bewertung")
-        .accessibilityValue(value.map { "\($0) von 5 Sternen" } ?? "Keine")
+        .accessibilityValue(value.map { "\($0) von 5 Sternen, \(Self.meaning($0))" } ?? "Keine")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onChange(min((value ?? 0) + 1, 5))

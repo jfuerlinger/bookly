@@ -95,13 +95,9 @@ public static class BooklyMcpServer
         if (parameter.Choices.Count > 0)
             schema["enum"] = new JsonArray([.. parameter.Choices.Select(c => (JsonNode)c)]);
 
-        return parameter.Repeatable
-            ? new JsonObject
-            {
-                ["type"] = "array",
-                ["items"] = new JsonObject { ["type"] = type },
-                ["description"] = parameter.Summary,
-            }
-            : schema;
+        if (!parameter.Repeatable)
+            return schema;
+        schema.Remove("description");
+        return new JsonObject { ["type"] = "array", ["items"] = schema, ["description"] = parameter.Summary };
     }
 }

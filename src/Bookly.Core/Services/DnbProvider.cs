@@ -62,6 +62,12 @@ public sealed partial class DnbProvider(HttpClient httpClient) : IBookMetadataPr
             PublishedOn = year.Success ? new DateOnly(int.Parse(year.Value), 1, 1) : null,
             Language = Languages.GetValueOrDefault(Value(record, "041", "a") ?? ""),
             PageCount = pages.Success ? int.Parse(pages.Groups[1].Value) : null,
+            Genres = GenreMapper.FromDnb(
+                Values(record, "653", "a"),
+                Values(record, "655", "a"),
+                Values(record, "082", "a").Concat(Values(record, "083", "a"))
+                    .Concat(Fields(record, "084").Where(f => Subfields(f, "2").Any(s => s is "sdnb" or "ddc")).SelectMany(f => Subfields(f, "a"))),
+                Value(record, "245", "b")),
             Source = SourceName,
         };
     }

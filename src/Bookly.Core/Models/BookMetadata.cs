@@ -1,3 +1,5 @@
+using Bookly.Contracts;
+
 namespace Bookly.Core.Models;
 
 public sealed record BookMetadata
@@ -12,6 +14,7 @@ public sealed record BookMetadata
     public string? Language { get; init; }
     public int? PageCount { get; init; }
     public string? Description { get; init; }
+    public List<Genre> Genres { get; init; } = [];
     public string? CoverSmallUrl { get; init; }
     public string? CoverMediumUrl { get; init; }
     public string? CoverLargeUrl { get; init; }

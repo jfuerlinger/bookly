@@ -47,11 +47,13 @@ Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeute
 
 ## Bücher in der Nähe
 
-| Entdecken | Buch einer anderen Person |
-|---|---|
-| <img src="bilder/ios-entdecken.png" alt="Bücher anderer Benutzer in der Nähe mit Name und Entfernung" width="300"> | <img src="bilder/ios-angebot.png" alt="Das Buch einer anderen Person mit der Schaltfläche „Nachfragen“" width="300"> |
+| Alle | Für dich | Buch einer anderen Person |
+|---|---|---|
+| <img src="bilder/ios-entdecken.png" alt="Bücher anderer Benutzer in der Nähe mit Name und Entfernung" width="220"> | <img src="bilder/ios-fuer-dich.png" alt="Empfohlene Bücher in der App, darunter jeweils der Grund" width="220"> | <img src="bilder/ios-angebot.png" alt="Das Buch einer anderen Person mit der Schaltfläche „Nachfragen“" width="220"> |
 
 **Entdecken** zeigt veröffentlichte Bücher anderer im Umkreis. Dafür brauchst du einen Standort, siehe [Profil](#profil). Den Umkreis wählst du rechts oben. **Nachfragen** öffnet den Chat mit einem fertigen Text, den du vor dem Senden noch ändern kannst.
+
+**Für dich** zeigt nur Bücher, die zu deinen [Bewertungen](lesen-und-verleihen.md#bewertung) passen, und den Grund dafür. Welche Genres und Autoren Bookly aus deinen Sternen liest, siehst du auf der [Website](entdecken.md#dein-geschmack). Auch Genres änderst du dort.
 
 Ein eigenes Buch veröffentlichst du auf seiner Seite mit **Veröffentlicht**. Was andere dann sehen, steht unter [Entdecken und veröffentlichen](entdecken.md).
 

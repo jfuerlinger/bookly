@@ -9,13 +9,14 @@ final class DemoCommunity {
     var people = [
         Person(id: 2, name: "Anna", relationship: .friend, distanceKm: 3, publishedBooks: 2),
         Person(id: 3, name: "Karl", relationship: .requestReceived, distanceKm: 12, publishedBooks: 1),
-        Person(id: 4, name: "Marie", relationship: .none, distanceKm: 18, publishedBooks: 1),
+        Person(id: 4, name: "Marie", relationship: .none, distanceKm: 18, publishedBooks: 2),
     ]
     var books = [
         DemoCommunity.book(101, "Schachnovelle", "Stefan Zweig", "schachnovelle", owner: (2, "Anna"), km: 3),
         DemoCommunity.book(102, "Traumnovelle", "Arthur Schnitzler", "traumnovelle", owner: (2, "Anna"), km: 3, isLent: true),
         DemoCommunity.book(103, "Der Prozess", "Franz Kafka", "der-prozess", owner: (3, "Karl"), km: 12),
         DemoCommunity.book(104, "Bergkristall", "Adalbert Stifter", "bergkristall", owner: (4, "Marie"), km: 18),
+        DemoCommunity.book(105, "Radetzkymarsch", "Joseph Roth", "radetzkymarsch", owner: (4, "Marie"), km: 18),
     ]
     var chats: [Int: [Message]] = [
         2: [
@@ -86,6 +87,15 @@ extension DemoLibrary: CommunityService {
         page(community.books.filter { book in
             isVisible(book.ownerId) && (book.distanceKm ?? 0) <= radiusKm
                 && (search.isEmpty || "\(book.title) \(book.authorText)".localizedStandardContains(search))
+        }, skip)
+    }
+
+    func recommendations(radiusKm: Int, skip: Int) async throws -> Page<SharedBook> {
+        let reasons = [105: "Steht auf deiner Merkliste", 101: "Klassiker, wie „Die Verwandlung“"]
+        return page([105, 101].compactMap { id in
+            var book = community.books.first { $0.id == id && isVisible($0.ownerId) && ($0.distanceKm ?? 0) <= radiusKm }
+            book?.reason = reasons[id]
+            return book
         }, skip)
     }
 

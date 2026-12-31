@@ -112,7 +112,7 @@ Mit der Demo laesst sich auch eine Auslieferung pruefen, ohne Google-Konto und o
 BOOKLY_LOGIN_UI_URL="https://<adresse>" dotnet test --project tests/Bookly.Ui.E2E --filter "FullyQualifiedName~DemoTests"
 ```
 
-Nicht enthalten sind die Anmeldung mit Google, die Seiten des Betreibers und der Hintergrunddienst fuer Cover.
+Nicht enthalten sind die Anmeldung mit Google, die Seiten des Betreibers und die Hintergrunddienste fuer Cover und Genres.
 
 ## Troubleshooting
 

@@ -29,6 +29,13 @@ public interface ISharedBooksUseCase
         int personId, SharedBookQuery query, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Bücher aus der Umgebung, die zum eigenen Geschmack oder zur Merkliste passen.</summary>
+public interface IRecommendBooksUseCase
+{
+    Task<UseCaseResult<PagedResult<RecommendationDto>>> ExecuteAsync(
+        RecommendationQuery query, CancellationToken cancellationToken = default);
+}
+
 public interface IPeopleUseCase
 {
     Task<UseCaseResult<PagedResult<PersonDto>>> FindAsync(

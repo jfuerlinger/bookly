@@ -38,6 +38,16 @@ public static class LibraryEndpoints
             .WithName("UpdateBook")
             .WithSummary("Alle bearbeitbaren Felder eines Buchs ersetzen");
 
+        group.MapPut("/books/{id:int}/rating", async (int id, RatingInput input, IRateBookUseCase useCase, CancellationToken ct) =>
+                UseCaseResults.ToResult(await useCase.ExecuteAsync(id, input, ct)))
+            .WithName("RateBook")
+            .Produces<BookDto>()
+            .WithSummary("Buch mit 1 bis 5 Sternen bewerten, ohne Wert wird die Bewertung gelöscht");
+
+        group.MapGet("/taste", (IGetTasteUseCase useCase, CancellationToken ct) => useCase.ExecuteAsync(ct))
+            .WithName("GetTaste")
+            .WithSummary("Beliebte Genres und Autoren laut den eigenen Bewertungen");
+
         group.MapDelete("/books/{id:int}", DeleteAsync)
             .WithName("DeleteBook")
             .WithSummary("Buch löschen");
@@ -113,6 +123,7 @@ public static class LibraryEndpoints
         ReadingStatus? status = null,
         bool lentOnly = false,
         bool publishedOnly = false,
+        bool unratedOnly = false,
         BookSort sort = BookSort.Newest,
         int skip = 0,
         int take = 24,
@@ -124,6 +135,7 @@ public static class LibraryEndpoints
                 Status = status,
                 LentOnly = lentOnly,
                 PublishedOnly = publishedOnly,
+                UnratedOnly = unratedOnly,
                 Sort = sort,
                 Skip = skip,
                 Take = take,

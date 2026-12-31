@@ -81,6 +81,7 @@ public sealed record SharedBookDto : IHasCover
     public string? Language { get; init; }
     public int? PageCount { get; init; }
     public string? Description { get; init; }
+    public List<Genre> Genres { get; init; } = [];
     public string? CoverPath { get; init; }
     /// <summary>Gerade verliehen; an wen, erfährt niemand.</summary>
     public bool IsLent { get; init; }

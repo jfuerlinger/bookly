@@ -38,6 +38,7 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<GoogleBooksProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<AmazonProvider>());
         services.AddScoped<BookLookupOrchestrator>();
+        services.AddScoped<GenreLookup>();
 
         // Cover sources for books whose catalog entry has none, order = priority.
         // Amazon first: Google's images are often only 128 pixels wide.
@@ -75,6 +76,10 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IListBooksUseCase, ListBooksUseCase>();
         services.AddScoped<IGetBookUseCase, GetBookUseCase>();
         services.AddScoped<IUpdateBookUseCase, UpdateBookUseCase>();
+        services.AddScoped<IRateBookUseCase, RateBookUseCase>();
+        services.AddScoped<IGetTasteUseCase, GetTasteUseCase>();
+        services.AddScoped<IRecommendBooksUseCase, RecommendBooksUseCase>();
+        services.AddScoped<IFillMissingGenresUseCase, FillMissingGenresUseCase>();
         services.AddScoped<IDeleteBookUseCase, DeleteBookUseCase>();
         services.AddScoped<IGetLibraryStatsUseCase, GetLibraryStatsUseCase>();
         services.AddScoped<IExportLibraryUseCase, ExportLibraryUseCase>();

@@ -14,6 +14,9 @@ internal static class BookInputValidator
 
     private const int MaxAuthors = 50;
 
+    public static string? CheckRating(int? rating) =>
+        rating is < 1 or > 5 ? "Die Bewertung muss zwischen 1 und 5 liegen." : null;
+
     /// <summary>Returns the errors per field (camelCase, as in the JSON contract); empty when valid.</summary>
     public static Dictionary<string, string[]> Validate(BookInput input)
     {
@@ -38,8 +41,11 @@ internal static class BookInputValidator
         if (input.PageCount is < 1 or > 100_000)
             errors["pageCount"] = ["Die Seitenzahl muss zwischen 1 und 100.000 liegen."];
 
-        if (input.Rating is < 1 or > 5)
-            errors["rating"] = ["Die Bewertung muss zwischen 1 und 5 liegen."];
+        if (CheckRating(input.Rating) is { } ratingError)
+            errors["rating"] = [ratingError];
+
+        if (input.Genres is { } genres && (genres.Distinct().Count() > Genres.MaxPerBook || !genres.All(Enum.IsDefined)))
+            errors["genres"] = [$"Höchstens {Genres.MaxPerBook} bekannte Genres."];
 
         if (!Enum.IsDefined(input.Status))
             errors["status"] = ["Unbekannter Lesestatus."];

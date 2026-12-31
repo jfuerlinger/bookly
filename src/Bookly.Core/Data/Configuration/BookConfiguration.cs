@@ -32,6 +32,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
         builder.Property(b => b.Language).HasMaxLength(BookLimits.Language);
         builder.Property(b => b.Description).HasMaxLength(BookLimits.Description);
 
+        builder.PrimitiveCollection(b => b.Genres)
+            .ElementType(genre => genre.HasConversion<string>().HasMaxLength(20));
+
         builder.Property(b => b.CoverSmallUrl).HasMaxLength(BookLimits.CoverUrl);
         builder.Property(b => b.CoverMediumUrl).HasMaxLength(BookLimits.CoverUrl);
         builder.Property(b => b.CoverLargeUrl).HasMaxLength(BookLimits.CoverUrl);

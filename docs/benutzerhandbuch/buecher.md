@@ -33,6 +33,12 @@ Fehlt das Coverbild, zeigt Bookly den Titel auf einem farbigen Buchdeckel. Im Hi
 
 Die ISBN lässt sich nachträglich nicht ändern. Ist sie falsch, lösche das Buch und lege es neu an.
 
+### Genres
+
+Genres wie „Krimi & Thriller“ oder „Kinderbücher“ holt Bookly aus den Katalogen, bei älteren Einträgen im Hintergrund nach. Du siehst sie auf der Buchseite unter **Details**. Nach ihnen richten sich die [Empfehlungen](entdecken.md#empfehlungen-für-dich).
+
+Fehlt ein Genre oder passt es nicht, öffne beim Bearbeiten **Genres** und tippe bis zu fünf an. Was du selbst gewählt hast, ändert Bookly nicht mehr.
+
 ## Buch löschen
 
 Wähle auf der Buchseite ganz unten **Löschen** und bestätige mit **Ja, löschen**.

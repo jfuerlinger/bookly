@@ -30,6 +30,8 @@ struct Book: Codable, Identifiable, Hashable {
     var language: String?
     var pageCount: Int?
     var description: String?
+    /// nil bei einem Server, der noch keine Genres kennt.
+    var genres: [String]?
     /// Adresse des Covers am eigenen Server; nil, solange es keines gibt.
     var coverPath: String?
     var metadataSource: String = "manual"
@@ -74,6 +76,7 @@ struct BookPage: Codable {
 }
 
 /// Alle bearbeitbaren Felder. Der Server ersetzt beim Speichern immer alle, fehlende werden geleert.
+/// Nur die Genres fehlen hier: Ohne sie lässt sie der Server, wie sie sind.
 struct BookInput: Encodable, Equatable {
     /// Nur beim Anlegen von Bedeutung, sonst ignoriert der Server das Feld.
     var isbn: String?
