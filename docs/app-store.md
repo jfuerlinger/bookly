@@ -138,6 +138,8 @@ Die App ist kostenlos. Sie braucht eine Internetverbindung und ein Konto, das du
 
 Der Workflow [iOS Store-Bilder](../.github/workflows/ios-store.yml) erzeugt sie mit erfundenen Beispieldaten in den verlangten Größen und legt sie als Artefakte `store-iphone` (1206 x 2622) und `store-ipad` (2064 x 2752) ab. Die Reihenfolge ergibt sich aus der Nummer im Dateinamen. Für das iPad genügen 1, 2 und 5, die anderen zeigen auf dem großen Bildschirm viel leere Fläche.
 
+Daraus zeichnet `node ios/AppStore/render.cjs <aufnahmen> <ziel>` die fertigen Bilder mit Überschrift, dazu die **Kopfzeile** der Produktseite (`kopfzeile.png`, 3840 x 1646) und das Bild für die **Suchergebnisse** (`suchergebnisse.png`, 3840 x 2560). `<aufnahmen>` ist ein Ordner mit `iphone/` und `ipad/` aus den Artefakten. Die Kopfzeile nimmt App Store Connect nur als PNG an. Preise, Webadressen und Auszeichnungen sind in den Bildern nicht erlaubt.
+
 ## Datenschutzangaben
 
 Unter **App-Datenschutz**: Ja, die App erfasst Daten. Alle folgenden Angaben sind **mit der Identität verknüpft**, dienen der **App-Funktionalität** und **nicht dem Tracking**. Standort und Benutzerinhalte dienen zusätzlich der **Produktpersonalisierung**, weil die Empfehlungen aus Bewertungen, Merkliste und Umkreis entstehen. Sie entsprechen `ios/Bookly/PrivacyInfo.xcprivacy`, Änderungen immer an beiden Stellen machen.
@@ -163,11 +165,11 @@ Unter **App-Datenschutz**: Ja, die App erfasst Daten. Alle folgenden Angaben sin
 | Werbung | Nein |
 | Gewalt, Sexualität, Glücksspiel, Drogen, Medizin | Nie |
 
-Die Nutzungsbedingungen erlauben ein eigenes Konto ab 14 Jahren. Liegt die errechnete Freigabe darunter, eine höhere wählen.
+Die Nutzungsbedingungen erlauben ein eigenes Konto ab 14 Jahren. Liegt die errechnete Freigabe darunter, eine höhere wählen. Bei Version 1.0 waren es 4+, gewählt ist „Ab 16 Jahren“, denn dazwischen gibt es nur 13.
 
 ## Angaben für die Prüfung
 
-**Anmeldung erforderlich:** Ja. Benutzername und Passwort gibt es nicht, der Weg steht in den Notizen. Als Kontakt den eigenen Namen, Telefonnummer und E-Mail-Adresse eintragen.
+**Anmeldung erforderlich:** Nein, das Feld verlangt sonst Zugangsdaten. Benutzername und Passwort gibt es nicht, der Weg steht in den Notizen. Als Kontakt den eigenen Namen, Telefonnummer und E-Mail-Adresse eintragen.
 
 **Notizen:**
 
