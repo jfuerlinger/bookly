@@ -53,6 +53,8 @@ public class LibraryFlowTests : BooklyPageTest
         await Page.SetViewportSizeAsync(width, 800);
         var connection = await ControlConnectionAsync(Page);
         await Page.GotoAsync(UiBaseUrl);
+        // Blazor moves the focus to the heading once the page is open
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Meine Bibliothek" })).ToBeFocusedAsync();
         var search = Page.GetByLabel("Bibliothek durchsuchen");
         await search.FocusAsync();
         Task<string> LightAsync() => Page.Locator(bar).EvaluateAsync<string>(
