@@ -109,6 +109,30 @@ struct SessionTests {
         #expect(session.login == nil)
     }
 
+    /// Die Teilen-Erweiterung läuft neben der App und hat das Token gerade erneuert.
+    @Test func loginRenewedElsewhereIsAdopted() async throws {
+        let server = StubServer { _ in (400, #"{"error":"invalid_grant"}"#) }
+        let store = MemoryLoginStore(Sample.login(expiresIn: 0))
+        let session = Session(store: store, transport: server.transport)
+
+        store.login = Sample.login(token: "elsewhere")
+
+        #expect(try await session.accessToken() == "elsewhere")
+        #expect(server.requests.isEmpty)
+    }
+
+    @Test func loginRenewedElsewhereMeanwhileSurvivesTheRejection() async throws {
+        let store = MemoryLoginStore(Sample.login(expiresIn: 0))
+        let server = StubServer { _ in
+            store.login = Sample.login(token: "elsewhere")
+            return (400, #"{"error":"invalid_grant"}"#)
+        }
+        let session = Session(store: store, transport: server.transport)
+
+        #expect(try await session.accessToken() == "elsewhere")
+        #expect(session.login == store.login)
+    }
+
     @Test func outageDuringRenewalKeepsLogin() async {
         let server = StubServer { _ in (503, "") }
         let session = Session(store: MemoryLoginStore(Sample.login(expiresIn: 0)), transport: server.transport)

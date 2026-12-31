@@ -8,7 +8,11 @@ struct BooklyApp: App {
         WindowGroup {
             Group {
                 #if DEBUG
-                if CommandLine.arguments.contains("-demo") {
+                if CommandLine.arguments.contains("-share") {
+                    ShareDemo()
+                } else if CommandLine.arguments.contains("-share-sheet") {
+                    ShareSheetDemo()
+                } else if CommandLine.arguments.contains("-demo") {
                     MainView(service: DemoLibrary(), signOut: nil)
                         .preferredColorScheme(CommandLine.arguments.contains("-dark") ? .dark : nil)
                 } else {

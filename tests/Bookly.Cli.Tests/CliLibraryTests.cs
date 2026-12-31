@@ -39,6 +39,20 @@ public sealed class CliLibraryTests(PostgresContainer postgres) : ApiTestBase(po
     }
 
     [Fact]
+    public async Task AddFromAmazon_TakesTheSharedLink()
+    {
+        var first = await JsonAsync("book", "add-from-amazon", "https://www.amazon.de/dp/0306406152?ref_=x", "--status", "Wishlist");
+        Assert.Equal("Wishlist", first.GetProperty("book").GetProperty("status").GetString());
+
+        var second = await Cli.RunAsync("book", "add-from-amazon", "https://www.amazon.de/dp/0306406152");
+        Assert.StartsWith("Schon in der Bibliothek", second.Out);
+
+        var wrong = await Cli.RunAsync("book", "add-from-amazon", "https://example.com");
+        Assert.Equal(1, wrong.ExitCode);
+        Assert.Contains("kein Link zu einem Buch bei Amazon", wrong.Error);
+    }
+
+    [Fact]
     public async Task Update_ChangesOnlyWhatIsStated_AndEmptyDeletes()
     {
         var id = await AddAsync("Momo", "--author", "Michael Ende", "--page-count", "304", "--notes", "Geschenk", "--lent-to", "Anna");

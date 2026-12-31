@@ -18,6 +18,11 @@ public static class LibraryEndpoints
             .RequireRateLimiting(UserLimiter.Lookup)
             .WithSummary("Buch per ISBN anlegen und Metadaten holen");
 
+        group.MapPost("/amazon-link", AddFromAmazonAsync)
+            .WithName("AddFromAmazon")
+            .RequireRateLimiting(UserLimiter.Lookup)
+            .WithSummary("Buch über einen bei Amazon geteilten Link anlegen");
+
         group.MapGet("/books", ListAsync)
             .WithName("ListBooks")
             .WithSummary("Bücher suchen, filtern, sortieren und seitenweise abrufen");
@@ -99,17 +104,31 @@ public static class LibraryEndpoints
         var result = await useCase.ExecuteAsync(
             request.Isbn ?? "", request.Title, request.Authors, request.Status, cancellationToken);
 
-        return result.Outcome switch
+        return ToHttp(result, "isbn");
+    }
+
+    private static async Task<Results<Created<BookDto>, Ok<BookDto>, ValidationProblem, ProblemHttpResult>> AddFromAmazonAsync(
+        AmazonLinkRequest request, IAddBookFromAmazonUseCase useCase, CancellationToken cancellationToken) =>
+        Enum.IsDefined(request.Status)
+            ? ToHttp(await useCase.ExecuteAsync(request.Link, request.Status, cancellationToken), "link")
+            : TypedResults.ValidationProblem(Error("status", "Unbekannter Lesestatus."));
+
+    /// <param name="field">Feld der Anfrage, zu dem eine Ablehnung gehört.</param>
+    private static Results<Created<BookDto>, Ok<BookDto>, ValidationProblem, ProblemHttpResult> ToHttp(
+        AddBookResult result, string field) =>
+        result.Outcome switch
         {
             AddBookOutcome.Created => TypedResults.Created(
                 $"/api/library/books/{result.Book!.Id}", result.Book.ToDto()),
             AddBookOutcome.AlreadyExists => TypedResults.Ok(result.Book!.ToDto()),
-            AddBookOutcome.ValidationFailed => TypedResults.ValidationProblem(Error("isbn", result.Error!)),
+            AddBookOutcome.ValidationFailed => TypedResults.ValidationProblem(Error(field, result.Error!)),
             AddBookOutcome.MetadataNotFound => TypedResults.Problem(
                 title: "Buch nicht gefunden", detail: result.Error, statusCode: StatusCodes.Status404NotFound),
+            // Not 502 to 504: the clients take those for an outage of Bookly itself
+            AddBookOutcome.SourceUnavailable => TypedResults.Problem(
+                title: "Amazon antwortet nicht", detail: result.Error, statusCode: StatusCodes.Status424FailedDependency),
             _ => throw new InvalidOperationException($"Unhandled outcome {result.Outcome}."),
         };
-    }
 
     internal static async Task<Results<FileContentHttpResult, NotFound>> GetCoverAsync(
         int id, IGetCoverUseCase useCase, CancellationToken cancellationToken) =>

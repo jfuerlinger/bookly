@@ -14,6 +14,14 @@ public interface IAddBookUseCase
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>Legt das Buch an, das jemand bei Amazon geteilt hat.</summary>
+public interface IAddBookFromAmazonUseCase
+{
+    /// <param name="link">Link oder geteilter Text, in dem er vorkommt.</param>
+    Task<AddBookResult> ExecuteAsync(
+        string? link, ReadingStatus status = ReadingStatus.Unread, CancellationToken cancellationToken = default);
+}
+
 public interface IAddBookManuallyUseCase
 {
     Task<UseCaseResult<BookDto>> ExecuteAsync(AddBookManuallyRequest request, CancellationToken cancellationToken = default);

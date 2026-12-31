@@ -26,6 +26,7 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search 978-3-16-14
 | Command | Zweck |
 |---|---|
 | `book add-by-isbn <isbn>` | Anlegen mit Daten aus den Katalogen; `--status`, `--title`, `--author` |
+| `book add-from-amazon <link>` | Anlegen ueber einen Link zu Amazon, auch einen kurzen (`https://amzn.eu/d/...`); `--status` |
 | `book add-manual <title>` | Von Hand anlegen, alle Felder als Optionen |
 | `book list` | `--search`, `--status`, `--lent`, `--published`, `--unrated`, `--sort`, `--skip`, `--take` |
 | `book get <id>`, `book delete <id>` | Anzeigen, loeschen |
@@ -47,7 +48,7 @@ dotnet run --no-build --project src/Bookly.Cli -- book list --search 978-3-16-14
 Die vollstaendigen Optionen zeigt `bookly <bereich> <befehl> --help`; sie hier nicht doppelt pflegen.
 
 - Fuer alle Verben: `--output table|json|csv`, `--file <datei>`; beim Loeschen `--force` ohne Rueckfrage
-- `--output json` liefert die Antwort der API: Listen als `items` mit `totalCount`, `add-by-isbn` als `alreadyExisted` und `book`
+- `--output json` liefert die Antwort der API: Listen als `items` mit `totalCount`, `add-by-isbn` und `add-from-amazon` als `alreadyExisted` und `book`
 - Exit-Codes: `0` Erfolg, `1` Eingabefehler, nicht gefunden oder abgebrochen, `2` Server nicht erreichbar oder fehlerhaft, `3` nicht angemeldet
 - Fehler und Rueckfragen stehen auf stderr, Ergebnisse auf stdout
 
@@ -63,4 +64,5 @@ Die Tests starten die echte API mit PostgreSQL und brauchen eine Container-Runti
 
 - Exit-Code 3 trotz lokaler API: Die API laeuft mit `InternalApi:Key`, dann `BOOKLY_API_KEY` und `BOOKLY_USER` setzen.
 - `Der Anmeldedienst hat die CLI nicht zugelassen`: In Cloudflare Access fehlt „Allow loopback clients“ bei Managed OAuth.
+- `book add-from-amazon` meldet, dass Amazon nicht verraet, welches Buch es ist: Amazon sperrt die Abfrage oder `Amazon__Enabled` ist aus (lokal der Standard). Volle Links zu gedruckten Buechern (`/dp/<ISBN-10>`) gehen immer.
 - `book add-by-isbn` findet nichts: Die Kataloge kennen die ISBN nicht oder sind nicht erreichbar, dann `book add-manual --isbn`.

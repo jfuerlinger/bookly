@@ -31,7 +31,7 @@ Bookly zeigt keine Werbung, wertet dein Verhalten sonst nicht aus und verkauft k
 {Apple}- **Apple** wickelt die Anmeldung ab, wenn du „Mit Apple anmelden“ wählst, und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Apple nur deine E-Mail-Adresse oder, wenn du sie verbirgst, eine Weiterleitungsadresse von Apple. Dazu speichert Bookly verschlüsselt einen Schlüssel, mit dem es die Verbindung zu Apple beendet, wenn du dein Konto löschst. [Datenschutz bei Apple](https://www.apple.com/legal/privacy/)
 - **Google** wickelt die Anmeldung ab, wenn du „Mit Google anmelden“ wählst, und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Google nur deine E-Mail-Adresse. [Datenschutz bei Google](https://policies.google.com/privacy)
 - **Open-Meteo** bekommt den Ortsnamen, wenn du im Profil nach einem Ort suchst. Die Anfrage kommt vom Server, deine IP-Adresse geht nicht mit.
-- **Buchkataloge** wie die Deutsche Nationalbibliothek, Google Books, Open Library und Amazon bekommen die ISBN, wenn du ein Buch aufnimmst, und später noch einmal, wenn Cover oder Genres fehlen. Auch diese Anfragen kommen vom Server und enthalten nichts über dich.
+- **Buchkataloge** wie die Deutsche Nationalbibliothek, Google Books, Open Library und Amazon bekommen die ISBN, wenn du ein Buch aufnimmst, und später noch einmal, wenn Cover oder Genres fehlen. Teilst du ein Buch von Amazon mit der App, ruft der Server dafür den geteilten Link bei Amazon auf. Auch diese Anfragen kommen vom Server und enthalten nichts über dich.
 
 Der Server steht beim Betreiber.
 

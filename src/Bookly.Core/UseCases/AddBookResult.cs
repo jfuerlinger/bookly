@@ -7,7 +7,9 @@ public enum AddBookOutcome
     Created,
     AlreadyExists,
     ValidationFailed,
-    MetadataNotFound
+    MetadataNotFound,
+    /// <summary>Eine fremde Quelle, ohne die es nicht geht, antwortet nicht.</summary>
+    SourceUnavailable,
 }
 
 public sealed record AddBookResult

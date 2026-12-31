@@ -54,6 +54,17 @@ struct ViewModelTests {
         #expect(!library.hasMore)
     }
 
+    @Test func booksAddedElsewhereAppearOnReturn() async throws {
+        await library.refreshIfChanged()
+        #expect(library.books == nil)
+
+        await library.reload()
+        _ = try await library.service.addFromAmazon(link: DemoLibrary.sharedLink.absoluteString, status: .unread)
+        await library.refreshIfChanged()
+        #expect(library.total == 10)
+        #expect(library.books?.first?.title == "Schachnovelle")
+    }
+
     @Test func editsAppearInTheList() async throws {
         await library.reload()
         var book = try #require(library.books?.first)

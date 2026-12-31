@@ -37,7 +37,13 @@ internal sealed partial class AmazonProductPage
             ? IsbnValidator.Sanitize(isbn13) == isbn || isbn == isbn10 && IsbnValidator.ConvertIsbn13ToIsbn10(IsbnValidator.Sanitize(isbn13)) == isbn10
             : Detail("ISBN-10") is { } shown && IsbnValidator.Sanitize(shown) == isbn10;
 
-    public BookMetadata ToMetadata(string isbn, string isbn10, string source)
+    /// <summary>The ISBN the page names, as 13 digits. Null for everything that is no book.</summary>
+    public string? Isbn13 =>
+        new[] { Detail("ISBN-13"), Detail("ISBN-10") }
+            .Select(IsbnValidator.Validate)
+            .FirstOrDefault(v => v.IsValid)?.NormalizedIsbn;
+
+    public BookMetadata ToMetadata(string isbn, string? isbn10, string source)
     {
         // "Verlag; 2. Edition (5. März 2024)"
         var publisher = Detail("Herausgeber");
@@ -46,7 +52,7 @@ internal sealed partial class AmazonProductPage
         return new BookMetadata
         {
             Isbn10 = isbn10,
-            Isbn13 = isbn.Length == 13 ? isbn : IsbnValidator.ConvertIsbn10ToIsbn13(isbn10),
+            Isbn13 = isbn.Length == 13 ? isbn : IsbnValidator.ConvertIsbn10ToIsbn13(isbn),
             Title = Title!,
             Authors = Authors(),
             Publisher = publisher is null ? null : NullIfEmpty(PublisherSuffix().Replace(publisher, "")),

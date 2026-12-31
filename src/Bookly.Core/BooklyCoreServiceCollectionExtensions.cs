@@ -35,6 +35,14 @@ public static class BooklyCoreServiceCollectionExtensions
             // Without the host's automatic retries: after a block Amazon must not be asked again.
             .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
 
+        services.AddHttpClient<IAmazonBookFinder, AmazonBookFinder>(client =>
+        {
+            client.Timeout = ProviderTimeout;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Bookly/2.0");
+        })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+            .ConfigureAdditionalHttpMessageHandlers((handlers, _) => handlers.Clear());
+
         // Order = priority, only for ISBNs of German-language publishers the DNB goes first
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<OpenLibraryProvider>());
         services.AddTransient<IBookMetadataProvider>(sp => sp.GetRequiredService<DnbProvider>());
@@ -75,6 +83,7 @@ public static class BooklyCoreServiceCollectionExtensions
         services.AddScoped<IAuthorRepository, AuthorRepository>();
 
         services.AddScoped<IAddBookUseCase, AddBookUseCase>();
+        services.AddScoped<IAddBookFromAmazonUseCase, AddBookFromAmazonUseCase>();
         services.AddScoped<IAddBookManuallyUseCase, AddBookManuallyUseCase>();
         services.AddScoped<IListBooksUseCase, ListBooksUseCase>();
         services.AddScoped<IGetBookUseCase, GetBookUseCase>();

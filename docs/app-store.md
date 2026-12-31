@@ -15,7 +15,7 @@ Unter [developer.apple.com/programs/enroll](https://developer.apple.com/programs
 Unter [Identifiers](https://developer.apple.com/account/resources/identifiers/list):
 
 1. App-ID `io.github.jfuerlinger.bookly` mit „Sign in with Apple“.
-2. App-ID `io.github.jfuerlinger.bookly.widget` ohne Zusätze.
+2. App-IDs `io.github.jfuerlinger.bookly.widget` und `io.github.jfuerlinger.bookly.share` ohne Zusätze. Fehlt eine, legt der Workflow aus Schritt 4 sie an.
 3. Services ID und Schlüssel für die Anmeldung, siehe [README](../README.md#anmeldung). Die vier Werte `Login__Apple…` am Server setzen.
 
 Ohne „Mit Apple anmelden“ lehnt Apple die App ab, weil es sonst nur die Google-Anmeldung gibt (Richtlinie 4.8).
@@ -50,6 +50,7 @@ In TestFlight sich selbst als internen Tester hinzufügen und auf einem echten G
 - [ ] Anmelden mit Apple, mit Google und „Ohne Anmeldung ausprobieren“
 - [ ] Buch scannen, Kamerabild ist zu sehen
 - [ ] Widget öffnet den Scanner
+- [ ] Buch in der Amazon-App mit Büchernachbar teilen, als Taschenbuch und als E-Book
 - [ ] Der Name ist am Home-Bildschirm vollständig zu lesen
 - [ ] Standort setzen, Entdecken, Nachricht schicken, melden, sperren
 - [ ] Mit einem Testkonto von Apple das Konto löschen. Danach fehlt die App in den Einstellungen des iPhones unter „Mit Apple anmelden“

@@ -6,6 +6,7 @@ Native App in SwiftUI, ab iOS 18. Sie spricht mit demselben Server wie die Web-O
 
 - Bibliothek mit Suche, Filter und Sortierung
 - Strichcodes scannen, auch mehrere hintereinander, mit Vibration bei jeder erkannten ISBN
+- Bücher aus dem Teilen-Menü übernehmen, etwa aus der Amazon-App
 - Widget für Homescreen und Sperrbildschirm sowie ein Element im Kontrollzentrum, die direkt den Scanner öffnen
 - Lesestatus, Bewertung, Notizen und Verleih
 - Bücher von Hand anlegen, bearbeiten und löschen
@@ -43,6 +44,8 @@ Mit dem Startargument `-demo` (im Scheme vorbereitet, aber ausgeschaltet) läuft
 cd ios
 xcodebuild test -project Bookly.xcodeproj -scheme Bookly -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+`-share` zeigt die Ansicht der Teilen-Erweiterung mit Beispieldaten, `-share-sheet` öffnet das echte Teilen-Menü. Die Erweiterung (`BooklyShare`) übersetzt nur die Dateien aus `Bookly/`, die im Projekt für sie eingetragen sind. Braucht sie eine weitere, wird das unter **Target Membership** gesetzt.
 
 Die CI (`.github/workflows/ios.yml`) führt dieselben Tests aus und legt Bilder aller Ansichten als Artefakt `ios-screenshots` ab.
 

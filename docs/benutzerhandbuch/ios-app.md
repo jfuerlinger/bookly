@@ -45,6 +45,18 @@ Das Bild stammt von einem Gerät ohne Kamera. Bei dir ist oben das Kamerabild zu
 
 Bei **Aufnehmen in** wählst du Bibliothek oder Merkliste. Die Meldungen bedeuten dasselbe wie auf der Website, siehe [Bücher scannen](scannen.md#was-nach-dem-scan-passiert). Einen fehlgeschlagenen Eintrag entfernst du, indem du ihn nach links wischst. Tippst du auf eine ISBN in der Liste, wird sie in die Zwischenablage kopiert.
 
+## Bücher aus Amazon übernehmen
+
+Ein Buch, das du bei Amazon ansiehst, kommt mit wenigen Tipps in deine Bibliothek. Du brauchst dafür Version 1.1 der App oder neuer und musst darin angemeldet sein.
+
+1. Öffne das Buch in der Amazon-App oder in Safari und tippe auf das Teilen-Symbol.
+2. Tippe in der Reihe mit den Apps auf **Büchernachbar**. Fehlt es dort, wische ganz nach rechts, tippe auf **Mehr** und füge es hinzu.
+3. Bookly nimmt das Buch gleich auf und zeigt es dir. Hast du es noch nicht gekauft, tippe auf **Lieber auf die Merkliste**. **Fertig** bringt dich zurück zu Amazon.
+
+<img src="bilder/ios-teilen.png" alt="Nach dem Teilen aus Amazon: Cover, Titel und die Meldung „In deine Bibliothek aufgenommen“" width="300">
+
+Am sichersten klappt es mit der gedruckten Ausgabe. Bei E-Books muss Bookly erst bei Amazon nachsehen, zu welcher ISBN sie gehören, und Amazon sperrt das manchmal. An Bookly geht nur der Link, nicht der übrige geteilte Text.
+
 ## Bücher in der Nähe
 
 | Alle | Für dich | Buch einer anderen Person |
@@ -108,4 +120,7 @@ Dieses Handbuch öffnest du in der **Bibliothek** im Menü mit den drei Punkten 
 | „Büchernachbar darf deinen Standort nicht verwenden“ | Erlaube den Standort in den Einstellungen des iPhones bei Büchernachbar oder such nach deinem Ort. |
 | „Kein Zugriff auf die Kamera“ | Tippe auf **Einstellungen öffnen** und erlaube dort die Kamera. |
 | „Kein Scanner auf diesem Gerät“ | Das Gerät hat keine Kamera. Tippe die ISBN ein. |
+| „Das ist kein Link zu einem Buch bei Amazon“ | Teile direkt die Seite des Buchs, nicht eine Liste oder ein Suchergebnis. |
+| „Amazon nennt dazu keine ISBN“ | Wähle bei Amazon die gedruckte Ausgabe und teile diese. |
+| „Amazon verrät gerade nicht, welches Buch das ist“ | Tippe die ISBN unter **Scannen** ein. Sie steht bei Amazon in den Produktinformationen. |
 | Die App öffnet sich nicht mehr | Bei Installation mit einer kostenlosen Apple-ID läuft sie nach sieben Tagen ab und muss neu aufgespielt werden. |

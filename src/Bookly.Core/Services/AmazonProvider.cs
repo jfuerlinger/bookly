@@ -31,21 +31,68 @@ public sealed class AmazonProvider(
 
     public async Task<BookMetadata?> LookupAsync(string isbn, CancellationToken cancellationToken = default)
     {
-        if (!IsEnabled(configuration) || ToIsbn10(isbn) is not { } isbn10)
+        if (!IsEnabled(configuration))
             return null;
 
+        // Before the conversion: books with 979 are known only from a shared link
         if (access.TryGetCached(isbn, out var cached))
             return cached;
 
+        if (ToIsbn10(isbn) is not { } isbn10)
+            return null;
+
+        var page = await LoadAsync(isbn10, cancellationToken);
+        if (page.Outcome == PageOutcome.Unavailable)
+            return null;
+
+        var metadata = page.Content?.IsAbout(isbn, isbn10) == true ? page.Content.ToMetadata(isbn, isbn10, SourceName) : null;
+        access.Remember(isbn, metadata);
+        return metadata;
+    }
+
+    /// <summary>
+    /// Reads the ISBN of a product that Amazon does not list under it, such as e-books and books with 979.
+    /// What the page says about the book is kept for the lookup that follows.
+    /// </summary>
+    internal async Task<AmazonFind> FindIsbnAsync(string productNumber, CancellationToken cancellationToken)
+    {
+        if (!IsEnabled(configuration))
+            return new(AmazonFindOutcome.Unavailable);
+
+        if (access.TryGetCached(productNumber, out var known))
+            return ToFind(known?.Isbn13);
+
+        var page = await LoadAsync(productNumber, cancellationToken);
+        if (page.Outcome == PageOutcome.Unavailable)
+            return new(AmazonFindOutcome.Unavailable);
+
+        var isbn = page.Content?.Isbn13;
+        var metadata = isbn is null ? null : page.Content!.ToMetadata(isbn, ToIsbn10(isbn), SourceName);
+        access.Remember(productNumber, metadata);
+        if (isbn is not null)
+            access.Remember(isbn, metadata);
+        return ToFind(isbn);
+
+        static AmazonFind ToFind(string? isbn) =>
+            isbn is null ? new(AmazonFindOutcome.NoIsbn) : new(AmazonFindOutcome.Found, isbn);
+    }
+
+    private enum PageOutcome { Loaded, Missing, Unavailable }
+
+    private readonly record struct Page(PageOutcome Outcome, AmazonProductPage? Content = null);
+
+    /// <param name="productNumber">Amazon's number, the ISBN-10 for printed books.</param>
+    private async Task<Page> LoadAsync(string productNumber, CancellationToken cancellationToken)
+    {
         if (access.IsPaused || !await access.WaitForTurnAsync(cancellationToken) || access.IsPaused)
         {
-            logger.LogInformation("Amazon skipped for ISBN {Isbn}: paused or too many lookups at once", isbn);
-            return null;
+            logger.LogInformation("Amazon skipped for product {Number}: paused or too many lookups at once", productNumber);
+            return new(PageOutcome.Unavailable);
         }
 
         try
         {
-            return await FetchAsync(isbn, isbn10, cancellationToken);
+            return await FetchAsync(productNumber, cancellationToken);
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -54,15 +101,12 @@ public sealed class AmazonProvider(
         }
     }
 
-    private async Task<BookMetadata?> FetchAsync(string isbn, string isbn10, CancellationToken cancellationToken)
+    private async Task<Page> FetchAsync(string productNumber, CancellationToken cancellationToken)
     {
-        using var response = await httpClient.GetAsync($"https://www.amazon.de/dp/{isbn10}", cancellationToken);
+        using var response = await httpClient.GetAsync($"https://www.amazon.de/dp/{productNumber}", cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
-        {
-            access.Remember(isbn, null);
-            return null;
-        }
+            return new(PageOutcome.Missing);
 
         if (response.StatusCode is HttpStatusCode.Accepted or HttpStatusCode.Forbidden
             or HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
@@ -72,18 +116,13 @@ public sealed class AmazonProvider(
 
         var page = AmazonProductPage.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         // Captcha and "continue shopping" pages come with status 200, but without a product.
-        if (page.Title is null)
-            return Blocked(response.StatusCode);
-
-        var metadata = page.IsAbout(isbn, isbn10) ? page.ToMetadata(isbn, isbn10, SourceName) : null;
-        access.Remember(isbn, metadata);
-        return metadata;
+        return page.Title is null ? Blocked(response.StatusCode) : new(PageOutcome.Loaded, page);
     }
 
-    private BookMetadata? Blocked(HttpStatusCode status)
+    private Page Blocked(HttpStatusCode status)
     {
         access.Pause(PauseAfterBlock);
         logger.LogWarning("Amazon returned no product page (status {Status}), pausing for {Pause}", (int)status, PauseAfterBlock);
-        return null;
+        return new(PageOutcome.Unavailable);
     }
 }
