@@ -1,5 +1,7 @@
 # Bookly für iPhone und iPad
 
+Am iPhone und im App Store heißt die App „Büchernachbar“, siehe `BOOKLY_APP_NAME` in `Config/Bookly.xcconfig`.
+
 Native App in SwiftUI, ab iOS 18. Sie spricht mit demselben Server wie die Web-Oberfläche und verwendet dieselbe Anmeldung.
 
 - Bibliothek mit Suche, Filter und Sortierung
@@ -23,7 +25,7 @@ Voraussetzungen: ein Mac mit Xcode 26 oder neuer und eine Apple-ID.
 3. iPhone anschließen, oben als Ziel wählen und auf ▶ klicken. Beim ersten Mal verlangt das iPhone den Entwicklermodus (Einstellungen > Datenschutz & Sicherheit).
 4. In der App die Adresse der Bibliothek eingeben und anmelden.
 
-Mit einer kostenlosen Apple-ID läuft die App sieben Tage, dann muss sie neu aufgespielt werden. Mit dem Apple Developer Program hält sie ein Jahr und lässt sich über TestFlight verteilen.
+Mit einer kostenlosen Apple-ID läuft die App sieben Tage, dann muss sie neu aufgespielt werden. Mit dem Apple Developer Program hält sie ein Jahr. Wie sie zu TestFlight und in den App Store kommt, steht in [App Store](../docs/app-store.md).
 
 ## Server vorbereiten
 

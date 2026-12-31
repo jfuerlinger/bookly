@@ -116,6 +116,7 @@ public sealed class ProfileUseCase(
         : name.Contains('@') ? "Bitte keine E-Mail-Adresse, der Name ist für andere sichtbar."
         : !name.Any(char.IsLetterOrDigit) || !name.All(c => char.IsLetterOrDigit(c) || " .-_'’".Contains(c))
             ? "Erlaubt sind Buchstaben, Ziffern, Leerzeichen, Punkt, Binde- und Unterstrich."
+        : WordFilter.Rejects(name) ? "Dieser Name ist in Bookly nicht erlaubt."
         : null;
 
     /// <summary>"Anna  Berg" and "ANNA BERG" count as the same name.</summary>

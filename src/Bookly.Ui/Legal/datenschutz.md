@@ -26,7 +26,8 @@ Bookly zeigt keine Werbung, wertet dein Verhalten nicht aus und verkauft keine D
 ## Wer sonst noch Daten bekommt
 
 - **Cloudflare** leitet alle Aufrufe an den Server weiter und schützt ihn vor Angriffen. Dabei verarbeitet Cloudflare IP-Adresse, Zeitpunkt und den Inhalt der Aufrufe, auch in den USA. [Datenschutz bei Cloudflare](https://www.cloudflare.com/privacypolicy/)
-- **Google** wickelt die Anmeldung ab und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Google nur deine E-Mail-Adresse. [Datenschutz bei Google](https://policies.google.com/privacy)
+{Apple}- **Apple** wickelt die Anmeldung ab, wenn du „Mit Apple anmelden“ wählst, und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Apple nur deine E-Mail-Adresse oder, wenn du sie verbirgst, eine Weiterleitungsadresse von Apple. Dazu speichert Bookly verschlüsselt einen Schlüssel, mit dem es die Verbindung zu Apple beendet, wenn du dein Konto löschst. [Datenschutz bei Apple](https://www.apple.com/legal/privacy/)
+- **Google** wickelt die Anmeldung ab, wenn du „Mit Google anmelden“ wählst, und erfährt dadurch, dass und wann du dich bei Bookly anmeldest. Bookly bekommt von Google nur deine E-Mail-Adresse. [Datenschutz bei Google](https://policies.google.com/privacy)
 - **Open-Meteo** bekommt den Ortsnamen, wenn du im Profil nach einem Ort suchst. Die Anfrage kommt vom Server, deine IP-Adresse geht nicht mit.
 - **Buchkataloge** wie die Deutsche Nationalbibliothek, Google Books, Open Library und Amazon bekommen die ISBN, wenn du ein Buch aufnimmst. Auch diese Anfragen kommen vom Server und enthalten nichts über dich.
 
@@ -46,4 +47,4 @@ Du kannst dich außerdem bei der [Österreichischen Datenschutzbehörde](https:/
 
 Ein Konto darfst du ab 14 Jahren selbst anlegen. Jüngere brauchen die Zustimmung ihrer Eltern.
 
-[Impressum](impressum)
+[Nutzungsbedingungen](nutzungsbedingungen) · [Hilfe und Kontakt](kontakt) · [Impressum](impressum)

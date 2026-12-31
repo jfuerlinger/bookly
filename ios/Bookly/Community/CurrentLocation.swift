@@ -10,7 +10,7 @@ enum CurrentLocation {
             if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
                 throw LibraryError(
                     kind: .rejected,
-                    message: "Bookly darf deinen Standort nicht verwenden. Erlaube es in den Einstellungen oder such nach deinem Ort.")
+                    message: "\(AppInfo.name) darf deinen Standort nicht verwenden. Erlaube es in den Einstellungen oder such nach deinem Ort.")
             }
             if let coordinate = update.location?.coordinate {
                 return Profile.Location(latitude: coordinate.latitude, longitude: coordinate.longitude)

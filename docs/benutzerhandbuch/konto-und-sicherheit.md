@@ -40,9 +40,9 @@ Damit niemand Bookly für alle anderen bremst, gibt es Grenzen. Im Alltag merkst
 
 Bei „zu viele Anfragen“ hilft es, eine Minute zu warten.
 
-## Datenschutz und Impressum
+## Datenschutz, Nutzungsbedingungen und Kontakt
 
-Beides findest du ganz unten im **Profil**, wenn der Betreiber seine Angaben hinterlegt hat. Dort steht, was Bookly speichert, wer es sieht und wie lange es bleibt.
+Die Links dazu und zum Impressum stehen ganz unten im **Profil** und auf der Anmeldeseite, wenn der Betreiber seine Angaben hinterlegt hat. In den Nutzungsbedingungen steht, was in Bookly nicht erlaubt ist, in der Datenschutzerklärung, was Bookly speichert, wer es sieht und wie lange es bleibt. Fragen beantwortet der Betreiber unter **Hilfe und Kontakt**.
 
 ## Für den Betreiber
 

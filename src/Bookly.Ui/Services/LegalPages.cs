@@ -22,22 +22,27 @@ public sealed class LegalOptions
 }
 
 /// <summary>
-/// Imprint and privacy policy. Everybody may read them without a login, therefore they are plain pages
+/// Imprint, privacy policy, terms and contact. Everybody may read them without a login, therefore they are plain pages
 /// that need nothing else of the application.
 /// </summary>
 internal static class LegalPages
 {
     public const string Imprint = "impressum";
     public const string Privacy = "datenschutz";
+    public const string Terms = "nutzungsbedingungen";
+    public const string Support = "kontakt";
 
     private static readonly MarkdownPipeline Pipeline =
         new MarkdownPipelineBuilder().UsePipeTables().UseSoftlineBreakAsHardlineBreak().Build();
 
-    public static void MapLegalPages(this IEndpointRouteBuilder routes, LegalOptions options)
+    public static void MapLegalPages(this IEndpointRouteBuilder routes, LegalOptions options, bool hasApple)
     {
-        foreach (var (path, title) in new[] { (Imprint, "Impressum"), (Privacy, "Datenschutz") })
+        foreach (var (path, title) in new[]
+                 {
+                     (Imprint, "Impressum"), (Privacy, "Datenschutz"), (Terms, "Nutzungsbedingungen"), (Support, "Hilfe und Kontakt"),
+                 })
         {
-            var page = options.IsConfigured ? Render(path, title, options) : null;
+            var page = options.IsConfigured ? Render(path, title, options, hasApple) : null;
             routes.MapGet($"/{path}", (HttpContext context) =>
             {
                 if (page is not null)
@@ -50,10 +55,13 @@ internal static class LegalPages
         }
     }
 
-    private static string Render(string path, string title, LegalOptions options)
+    private static string Render(string path, string title, LegalOptions options, bool hasApple)
     {
         using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream($"legal/{path}.md")!);
-        var markdown = reader.ReadToEnd()
+        // Lines that start with "{Apple}" only apply where people can sign in with Apple
+        var lines = reader.ReadToEnd().Split('\n').Where(line => hasApple || !line.StartsWith("{Apple}", StringComparison.Ordinal));
+        var markdown = string.Join('\n', lines)
+            .Replace("{Apple}", "", StringComparison.Ordinal)
             .Replace("{Name}", WebUtility.HtmlEncode(options.Name), StringComparison.Ordinal)
             .Replace("{Place}", WebUtility.HtmlEncode(options.Place), StringComparison.Ordinal)
             .Replace("{Email}", WebUtility.HtmlEncode(options.Email), StringComparison.Ordinal)

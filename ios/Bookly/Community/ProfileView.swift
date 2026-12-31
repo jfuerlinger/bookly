@@ -8,6 +8,7 @@ struct ProfileView: View {
     @Environment(CommunityModel.self) private var community
     @Environment(LibraryModel.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.server) private var server
 
     @State private var name = ""
     @State private var isNameLoaded = false
@@ -38,6 +39,9 @@ struct ProfileView: View {
                     booksSection
                     blockSection
                     accountSection
+                    if let server {
+                        Section { LegalLinks(server: server) }
+                    }
                 } else if errors[.general] == nil {
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -76,7 +80,7 @@ struct ProfileView: View {
         } footer: {
             Text(profile.name == nil
                 ? "Ohne Namen bist du für andere unsichtbar. Wähle einen, wenn du Bücher anbieten, Freunde finden oder schreiben möchtest."
-                : "So finden und sehen dich andere. Deine E-Mail-Adresse zeigt Bookly niemandem.")
+                : "So finden und sehen dich andere. Deine E-Mail-Adresse zeigt \(AppInfo.name) niemandem.")
         }
     }
 
@@ -129,7 +133,7 @@ struct ProfileView: View {
         } header: {
             Text("Dein Standort")
         } footer: {
-            Text("Damit findest du Bücher in der Nähe. Bookly speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung. Ortsdaten: [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.org/) (CC BY 4.0)")
+            Text("Damit findest du Bücher in der Nähe. \(AppInfo.name) speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung. Ortsdaten: [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.org/) (CC BY 4.0)")
         }
     }
 

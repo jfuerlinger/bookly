@@ -22,7 +22,7 @@ Schreiben kannst du jedem Benutzer mit einem Namen, nicht nur Freunden. Wähle d
 
 <img src="bilder/chat.png" alt="Chat am Handy mit einer Frage nach einem Buch und der Antwort" width="300">
 
-Neue Nachrichten erscheinen von selbst, solange die Seite offen ist. Unter deinen eigenen steht „gelesen“, sobald die andere Person sie gesehen hat. Eine Nachricht kann bis zu 2000 Zeichen lang sein.
+Neue Nachrichten erscheinen von selbst, solange die Seite offen ist. Unter deinen eigenen steht „gelesen“, sobald die andere Person sie gesehen hat. Eine Nachricht kann bis zu 2000 Zeichen lang sein. Nachrichten mit grob beleidigenden Wörtern schickt Bookly nicht ab.
 
 ## Jemanden sperren
 

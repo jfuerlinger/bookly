@@ -27,7 +27,7 @@ final class ScanRequest {
 /// Aktion des Elements im Kontrollzentrum. Das System führt sie in der App aus, daher gehört sie zu beiden Targets.
 nonisolated struct OpenScannerIntent: AppIntent {
     static let title: LocalizedStringResource = "Buch scannen"
-    static let description = IntentDescription("Öffnet Bookly direkt mit der Kamera.")
+    static let description = IntentDescription("Öffnet die App direkt mit der Kamera.")
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {

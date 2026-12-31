@@ -399,9 +399,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Bookly liest damit den Strichcode deiner Bücher.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bookly findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
+				INFOPLIST_KEY_NSCameraUsageDescription = "$(BOOKLY_APP_NAME) liest damit den Strichcode deiner Bücher.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "$(BOOKLY_APP_NAME) findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -419,9 +419,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Bookly liest damit den Strichcode deiner Bücher.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Bookly findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
+				INFOPLIST_KEY_NSCameraUsageDescription = "$(BOOKLY_APP_NAME) liest damit den Strichcode deiner Bücher.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "$(BOOKLY_APP_NAME) findet damit Bücher in deiner Nähe. Andere sehen nur die ungefähre Entfernung.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -437,7 +437,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BOOKLY_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -450,7 +450,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Bookly;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(BOOKLY_APP_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BOOKLY_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";

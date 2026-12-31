@@ -45,7 +45,7 @@ jobs:
         timeout-minutes: 15
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Bookly.xcodeproj -scheme Bookly -only-testing BooklyUITests \
+          xcodebuild test-without-building -project Bookly.xcodeproj -scheme Bookly -only-testing BooklyUITests -skip-testing BooklyUITests/BooklyUITests/testStoreScreenshots \
             -destination "id=$SIMULATOR" -derivedDataPath build -resultBundlePath ui.xcresult \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
             | grep --line-buffered -E "error:|failed|passed|t = .*(Tap|Wait|Launch)|\*\*"

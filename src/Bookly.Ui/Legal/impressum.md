@@ -10,4 +10,4 @@ Bookly ist ein privates, nicht kommerzielles Angebot. Es dient dazu, die eigene 
 
 Bücher, Namen und Nachrichten stammen von den Benutzern. Verstöße kannst du auf der Seite der jeweiligen Person mit **Melden** anzeigen oder per E-Mail schicken.
 
-[Datenschutzerklärung](datenschutz)
+[Nutzungsbedingungen](nutzungsbedingungen) · [Datenschutzerklärung](datenschutz) · [Hilfe und Kontakt](kontakt)
