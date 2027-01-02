@@ -16,10 +16,7 @@
 else if (Value is { } rating)
 {
     <span class="stars stars-small" role="img" aria-label="@rating von 5 Sternen">
-        @for (var i = 1; i <= 5; i++)
-        {
-            <span class="star @(i <= rating ? "star-on" : "")"><Icon Name="star" /></span>
-        }
+        <Icon Name="star" />@rating
     </span>
 }
 

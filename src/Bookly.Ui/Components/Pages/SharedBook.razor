@@ -21,15 +21,17 @@ else
         <div class="detail-cover"><Cover Book="_book" Eager /></div>
 
         <div class="detail-main">
-            <h1>@_book.Title</h1>
-            @if (_book.Subtitle is not null)
-            {
-                <p class="detail-subtitle">@_book.Subtitle</p>
-            }
-            @if (_book.Authors.Count > 0)
-            {
-                <p class="detail-authors">von @string.Join(", ", _book.Authors)</p>
-            }
+            <header class="detail-title">
+                <h1>@_book.Title</h1>
+                @if (_book.Subtitle is not null)
+                {
+                    <p class="detail-subtitle">@_book.Subtitle</p>
+                }
+                @if (_book.Authors.Count > 0)
+                {
+                    <p class="detail-authors">von @string.Join(", ", _book.Authors)</p>
+                }
+            </header>
 
             <section class="card">
                 <h2>Im Regal von</h2>

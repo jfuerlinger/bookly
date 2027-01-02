@@ -1,8 +1,17 @@
 import SwiftUI
+import UIKit
 
 @main
 struct BooklyApp: App {
     @State private var session = Session()
+
+    init() {
+        // SwiftUI kennt keine eigene Schrift für die großen Titel
+        let style = UIFont.preferredFont(forTextStyle: .largeTitle).fontDescriptor
+        if let serif = style.withDesign(.serif)?.withSymbolicTraits(.traitBold) {
+            UINavigationBar.appearance().largeTitleTextAttributes = [.font: UIFont(descriptor: serif, size: 0)]
+        }
+    }
 
     var body: some Scene {
         WindowGroup {

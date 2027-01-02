@@ -114,7 +114,7 @@ public class HandbookScreenshots : BooklyPageTest
 
         await ShowAsync(page, "/?q=krambambuli", "Meine Bibliothek");
         await page.GetByRole(AriaRole.Link, new() { Name = "Krambambuli" }).ClickAsync();
-        var lending = page.Locator("section.card").Filter(new() { HasText = "Verleih" });
+        var lending = page.Locator(".panel > section").Filter(new() { HasText = "Verleih" });
         await Expect(lending).ToContainTextAsync("Verliehen an Anna");
         await SaveAsync(lending, "verleih");
     }
@@ -197,7 +197,7 @@ public class HandbookScreenshots : BooklyPageTest
         await ShowAsync(page, "/?q=schachnovelle", "Meine Bibliothek");
         await page.GetByRole(AriaRole.Link, new() { Name = "Schachnovelle" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Veröffentlichen" }).ClickAsync();
-        var visibility = page.Locator("section.card").Filter(new() { HasText = "Sichtbarkeit" });
+        var visibility = page.Locator(".panel > section").Filter(new() { HasText = "Sichtbarkeit" });
         await Expect(visibility).ToContainTextAsync("Auf privat setzen");
         await SaveAsync(visibility, "sichtbarkeit");
         await visibility.GetByRole(AriaRole.Button).ClickAsync();

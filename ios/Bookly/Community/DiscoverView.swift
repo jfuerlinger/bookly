@@ -90,9 +90,7 @@ struct DiscoverView: View {
                 SharedBookGrid(model: books, showsOwner: true)
             }
         } else if books.error == nil {
-            ProgressView("Bücher werden gesucht …")
-                .frame(maxWidth: .infinity)
-                .padding(.top, 80)
+            BooksLoading("Bücher werden gesucht …")
         } else {
             Button("Noch einmal versuchen") {
                 Task {

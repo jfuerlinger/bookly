@@ -37,7 +37,7 @@ else
         <select class="input sort" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(int.Parse((string)e.Value!))">
             @foreach (var km in DiscoverTabs.Radii)
             {
-                <option value="@km">im Umkreis von @km km</option>
+                <option value="@km">@km km Umkreis</option>
             }
         </select>
     </div>
@@ -46,7 +46,7 @@ else
     {
         @if (_error is null)
         {
-            <Loading Text="Passende Bücher werden gesucht …" />
+            <BooksLoading Text="Passende Bücher werden gesucht …" />
         }
     }
     else if (_books.Count > 0)

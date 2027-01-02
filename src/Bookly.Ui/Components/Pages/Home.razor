@@ -8,6 +8,13 @@
 
 <header class="page-head">
     <h1>Meine Bibliothek</h1>
+    <p class="muted" role="status">@(_books is null ? "" : _total == 1 ? "1 Buch" : $"{_total:N0} Bücher")</p>
+    <select class="input sort page-aside" aria-label="Sortierung" value="@Sort" @onchange="e => Navigate(sort: Enum.Parse<BookSort>((string)e.Value!))">
+        @foreach (var sort in Enum.GetValues<BookSort>())
+        {
+            <option value="@sort">@sort.Text()</option>
+        }
+    </select>
 </header>
 
 <div class="toolbar">
@@ -34,23 +41,13 @@
     <button type="button" class="chip" aria-pressed="@Pressed(Filter == PublishedFilter)" @onclick="() => Navigate(filter: PublishedFilter)">Veröffentlicht</button>
 </div>
 
-<div class="list-head">
-    <p class="muted" role="status">@(_books is null ? "" : _total == 1 ? "1 Buch" : $"{_total:N0} Bücher")</p>
-    <select class="input sort" aria-label="Sortierung" value="@Sort" @onchange="e => Navigate(sort: Enum.Parse<BookSort>((string)e.Value!))">
-        @foreach (var sort in Enum.GetValues<BookSort>())
-        {
-            <option value="@sort">@sort.Text()</option>
-        }
-    </select>
-</div>
-
 <Alert Text="@_error" />
 
 @if (_books is null)
 {
     @if (_error is null)
     {
-        <Loading Text="Bibliothek wird geladen …" />
+        <BooksLoading Text="Bibliothek wird geladen …" />
     }
 }
 else if (_books.Count == 0)

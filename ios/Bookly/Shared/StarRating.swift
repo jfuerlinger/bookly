@@ -48,10 +48,15 @@ struct SmallStars: View {
     let value: Int
 
     var body: some View {
-        Label("\(value)", systemImage: "star.fill")
-            .labelStyle(.titleAndIcon)
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(Color.star)
+        HStack(spacing: 2) {
+            Image(systemName: "star.fill")
+                .foregroundStyle(Color.star)
+            // Als kleine Schrift wäre die Sternfarbe zu blass
+            Text("\(value)")
+                .foregroundStyle(Color.warning)
+        }
+        .font(.caption2.weight(.semibold))
+        .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(value) von 5 Sternen")
     }
 }

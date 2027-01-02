@@ -91,7 +91,7 @@ struct SharedBookGrid: View {
         VStack(alignment: .leading, spacing: 6) {
             CoverView(book: book, isFramed: true)
             Text(book.title)
-                .font(.footnote.weight(.semibold))
+                .font(.serif(.footnote))
                 .lineLimit(2)
             if !book.authors.isEmpty {
                 Text(book.authorText)
@@ -106,10 +106,11 @@ struct SharedBookGrid: View {
                     .lineLimit(3)
             }
             if showsOwner {
-                Text(book.distanceKm.map { "\(book.ownerName), \(Distance.text($0))" } ?? book.ownerName)
+                // Die Entfernung zuerst, damit sie bei langen Namen nicht abgeschnitten wird
+                Text(book.distanceKm.map { "\(Distance.short($0)) · \(book.ownerName)" } ?? book.ownerName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
             if book.isLent {
                 Badge.lent

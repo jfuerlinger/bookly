@@ -23,7 +23,7 @@ In der Bibliothek erkennst du veröffentlichte Bücher an der kleinen Weltkugel.
 
 ![Entdecken mit Büchern anderer Benutzer, Name und Entfernung](bilder/entdecken.png)
 
-Die nächsten Bücher stehen vorne. Suche nach Titel, Autor oder ISBN und wähle rechts daneben, am Handy darunter, den Umkreis von 5 bis 250 km.
+Die nächsten Bücher stehen vorne. Suche nach Titel, Autor oder ISBN und wähle rechts oben neben der Überschrift den Umkreis von 5 bis 250 km.
 
 ## Empfehlungen für dich
 

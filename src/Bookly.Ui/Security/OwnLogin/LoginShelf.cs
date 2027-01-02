@@ -78,10 +78,9 @@ internal static class LoginShelf
 
     public const string Style = """
                 @font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2'); }
-                @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
                 *, *::before, *::after { box-sizing: border-box; }
                 body { --s: clamp(12rem, 40vh, 30rem); max-width: none; min-height: 100vh; min-height: 100dvh; padding: 0; display: flex; flex-direction: column;
-                       font-family: Inter, system-ui, sans-serif; overflow-x: hidden; }
+                       font-family: Manrope, system-ui, sans-serif; overflow-x: hidden; }
                 main { flex: 1; display: flex; flex-direction: column; }
                 p, h1 { margin: 0; }
                 :focus-visible { outline: 3px solid light-dark(#46587a, #b0bfd8); outline-offset: 3px; }

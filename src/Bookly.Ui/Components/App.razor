@@ -10,8 +10,9 @@
     <meta name="description" content="Meine Bibliothek" />
     <base href="/" />
     <ResourcePreloader />
+    <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin-wght-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="fonts/literata-latin-wght-normal.woff2" crossorigin />
     <link rel="stylesheet" href="@Assets["app.css"]" />
-    <link rel="stylesheet" href="@Assets["Bookly.Ui.styles.css"]" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     @* Cloudflare Access braucht das Login-Cookie auch für das Manifest *@
@@ -24,6 +25,7 @@
     <ReconnectStatus />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script type="module" src="@Assets["copy.js"]"></script>
+    <script type="module" src="@Assets["cover-tint.js"]"></script>
 </body>
 
 </html>

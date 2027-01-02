@@ -68,7 +68,7 @@ internal static class LoginPages
             endpoint.Metadata.Add(new AllowAnonymousAttribute());
     });
 
-    private static readonly string[] Files = ["favicon.svg", "fonts/inter-latin-wght-normal.woff2", "fonts/manrope-latin-wght-normal.woff2"];
+    private static readonly string[] Files = ["favicon.svg", "fonts/manrope-latin-wght-normal.woff2"];
 
     private static string SignIn(string? returnUrl, bool failed, bool offersDemo, bool hasLegalPages, bool hasApple)
     {

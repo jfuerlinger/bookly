@@ -28,6 +28,18 @@ struct CoverViewTests {
         #expect(middle.blue > 200 && middle.red < 60)
     }
 
+    /// Die Fläche hinter dem Cover auf der Buchseite: ein wenig Rot zählt mehr als viel Grau.
+    @Test func strongColorsDecideTheTint() throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 10, height: 40))
+        }
+        let tint = try #require(image.averageColor).resolve(in: EnvironmentValues())
+        #expect(tint.red > 0.8 && tint.blue < 0.3)
+    }
+
     private func color(of image: UIImage, x: Int, y: Int) throws -> (red: UInt8, blue: UInt8) {
         let pixel = try #require(image.cgImage?.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)))
         var bytes = [UInt8](repeating: 0, count: 4)
