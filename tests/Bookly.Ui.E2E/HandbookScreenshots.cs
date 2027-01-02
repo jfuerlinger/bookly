@@ -445,6 +445,8 @@ public class HandbookScreenshots : BooklyPageTest
     private static async Task SaveAsync(ILocator element, string name)
     {
         await WaitForCoversAsync(element.Page);
+        // The space at the sides belongs to the card around the section
+        await element.EvaluateAsync("e => { if (e.matches('.panel > *')) e.style.padding = '1.5rem'; }");
         await element.ScreenshotAsync(new() { Path = PicturePath(name), Animations = ScreenshotAnimations.Disabled });
     }
 
