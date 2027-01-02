@@ -30,6 +30,8 @@ struct LibraryView: View {
                 .padding(.bottom)
             }
             .navigationTitle("Bibliothek")
+            // Ab iOS 27 wäre der Titel mit einem festen Suchfeld sonst klein
+            .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: Book.self) { BookDetailView(book: $0) }
             .searchable(text: $library.query.search, placement: .visible, prompt: "Titel, Autor, Verlag oder ISBN")
             .autocorrectionDisabled()

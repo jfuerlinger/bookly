@@ -3,15 +3,8 @@ import UIKit
 
 @main
 struct BooklyApp: App {
+    @UIApplicationDelegateAdaptor private var launch: Launch
     @State private var session = Session()
-
-    init() {
-        // SwiftUI kennt keine eigene Schrift für die großen Titel
-        let style = UIFont.preferredFont(forTextStyle: .largeTitle).fontDescriptor
-        if let serif = style.withDesign(.serif)?.withSymbolicTraits(.traitBold) {
-            UINavigationBar.appearance().largeTitleTextAttributes = [.font: UIFont(descriptor: serif, size: 0)]
-        }
-    }
 
     var body: some Scene {
         WindowGroup {
@@ -47,5 +40,19 @@ struct BooklyApp: App {
         } else {
             SignInView(session: session)
         }
+    }
+}
+
+/// SwiftUI kennt keine eigene Schrift für die großen Titel. Im `init` der App wäre es zu früh:
+/// Dann verliert sie ihre Akzentfarbe und alles wird blau.
+private final class Launch: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
+        let style = UIFont.preferredFont(forTextStyle: .largeTitle).fontDescriptor
+        if let serif = style.withDesign(.serif)?.withSymbolicTraits(.traitBold) {
+            UINavigationBar.appearance().largeTitleTextAttributes = [.font: UIFont(descriptor: serif, size: 0)]
+        }
+        return true
     }
 }
