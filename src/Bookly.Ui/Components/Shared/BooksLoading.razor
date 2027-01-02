@@ -1,0 +1,16 @@
+@* Hält den Platz für die Bücher frei, damit beim Laden nichts springt. *@
+<p class="visually-hidden" role="status">@Text</p>
+<div class="book-grid book-grid-loading" aria-hidden="true">
+    @for (var i = 0; i < 10; i++)
+    {
+        <div>
+            <div class="skeleton skeleton-cover"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line"></div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = default!;
+}

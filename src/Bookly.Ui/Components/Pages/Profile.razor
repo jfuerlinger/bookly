@@ -12,7 +12,7 @@
     <h1>Profil</h1>
     @if (Login.SignOutUrl is not null)
     {
-        <a href="@Login.SignOutUrl" class="button button-ghost" data-enhance-nav="false">@(Visitor.IsDemo ? "Demo beenden" : "Abmelden")</a>
+        <a href="@Login.SignOutUrl" class="button button-ghost page-aside" data-enhance-nav="false">@(Visitor.IsDemo ? "Demo beenden" : "Abmelden")</a>
     }
 </header>
 
@@ -32,125 +32,148 @@ else
         <a href="meldungen" class="button button-ghost"><Icon Name="circle-alert" /> Meldungen <Counter Value="_profile.OpenReports" Label="offen" /></a>
     }
 
-    <form class="card form" @onsubmit="SaveNameAsync">
-        <h2>Dein Name</h2>
-        <p class="muted">
-            @if (_profile.Name is null)
-            {
-                <span>Ohne Namen bist du für andere unsichtbar. Wähle einen, wenn du Bücher anbieten, Freunde finden oder schreiben möchtest.</span>
-            }
-            else
-            {
-                <span>So finden und sehen dich andere. Deine E-Mail-Adresse zeigt Bookly niemandem.</span>
-            }
-        </p>
-        <div class="isbn-row">
-            <div class="field">
-                <label for="name">Name <span class="hint">(leer: unsichtbar)</span></label>
-                <input id="name" class="input" maxlength="40" autocomplete="nickname" @bind="_name" />
+    <div class="card panel">
+        <form @onsubmit="SaveNameAsync">
+            <div class="panel-head">
+                <h2>Dein Name</h2>
+                <p class="muted">
+                    @if (_profile.Name is null)
+                    {
+                        <span>Ohne Namen bist du für andere unsichtbar. Wähle einen, wenn du Bücher anbieten, Freunde finden oder schreiben möchtest.</span>
+                    }
+                    else
+                    {
+                        <span>So finden und sehen dich andere. Deine E-Mail-Adresse zeigt Bookly niemandem.</span>
+                    }
+                </p>
             </div>
-            <button type="submit" class="button button-primary" disabled="@_busy">Speichern</button>
-        </div>
-        <Alert Text="@_nameError" />
-        <Alert Text="@_nameSaved" Success />
-    </form>
-
-    <section class="card form">
-        <h2>Dein Standort</h2>
-        <p class="muted">Damit findest du Bücher in der Nähe. Bookly speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung.</p>
-        @if (_profile.Location is { } location)
-        {
-            <p><Icon Name="map-pin" /> <strong>@(location.Place ?? $"Breite {location.Latitude:0.00}°, Länge {location.Longitude:0.00}°")</strong></p>
-        }
-        else
-        {
-            <p>Noch kein Standort festgelegt.</p>
-        }
-        <div class="actions" data-tour="location">
-            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="LocateAsync"><Icon Name="map-pin" /> @(_locating ? "Wird ermittelt …" : "Aktuellen Standort verwenden")</button>
-            @if (_profile.Location is not null)
-            {
-                <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="ClearLocationAsync"><Icon Name="trash-2" /> Standort löschen</button>
-            }
-        </div>
-        <form class="isbn-row" @onsubmit="FindPlacesAsync">
-            <div class="field">
-                <label for="place">Oder Ort suchen</label>
-                <input id="place" class="input" maxlength="100" placeholder="z. B. Marchtrenk" autocomplete="off" @bind="_placeSearch" />
+            <div class="panel-body">
+                <div class="isbn-row">
+                    <div class="field">
+                        <label for="name">Name <span class="hint">(leer: unsichtbar)</span></label>
+                        <input id="name" class="input" maxlength="40" autocomplete="nickname" @bind="_name" />
+                    </div>
+                    <button type="submit" class="button button-primary" disabled="@_busy">Speichern</button>
+                </div>
+                <Alert Text="@_nameError" />
+                <Alert Text="@_nameSaved" Success />
             </div>
-            <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="search" /> Suchen</button>
         </form>
-        <Alert Text="@_locationError" />
-        @if (_places is { Count: 0 })
-        {
-            <p class="muted" role="status">Keinen Ort gefunden.</p>
-        }
-        else if (_places is not null)
-        {
-            <ul class="places" aria-label="Gefundene Orte">
-                @foreach (var place in _places)
+
+        <section>
+            <div class="panel-head">
+                <h2>Dein Standort</h2>
+                <p class="muted">Damit findest du Bücher in der Nähe. Bookly speichert ihn nur auf rund einen Kilometer genau, andere sehen nur die ungefähre Entfernung.</p>
+            </div>
+            <div class="panel-body">
+                @if (_profile.Location is { } location)
                 {
-                    <li>
-                        <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => ChooseAsync(place)">
-                            @place.Name <span class="hint">@string.Join(", ", new[] { place.Region, place.Country }.OfType<string>())</span>
-                        </button>
-                    </li>
+                    <p><Icon Name="map-pin" /> <strong>@(location.Place ?? $"Breite {location.Latitude:0.00}°, Länge {location.Longitude:0.00}°")</strong></p>
                 }
-            </ul>
-        }
-        <p class="hint">Ortsdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</p>
-    </section>
-
-    <section class="card form">
-        <h2>Deine Bücher</h2>
-        <p class="muted">Neue Bücher sind privat. Du kannst jedes Buch einzeln auf seiner Seite veröffentlichen oder hier alle auf einmal ändern. Notizen, Bewertungen und an wen du verleihst, bleiben immer privat.</p>
-        <div class="actions">
-            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(true)"><Icon Name="globe" /> Alle veröffentlichen</button>
-            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(false)"><Icon Name="lock" /> Alle auf privat setzen</button>
-        </div>
-        <Alert Text="@_published" Success />
-    </section>
-
-    <section class="card form" id="sperrliste">
-        <h2>Sperrliste</h2>
-        <p class="muted">Gesperrte Benutzer können dir nicht schreiben und sehen dich und deine Bücher nicht. Sperren kannst du auf der Seite der jeweiligen Person.</p>
-        @if (_blocks.Count == 0)
-        {
-            <p>Du hast niemanden gesperrt.</p>
-        }
-        <ul class="people">
-            @foreach (var blocked in _blocks)
-            {
-                <li @key="blocked.Id">
-                    <span class="person">
-                        <Avatar Id="blocked.Id" Name="@blocked.Name" />
-                        <span class="person-text"><strong>@blocked.Name</strong><span class="muted">seit @($"{blocked.BlockedAtUtc.ToViennaTime():d. MMMM yyyy}")</span></span>
-                    </span>
-                    <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Sperre von @blocked.Name aufheben" @onclick="() => UnblockAsync(blocked.Id)">Aufheben</button>
-                </li>
-            }
-        </ul>
-    </section>
-
-    <section class="card form" id="konto">
-        <h2>Konto löschen</h2>
-        <p class="muted">Löscht deine Bücher, dein Profil, alle Freundschaften und Nachrichten. Rückgängig machen lässt sich das nicht. Deine Bücher kannst du vorher <a href="export" target="_blank">als Datei sichern</a>.</p>
-        @if (_confirmDelete)
-        {
-            <div class="actions" role="alert">
-                <strong>Wirklich alles löschen?</strong>
-                <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAccountAsync">Ja, endgültig löschen</button>
-                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => _confirmDelete = false">Nein</button>
+                else
+                {
+                    <p>Noch kein Standort festgelegt.</p>
+                }
+                <div class="actions" data-tour="location">
+                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="LocateAsync"><Icon Name="map-pin" /> @(_locating ? "Wird ermittelt …" : "Aktuellen Standort verwenden")</button>
+                    @if (_profile.Location is not null)
+                    {
+                        <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="ClearLocationAsync"><Icon Name="trash-2" /> Standort löschen</button>
+                    }
+                </div>
+                <form class="isbn-row" @onsubmit="FindPlacesAsync">
+                    <div class="field">
+                        <label for="place">Oder Ort suchen</label>
+                        <input id="place" class="input" maxlength="100" placeholder="z. B. Marchtrenk" autocomplete="off" @bind="_placeSearch" />
+                    </div>
+                    <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="search" /> Suchen</button>
+                </form>
+                <Alert Text="@_locationError" />
+                @if (_places is { Count: 0 })
+                {
+                    <p class="muted" role="status">Keinen Ort gefunden.</p>
+                }
+                else if (_places is not null)
+                {
+                    <ul class="places" aria-label="Gefundene Orte">
+                        @foreach (var place in _places)
+                        {
+                            <li>
+                                <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => ChooseAsync(place)">
+                                    @place.Name <span class="hint">@string.Join(", ", new[] { place.Region, place.Country }.OfType<string>())</span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+                <p class="hint">Ortsdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</p>
             </div>
-        }
-        else
-        {
-            <div class="actions">
-                <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="() => _confirmDelete = true"><Icon Name="trash-2" /> Konto löschen</button>
+        </section>
+
+        <section>
+            <div class="panel-head">
+                <h2>Deine Bücher</h2>
+                <p class="muted">Neue Bücher sind privat. Du kannst jedes Buch einzeln auf seiner Seite veröffentlichen oder hier alle auf einmal ändern. Notizen, Bewertungen und an wen du verleihst, bleiben immer privat.</p>
             </div>
-        }
-        <Alert Text="@_deleteError" />
-    </section>
+            <div class="panel-body">
+                <div class="actions">
+                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(true)"><Icon Name="globe" /> Alle veröffentlichen</button>
+                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => PublishAllAsync(false)"><Icon Name="lock" /> Alle auf privat setzen</button>
+                </div>
+                <Alert Text="@_published" Success />
+            </div>
+        </section>
+
+        <section id="sperrliste">
+            <div class="panel-head">
+                <h2>Sperrliste</h2>
+                <p class="muted">Gesperrte Benutzer können dir nicht schreiben und sehen dich und deine Bücher nicht. Sperren kannst du auf der Seite der jeweiligen Person.</p>
+            </div>
+            <div class="panel-body">
+                @if (_blocks.Count == 0)
+                {
+                    <p>Du hast niemanden gesperrt.</p>
+                }
+                <ul class="people">
+                    @foreach (var blocked in _blocks)
+                    {
+                        <li @key="blocked.Id">
+                            <span class="person">
+                                <Avatar Id="blocked.Id" Name="@blocked.Name" />
+                                <span class="person-text"><strong>@blocked.Name</strong><span class="muted">seit @($"{blocked.BlockedAtUtc.ToViennaTime():d. MMMM yyyy}")</span></span>
+                            </span>
+                            <button type="button" class="button button-ghost" disabled="@_busy" aria-label="Sperre von @blocked.Name aufheben" @onclick="() => UnblockAsync(blocked.Id)">Aufheben</button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section id="konto">
+            <div class="panel-head">
+                <h2>Konto löschen</h2>
+                <p class="muted">Löscht deine Bücher, dein Profil, alle Freundschaften und Nachrichten. Rückgängig machen lässt sich das nicht. Deine Bücher kannst du vorher <a href="export" target="_blank">als Datei sichern</a>.</p>
+            </div>
+            <div class="panel-body">
+                @if (_confirmDelete)
+                {
+                    <div class="actions" role="alert">
+                        <strong>Wirklich alles löschen?</strong>
+                        <button type="button" class="button button-danger" disabled="@_busy" @onclick="DeleteAccountAsync">Ja, endgültig löschen</button>
+                        <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => _confirmDelete = false">Nein</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="actions">
+                        <button type="button" class="button button-ghost button-delete" disabled="@_busy" @onclick="() => _confirmDelete = true"><Icon Name="trash-2" /> Konto löschen</button>
+                    </div>
+                }
+                <Alert Text="@_deleteError" />
+            </div>
+        </section>
+
+    </div>
 
     @if (Legal.IsConfigured)
     {

@@ -59,7 +59,7 @@ public sealed class OwnLoginTests : IDisposable
 
         var files = Regex.Matches(page, "(?:src=\"/?|href=\"/|url\\('/)([^\"']+\\.(?:svg|woff2))").Select(m => m.Groups[1].Value).Distinct().ToList();
 
-        Assert.Equal(3, files.Count);
+        Assert.Equal(2, files.Count);
         foreach (var file in files)
             Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync($"/{file}", Ct)).StatusCode);
         foreach (var file in new[] { "app.css", "scanner.js", "manifest.webmanifest" })

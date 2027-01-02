@@ -61,30 +61,17 @@ struct BookDetailView: View {
 
     private var header: some View {
         VStack(spacing: 12) {
-            CoverView(book: book)
-                .frame(maxWidth: 180)
-            VStack(spacing: 4) {
-                Text(book.title)
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle = book.subtitle {
-                    Text(subtitle)
-                        .foregroundStyle(.secondary)
-                }
-                if !book.authors.isEmpty {
-                    Text("von \(book.authorText)")
-                        .font(.subheadline)
-                }
+            BookHeader(book: book)
+            VStack(spacing: 2) {
+                StarRating(value: book.rating) { rating in save { $0.rating = rating } }
+                Text(StarRating.meaning(book.rating))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
-            .multilineTextAlignment(.center)
-            StarRating(value: book.rating) { rating in save { $0.rating = rating } }
-            Text(StarRating.meaning(book.rating))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+        .padding(.bottom, 8)
     }
 
     private var reading: some View {

@@ -14,13 +14,11 @@ struct SignInView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Image(systemName: "books.vertical.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+                Bookshelf()
+                    .frame(maxWidth: 260)
                 VStack(spacing: 8) {
                     Text("Willkommen bei \(AppInfo.name)")
-                        .font(.largeTitle.bold())
+                        .font(.serif(.largeTitle))
                     Text(isChoosingServer
                         ? "Gib die Adresse deiner Bibliothek ein. Danach meldest du dich wie im Browser an."
                         : "Scanne deine Bücher, behalte den Überblick und teile sie mit anderen in deiner Nähe.")

@@ -30,6 +30,8 @@ struct LibraryView: View {
                 .padding(.bottom)
             }
             .navigationTitle("Bibliothek")
+            // Ab iOS 27 wäre der Titel mit einem festen Suchfeld sonst klein
+            .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: Book.self) { BookDetailView(book: $0) }
             .searchable(text: $library.query.search, placement: .visible, prompt: "Titel, Autor, Verlag oder ISBN")
             .autocorrectionDisabled()
@@ -103,9 +105,8 @@ struct LibraryView: View {
                 }
             }
         } else if library.error == nil {
-            ProgressView("Bibliothek wird geladen …")
-                .frame(maxWidth: .infinity)
-                .padding(.top, 80)
+            BooksLoading("Bibliothek wird geladen …")
+                .padding(.horizontal)
         } else {
             Button("Noch einmal versuchen") { Task { await library.reload() } }
                 .buttonStyle(.bordered)
@@ -185,7 +186,7 @@ private struct BookCard: View {
         VStack(alignment: .leading, spacing: 6) {
             CoverView(book: book, isFramed: true)
             Text(book.title)
-                .font(.footnote.weight(.semibold))
+                .font(.serif(.footnote))
                 .lineLimit(2)
             if !book.authors.isEmpty {
                 Text(book.authorText)

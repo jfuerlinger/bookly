@@ -7,9 +7,15 @@
 
 <header class="page-head">
     <h1>Bücher in der Nähe</h1>
-    @if (_books is not null)
+    @if (!_noLocation)
     {
-        <p class="muted" role="status">@(_total == 1 ? "1 Buch" : $"{_total:N0} Bücher") rund um @(_place ?? "deinen Standort")</p>
+        <p class="muted" role="status">@(_books is null ? "" : $"{(_total == 1 ? "1 Buch" : $"{_total:N0} Bücher")} rund um {_place ?? "deinen Standort"}")</p>
+        <select class="input sort page-aside" data-tour="radius" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
+            @foreach (var km in DiscoverTabs.Radii)
+            {
+                <option value="@km">@km km Umkreis</option>
+            }
+        </select>
     }
 </header>
 
@@ -32,12 +38,6 @@ else
             <input type="search" class="input" placeholder="Titel, Autor oder ISBN" aria-label="Bücher in der Nähe durchsuchen"
                    value="@_searchText" @oninput="OnSearchInputAsync" />
         </div>
-        <select class="input sort" data-tour="radius" aria-label="Umkreis" value="@Radius" @onchange="e => GoTo(_searchText, int.Parse((string)e.Value!))">
-            @foreach (var km in DiscoverTabs.Radii)
-            {
-                <option value="@km">im Umkreis von @km km</option>
-            }
-        </select>
     </div>
 
     <Alert Text="@_error" />
@@ -46,7 +46,7 @@ else
     {
         @if (_error is null)
         {
-            <Loading Text="Bücher werden gesucht …" />
+            <BooksLoading Text="Bücher werden gesucht …" />
         }
     }
     else if (_books.Count == 0)

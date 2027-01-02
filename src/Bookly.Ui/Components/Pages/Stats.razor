@@ -13,11 +13,11 @@
 
 @if (_stats is { } s)
 {
-    <dl class="tiles">
-        <div class="card tile"><dt>Bücher im Regal</dt><dd>@s.OwnedBooks.ToString("N0")</dd></div>
-        <div class="card tile"><dt>Heuer gelesen</dt><dd>@s.FinishedThisYear.ToString("N0")</dd></div>
-        <div class="card tile"><dt>Seiten heuer</dt><dd>@s.PagesReadThisYear.ToString("N0")</dd></div>
-        <div class="card tile"><dt>Ø Bewertung</dt><dd>@(s.AverageRating?.ToString("0.0") ?? "–")</dd></div>
+    <dl class="card figures">
+        <div><dt>Bücher im Regal</dt><dd>@s.OwnedBooks.ToString("N0")</dd></div>
+        <div><dt>Heuer gelesen</dt><dd>@s.FinishedThisYear.ToString("N0")</dd></div>
+        <div><dt>Seiten heuer</dt><dd>@s.PagesReadThisYear.ToString("N0")</dd></div>
+        <div><dt>Ø Bewertung</dt><dd>@(s.AverageRating?.ToString("0.0") ?? "–")</dd></div>
     </dl>
 
     <div class="stats-grid">
@@ -28,7 +28,7 @@
                 {
                     <li>
                         <span class="column-value">@(month.Count > 0 ? month.Count : "")</span>
-                        <span class="column-bar" style="height:@Percent(month.Count, MaxPerMonth)"></span>
+                        <span class="column-bar" style="--share:@Share(month.Count, MaxPerMonth)"></span>
                         <span class="column-label"><abbr title="@MonthName(month)">@MonthName(month)[..1]</abbr><span class="visually-hidden">: @month.Count</span></span>
                     </li>
                 }
@@ -57,7 +57,11 @@
                     {
                         <li>
                             <a href="?q=@Uri.EscapeDataString(author.Name)">@author.Name</a><span>@author.Count.ToString("N0")</span>
-                            <span class="bar"><span style="width:@Percent(author.Count, s.TopAuthors[0].Count)"></span></span>
+                            @* Lauter gleich lange Balken sagen nichts *@
+                            @if (s.TopAuthors[0].Count > s.TopAuthors[^1].Count)
+                            {
+                                <span class="bar"><span style="width:@Percent(author.Count, s.TopAuthors[0].Count)"></span></span>
+                            }
                         </li>
                     }
                 </ul>
@@ -146,6 +150,8 @@ else if (_error is null)
 
     private static string MonthName(MonthCount month) => $"{new DateOnly(month.Year, month.Month, 1):MMMM yyyy}";
 
-    private static string Percent(int value, int max) =>
-        (max == 0 ? 0 : 100.0 * value / max).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    private static string Percent(int value, int max) => $"calc(100% * {Share(value, max)})";
+
+    private static string Share(int value, int max) =>
+        (max == 0 ? 0 : 1.0 * value / max).ToString("0.###", CultureInfo.InvariantCulture);
 }

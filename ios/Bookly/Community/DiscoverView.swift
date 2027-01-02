@@ -38,6 +38,8 @@ struct DiscoverView: View {
                 .padding(.bottom)
             }
             .navigationTitle("Entdecken")
+            // Ab iOS 27 wäre der Titel mit einem festen Suchfeld sonst klein
+            .navigationBarTitleDisplayMode(.large)
             .communityDestinations()
             .searchable(text: $query.search, placement: .visible, prompt: "Titel, Autor oder ISBN")
             .autocorrectionDisabled()
@@ -90,9 +92,7 @@ struct DiscoverView: View {
                 SharedBookGrid(model: books, showsOwner: true)
             }
         } else if books.error == nil {
-            ProgressView("Bücher werden gesucht …")
-                .frame(maxWidth: .infinity)
-                .padding(.top, 80)
+            BooksLoading("Bücher werden gesucht …")
         } else {
             Button("Noch einmal versuchen") {
                 Task {

@@ -151,4 +151,9 @@ nonisolated enum Distance {
     static func text(_ km: Int) -> String {
         km <= 1 ? "in deiner Nähe" : "\(km.formatted(.number.locale(.bookly))) km entfernt"
     }
+
+    /// Für schmale Karten.
+    static func short(_ km: Int) -> String {
+        "\(max(km, 1).formatted(.number.locale(.bookly))) km"
+    }
 }

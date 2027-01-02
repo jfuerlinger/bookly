@@ -22,99 +22,38 @@ else
         <div class="detail-cover"><Cover Book="_book" Eager /></div>
 
         <div class="detail-main">
-            <h1>@_book.Title</h1>
-            @if (_book.Subtitle is not null)
-            {
-                <p class="detail-subtitle">@_book.Subtitle</p>
-            }
-            @if (_book.Authors.Count > 0)
-            {
-                <p class="detail-authors">von @string.Join(", ", _book.Authors)</p>
-            }
-
-            <div class="chips" role="group" aria-label="Lesestatus">
-                @foreach (var status in Enum.GetValues<ReadingStatus>())
+            <header class="detail-title">
+                <h1>@_book.Title</h1>
+                @if (_book.Subtitle is not null)
                 {
-                    <button type="button" class="chip" aria-pressed="@(_book.Status == status ? "true" : "false")" disabled="@_busy"
-                            @onclick="() => SaveAsync(b => b with { Status = status })">@status.Text()</button>
+                    <p class="detail-subtitle">@_book.Subtitle</p>
                 }
-            </div>
-            @if (ReadingPeriod is { } period)
-            {
-                <p class="muted">@period</p>
-            }
+                @if (_book.Authors.Count > 0)
+                {
+                    <p class="detail-authors">von @string.Join(", ", _book.Authors)</p>
+                }
+            </header>
 
-            <div class="rating">
-                <StarRating Value="_book.Rating" ValueChanged="RateAsync" Disabled="_busy" />
-                <span class="muted" role="status">@Labels.RatingText(_book.Rating)</span>
+            <div class="detail-reading">
+                <div class="chips chips-choice" role="group" aria-label="Lesestatus">
+                    @foreach (var status in Enum.GetValues<ReadingStatus>())
+                    {
+                        <button type="button" class="chip" aria-pressed="@(_book.Status == status ? "true" : "false")" disabled="@_busy"
+                                @onclick="() => SaveAsync(b => b with { Status = status })">@status.Text()</button>
+                    }
+                </div>
+                @if (ReadingPeriod is { } period)
+                {
+                    <p class="muted">@period</p>
+                }
+
+                <div class="rating">
+                    <StarRating Value="_book.Rating" ValueChanged="RateAsync" Disabled="_busy" />
+                    <span class="muted" role="status">@Labels.RatingText(_book.Rating)</span>
+                </div>
             </div>
 
             <Alert Text="@_error" />
-
-            <section class="card" data-tour="lending">
-                <h2>Verleih</h2>
-                @if (_book.LentTo is not null)
-                {
-                    <p>Verliehen an <strong>@_book.LentTo</strong>@(_book.LentOn is { } since ? $" seit {since:d. MMMM yyyy}" : "").</p>
-                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => SaveAsync(b => b with { LentTo = null, LentOn = null })">
-                        <Icon Name="undo-2" /> Ist wieder da
-                    </button>
-                }
-                else
-                {
-                    <form class="isbn-row" @onsubmit="LendAsync">
-                        <div class="field">
-                            <label for="lentTo">Verleihen an</label>
-                            <input id="lentTo" class="input" maxlength="200" autocomplete="off" @bind="_lendTo" />
-                        </div>
-                        <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="handshake" /> Verleihen</button>
-                    </form>
-                }
-            </section>
-
-            <section class="card">
-                <h2>Sichtbarkeit</h2>
-                <p>
-                    <Icon Name="@(_book.IsPublished ? "globe" : "lock")" />
-                    @if (!_book.IsPublished)
-                    {
-                        <span><strong>Privat.</strong> Nur du siehst dieses Buch.</span>
-                    }
-                    else if (_book.Status == ReadingStatus.Wishlist)
-                    {
-                        <span><strong>Veröffentlicht</strong>, aber noch auf der Merkliste. Andere sehen es erst, wenn du es hast.</span>
-                    }
-                    else
-                    {
-                        <span><strong>Veröffentlicht.</strong> Andere sehen das Buch, aber nie Notizen, Bewertung oder an wen es verliehen ist.</span>
-                    }
-                </p>
-                <div class="actions">
-                    <button type="button" class="button button-ghost" disabled="@_busy"
-                            @onclick="() => SaveAsync(b => b with { IsPublished = !_book.IsPublished })">
-                        @if (_book.IsPublished)
-                        {
-                            <Icon Name="lock" /><span>Auf privat setzen</span>
-                        }
-                        else
-                        {
-                            <Icon Name="globe" /><span>Veröffentlichen</span>
-                        }
-                    </button>
-                </div>
-            </section>
-
-            <section class="card">
-                <h2><label for="notes">Notizen</label></h2>
-                <textarea id="notes" class="input" rows="4" maxlength="4000" placeholder="Was soll in Erinnerung bleiben?" @bind="_notes"></textarea>
-                <div class="actions">
-                    <button type="button" class="button button-ghost" disabled="@_busy" @onclick="SaveNotesAsync">Notizen speichern</button>
-                    @if (_notesSaved)
-                    {
-                        <span role="status" class="muted">Gespeichert</span>
-                    }
-                </div>
-            </section>
 
             @if (_book.Description is not null)
             {
@@ -123,6 +62,79 @@ else
                     <p class="description">@_book.Description</p>
                 </section>
             }
+
+            <div class="card panel">
+                <section data-tour="lending">
+                    <div class="panel-head"><h2>Verleih</h2></div>
+                    <div class="panel-body">
+                        @if (_book.LentTo is not null)
+                        {
+                            <p>Verliehen an <strong>@_book.LentTo</strong>@(_book.LentOn is { } since ? $" seit {since:d. MMMM yyyy}" : "").</p>
+                            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="() => SaveAsync(b => b with { LentTo = null, LentOn = null })">
+                                <Icon Name="undo-2" /> Ist wieder da
+                            </button>
+                        }
+                        else
+                        {
+                            <form class="isbn-row" @onsubmit="LendAsync">
+                                <div class="field">
+                                    <label for="lentTo">Verleihen an</label>
+                                    <input id="lentTo" class="input" maxlength="200" autocomplete="off" @bind="_lendTo" />
+                                </div>
+                                <button type="submit" class="button button-ghost" disabled="@_busy"><Icon Name="handshake" /> Verleihen</button>
+                            </form>
+                        }
+                    </div>
+                </section>
+
+                <section>
+                    <div class="panel-head"><h2>Sichtbarkeit</h2></div>
+                    <div class="panel-body">
+                        <p>
+                            <Icon Name="@(_book.IsPublished ? "globe" : "lock")" />
+                            @if (!_book.IsPublished)
+                            {
+                                <span><strong>Privat.</strong> Nur du siehst dieses Buch.</span>
+                            }
+                            else if (_book.Status == ReadingStatus.Wishlist)
+                            {
+                                <span><strong>Veröffentlicht</strong>, aber noch auf der Merkliste. Andere sehen es erst, wenn du es hast.</span>
+                            }
+                            else
+                            {
+                                <span><strong>Veröffentlicht.</strong> Andere sehen das Buch, aber nie Notizen, Bewertung oder an wen es verliehen ist.</span>
+                            }
+                        </p>
+                        <div class="actions">
+                            <button type="button" class="button button-ghost" disabled="@_busy"
+                                    @onclick="() => SaveAsync(b => b with { IsPublished = !_book.IsPublished })">
+                                @if (_book.IsPublished)
+                                {
+                                    <Icon Name="lock" /><span>Auf privat setzen</span>
+                                }
+                                else
+                                {
+                                    <Icon Name="globe" /><span>Veröffentlichen</span>
+                                }
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="panel-head"><h2><label for="notes">Notizen</label></h2></div>
+                    <div class="panel-body">
+                        <textarea id="notes" class="input" rows="4" maxlength="4000" placeholder="Was soll in Erinnerung bleiben?" @bind="_notes"></textarea>
+                        <div class="actions">
+                            <button type="button" class="button button-ghost" disabled="@_busy" @onclick="SaveNotesAsync">Notizen speichern</button>
+                            @if (_notesSaved)
+                            {
+                                <span role="status" class="muted">Gespeichert</span>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </div>
 
             <section>
                 <h2>Details</h2>

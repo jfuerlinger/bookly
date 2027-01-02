@@ -9,7 +9,7 @@ struct SharedBookView: View {
     var body: some View {
         Form {
             Section {
-                header
+                BookHeader(book: book)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
@@ -55,29 +55,6 @@ struct SharedBookView: View {
                 error = failure.userMessage
             }
         }
-    }
-
-    private var header: some View {
-        VStack(spacing: 12) {
-            CoverView(book: book)
-                .frame(maxWidth: 180)
-            VStack(spacing: 4) {
-                Text(book.title)
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle = book.subtitle {
-                    Text(subtitle)
-                        .foregroundStyle(.secondary)
-                }
-                if !book.authors.isEmpty {
-                    Text("von \(book.authorText)")
-                        .font(.subheadline)
-                }
-            }
-            .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
     }
 
     private var facts: some View {
